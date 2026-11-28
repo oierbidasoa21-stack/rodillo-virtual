@@ -1,11 +1,51 @@
 // T14 · crear una ruta en el mapa, por la interfaz. Importa un GPX inventado de dos
 // puntos (solo para que el mapa se abra encuadrado en una zona de montaña), abre
-// «Crear en el mapa», marca tres puntos, calcula (aviso incluido: UNA petición a
+// «Crear en el mapa», marca tres puntos sobre la carretera, calcula (aviso incluido: UNA petición a
 // BRouter), guarda la ruta y comprueba que sale en la lista.
 // Guarda las capturas del manual: 19-mapa-puntos, 20-mapa-aviso y 21-mapa-ruta.
 // Necesita conexión. Uso: npm run build && npx vite preview --port 4173
 //      OUT=<carpeta> node <runner> http://localhost:4173/rodillo-virtual/ <este archivo>
 const OUT = process.env.OUT ?? '.';
+
+// Same maths as src/domain/geo (mercator, mapView) to click on lon/lat spots:
+// the map opens fitted to the imported «Encuadre» route plus 500 m.
+const R = 6_371_000;
+const rad = (d) => (d * Math.PI) / 180;
+const tileXY = (lon, lat, z) => {
+  const n = 2 ** z;
+  const phi = rad(lat);
+  return {
+    x: ((lon + 180) / 360) * n * 256,
+    y: ((1 - Math.log(Math.tan(phi) + 1 / Math.cos(phi)) / Math.PI) / 2) * n * 256,
+  };
+};
+const toScreen = (v, w, h, lon, lat) => {
+  const c = tileXY(v.lon, v.lat, v.zoom);
+  const p = tileXY(lon, lat, v.zoom);
+  return { x: p.x - c.x + w / 2, y: p.y - c.y + h / 2 };
+};
+function initialView() {
+  const pts = [
+    [0.03, 42.64],
+    [0.07, 42.66],
+  ];
+  const dLat = (500 / R) * (180 / Math.PI);
+  const maxLat = Math.max(...pts.map((p) => Math.abs(p[1])));
+  const dLon = (500 / (R * Math.cos(rad(maxLat)))) * (180 / Math.PI);
+  const west = Math.min(...pts.map((p) => p[0])) - dLon;
+  const east = Math.max(...pts.map((p) => p[0])) + dLon;
+  const south = Math.min(...pts.map((p) => p[1])) - dLat;
+  const north = Math.max(...pts.map((p) => p[1])) + dLat;
+  const yMid = (tileXY(0, north, 0).y + tileXY(0, south, 0).y) / 2 / 256;
+  const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * yMid))) * 180) / Math.PI;
+  for (let z = 17; z > 3; z--) {
+    const a = tileXY(west, north, z);
+    const b = tileXY(east, south, z);
+    if (b.x - a.x <= 900 * 0.9 && b.y - a.y <= 520 * 0.9)
+      return { lon: (west + east) / 2, lat, zoom: z };
+  }
+  return { lon: (west + east) / 2, lat, zoom: 3 };
+}
 
 export default async function run(page) {
   const errors = [];
@@ -31,13 +71,17 @@ export default async function run(page) {
   await canvas.waitFor();
   await page.waitForTimeout(2500);
   const box = await canvas.boundingBox();
-  // Three invented points across the framed area.
-  for (const [fx, fy] of [
-    [0.3, 0.7],
-    [0.5, 0.45],
-    [0.72, 0.3],
-  ]) {
-    await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
+  // Three points ON the road (taken from a BRouter answer for this area), so the
+  // calculated line passes through them: BRouter moves points that are far from
+  // any road to the nearest one, which would make the manual's screenshot confusing.
+  const onRoad = [
+    [0.027632, 42.646298],
+    [0.058734, 42.654915],
+    [0.071506, 42.658221],
+  ];
+  for (const [lon, lat] of onRoad) {
+    const { x, y } = toScreen(initialView(), box.width, box.height, lon, lat);
+    await page.mouse.click(box.x + x, box.y + y);
     await page.waitForTimeout(200);
   }
   await page.waitForTimeout(1500);
