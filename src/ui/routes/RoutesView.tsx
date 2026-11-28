@@ -11,6 +11,7 @@ import { useUiStore } from '../../store/uiStore';
 import { useWorkoutsStore } from '../../store/workoutsStore';
 import { RIDE_MODE_HINT, rideReadiness } from '../ride/rideMode';
 import DemoCard from './DemoCard';
+import RouteMapSheet from '../map/RouteMapSheet';
 import RouteCard from './RouteCard';
 
 export default function RoutesView() {
@@ -26,6 +27,7 @@ export default function RoutesView() {
   const showToast = useUiStore((s) => s.showToast);
   const fileInput = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<string[]>([]);
+  const [mapOpen, setMapOpen] = useState(false);
 
   const examples = useMemo(() => builtinRoutes(), []);
   const readiness = rideReadiness(curveFor(trainer) !== null, cscStatus);
@@ -65,9 +67,14 @@ export default function RoutesView() {
       </div>
       <div className="sectionhead">
         <h2>Mis rutas</h2>
-        <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
-          Importar GPX
-        </button>
+        <span className="head-actions">
+          <button type="button" className="btn" onClick={() => setMapOpen(true)}>
+            Crear en el mapa
+          </button>
+          <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
+            Importar GPX
+          </button>
+        </span>
         <input
           ref={fileInput}
           type="file"
@@ -130,6 +137,7 @@ export default function RoutesView() {
           />
         ))}
       </div>
+      {mapOpen && <RouteMapSheet onClose={() => setMapOpen(false)} />}
     </>
   );
 }
