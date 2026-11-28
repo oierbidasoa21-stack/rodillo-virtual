@@ -39,6 +39,7 @@ Claude usa la skill `browser-automation` (un Chrome sin ventana, con patchright)
 | Mejoras  | Forma con 60 sesiones sembradas (`mejoras-forma.mjs`), aviso de subida en el Rompepiernas (`mejoras-voz.mjs`), fantasma sembrado en el Puerto a 7,5 m/s (`mejoras-fantasma.mjs`), plan con errores y válido, Empezar (`mejoras-plan.mjs`)        |
 | Fase 15a | Pestaña Inicio vacía y con historial y plan (`mejoras-inicio.mjs`), fantasma con etiqueta y marca en el perfil (`mejoras-fantasma.mjs`), CSP sin violaciones tras cada PR (`fase14-csp.mjs`)                                                     |
 | Fase 10  | Teselas y CSP (`fase10-teselas.mjs`), terreno real (`fase10-terreno.mjs`), foto de satélite (`fase10-satelite.mjs`) y todo el flujo por la interfaz (`fase10-paisaje.mjs`), con servicios reales y rutas inventadas; también contra GitHub Pages |
+| T14      | Petición real a BRouter y CSP (`t14-rutas.mjs`), crear y guardar una ruta en el mapa por la interfaz (`t14-mapa.mjs`) y verla en 3D con su paisaje real (`t14-mapa-3d.mjs`); también contra GitHub Pages                                         |
 
 ## 4. Pruebas manuales del usuario (pendientes)
 

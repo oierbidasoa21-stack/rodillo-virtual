@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: T14 (crear una ruta en un mapa, issue #64).** Las fases 9, 13, 14, 15a y 10 están cerradas (2026-11-28); de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
+**Fase actual: 11 (paisaje real, nivel 2: OpenStreetMap).** Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28); de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -235,7 +235,7 @@ Issue #63 (etiqueta `datos-supabase`). Tarea T8. Fase propia, después de la 15b
 
 Issues #64–#66 (etiqueta `tareas-sueltas`).
 
-- [ ] T14 · Crear una ruta eligiendo puntos en un mapa (justo después de la Fase 10)
+- [x] T14 · Crear una ruta eligiendo puntos en un mapa (hecha el 2026-11-28)
 - [ ] T13 · Ciclista realista: modelo 3D propio o con licencia libre (después de los datos en Supabase)
 - [ ] T19 · Seguridad complementaria: copia cifrada, recordatorio de copia, límites al importar y señuelos (lo último de todo; necesita los datos en Supabase)
 

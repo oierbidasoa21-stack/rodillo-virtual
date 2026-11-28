@@ -6,7 +6,7 @@ _Última actualización: 2026-11-28._
 
 ## En una frase
 
-Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.github.io/rodillo-virtual/, más las mejoras de después (realismo 3D, forma y fatiga, fantasma, voz, plan del entrenador, Docker y pantalla completa). **Las fases 9 (mantenimiento), 13 (GitHub profesional), 14 (Docker de producción y seguridad), 15a (mejoras aceptadas) y 10 (paisaje real, nivel 1) están cerradas; siguiente: T14 (crear una ruta en un mapa).** Orden de ejecución: 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19; la 8 queda en espera hasta que llegue el rodillo FTMS que el usuario va a comprar. El repo se queda público (T3 descartada) y la licencia es «todos los derechos reservados» (decisiones del 2026-11-28). Las fases 3 a 7 están comprobadas con **sensores simulados**; falta probarlas con hardware real.
+Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.github.io/rodillo-virtual/, más las mejoras de después (realismo 3D, forma y fatiga, fantasma, voz, plan del entrenador, Docker y pantalla completa). **Las fases 9 (mantenimiento), 13 (GitHub profesional), 14 (Docker de producción y seguridad), 15a (mejoras aceptadas) y 10 (paisaje real, nivel 1) y la tarea T14 (crear una ruta en un mapa) están cerradas; siguiente: Fase 11 (paisaje real, nivel 2).** Orden de ejecución: 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19; la 8 queda en espera hasta que llegue el rodillo FTMS que el usuario va a comprar. El repo se queda público (T3 descartada) y la licencia es «todos los derechos reservados» (decisiones del 2026-11-28). Las fases 3 a 7 están comprobadas con **sensores simulados**; falta probarlas con hardware real.
 
 ## Fases
 
@@ -40,6 +40,7 @@ GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**
 - Resumen e historial: tiempo en zona (bloques o pulso medido), carga, kcal, potencia (NP, IF, TSS, kJ), distancia y desnivel.
 - PWA instalable y sin conexión; copia de seguridad completa (exportar/importar JSON).
 - Vista 3D al rodar (carretera desde la altimetría, terreno, árboles, ciclista y cámara) con el HUD encima, y **Demo 3D** sin sensores en Rutas.
+- **Crear una ruta en el mapa**: puntos sobre un mapa de calles, recorrido por carreteras con BRouter (aviso antes), altitud del relieve real y guardada como una ruta importada.
 - **Paisaje real** en rutas GPX: relieve y foto de satélite de la zona en la vista 3D, a petición (aviso de privacidad), sin conexión una vez bajado y con atribución.
 - Pestaña **Inicio**: próxima sesión del plan, semana y forma. Pulso máximo por sesión o bloque con aviso inmediato. Descarga del TCX al guardar y botón para subirlo a Strava. Calidad del 3D en Ajustes.
 - Grabación segundo a segundo de cada sesión; «Sesión sin terminar» para retomar o guardar lo que se cerró a medias; detalle en el historial con gráficas, exportar TCX y borrar; importar y exportar `.zwo`.
@@ -81,3 +82,5 @@ _2026-11-28 (7): **Fase 14 (Docker de producción y seguridad) cerrada** en #86,
 _2026-11-28 (8): **Fase 15a (mejoras aceptadas) cerrada** en #98–#102, #104 y #105: calidad del 3D, pulso máximo con aviso inmediato, Strava sin API (descarga al guardar), reconexión de Bluetooth sin preguntar, transiciones y cuenta atrás, anillo de zonas, fantasma más visible y pestaña Inicio. El arco de meta (T16) quedó descartado por el usuario. Siguiente: **Fase 10 (paisaje real)**._
 
 _2026-11-28 (9): **Fase 10 (paisaje real, nivel 1) cerrada** en #108–#113: relieve real y foto de satélite de la zona en las rutas GPX, descargados a petición, guardados sin conexión, con aviso de privacidad, atribución y CSP abierta solo a los dos servidores de teselas. Comprobada contra GitHub Pages. Siguiente: **T14 (crear una ruta en un mapa)**._
+
+_2026-11-28 (10): **T14 (crear una ruta en un mapa) cerrada** en #115, #116, #118 y #119: mapa propio con la capa OSM de EOX, recorrido con BRouter (único origen nuevo en la CSP, una petición por cálculo y con aviso), altitud del relieve de la Fase 10. Comprobada contra GitHub Pages. Siguiente: **Fase 11 (paisaje real, nivel 2: OpenStreetMap)**._
