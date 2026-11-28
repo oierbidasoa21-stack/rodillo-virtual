@@ -165,19 +165,23 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `heights.ts`    | Mosaico de alturas con interpolación bilineal; sin dato donde falta una tesela, nunca una supuesta.                                   |
 | `localFrame.ts` | Metros locales del mundo 3D ↔ lon/lat (el mismo marco que la carretera).                                                              |
 | `landscape.ts`  | Qué teselas necesita el paisaje de una ruta (cerca y horizonte) y cuánto pesan.                                                       |
+| `mapView.ts`    | Vista del mapa de crear ruta: pantalla ↔ lon/lat, mover, acercar sobre el cursor, teselas visibles y encuadre.                        |
 | `imagery.ts`    | Mosaico de fotos de satélite: qué teselas, a cuántos píxeles caben en una textura y coordenadas de textura de cada punto del terreno. |
 
 ### `src/tiles/` — descarga y caché de teselas (Fase 10)
 
-| Archivo       | Para qué sirve                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `sources.ts`  | Direcciones de los dos servidores de teselas (los únicos que admite la CSP) y su atribución.                       |
-| `download.ts` | Descarga con pocas peticiones a la vez, progreso, cancelación y fallos sin inventar nada.                          |
-| `cache.ts`    | Guardar, leer y borrar teselas en Cache Storage (`rodillo-virtual-tiles`), para usarlas sin conexión.              |
-| `decode.ts`   | Pasar una tesela de relieve a alturas en el navegador.                                                             |
-| `heights.ts`  | Leer de la caché las teselas de relieve de una ruta GPX ya descargadas; sin ninguna, la vista 3D es la de siempre. |
-| `imagery.ts`  | Componer las fotos de satélite guardadas de una ruta en una imagen; donde falta una tesela, color neutro.          |
-| `csp.test.ts` | Comprueba que `connect-src` de la CSP coincide con los servidores de teselas y el de rutas.                        |
+| Archivo          | Para qué sirve                                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `sources.ts`     | Direcciones de los servidores de teselas (relieve, satélite y mapa de calles, los únicos que admite la CSP) y su atribución. |
+| `download.ts`    | Descarga con pocas peticiones a la vez, progreso, cancelación y fallos sin inventar nada.                                    |
+| `cache.ts`       | Guardar, leer y borrar teselas en Cache Storage (`rodillo-virtual-tiles`), para usarlas sin conexión.                        |
+| `decode.ts`      | Pasar una tesela de relieve a alturas en el navegador.                                                                       |
+| `heights.ts`     | Leer de la caché las teselas de relieve de una ruta GPX ya descargadas; sin ninguna, la vista 3D es la de siempre.           |
+| `imagery.ts`     | Componer las fotos de satélite guardadas de una ruta en una imagen; donde falta una tesela, color neutro.                    |
+| `landscape.ts`   | Descargar el paisaje de una ruta (relieve y foto) y borrar sus teselas sin tocar las que usa otra ruta.                      |
+| `lineHeights.ts` | Alturas de un recorrido (ruta creada en el mapa) desde las teselas de relieve, que baja a la misma caché.                    |
+| `mapTiles.ts`    | Teselas del mapa de calles (capa OSM de EOX) en memoria, con pocas peticiones a la vez.                                      |
+| `csp.test.ts`    | Comprueba que `connect-src` de la CSP coincide con los servidores de teselas y el de rutas.                                  |
 
 ### `src/sensors/` — sensores (Web Bluetooth y simulados)
 
@@ -278,6 +282,7 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `player/`   | Reproductor de sesiones: `Player`, métricas en vivo, contador de pulso de 10″, alertas de sensores y resumen final.                                                                                                                                                       |
 | `ramp/`     | Test de rampa: tarjeta para empezarlo y resultado con el FTP estimado.                                                                                                                                                                                                    |
 | `routes/`   | Pestaña Rutas: `RoutesView`, `RouteCard` (cada ruta, importar GPX) , `LandscapeControl` (descargar, completar y borrar el paisaje real de una ruta GPX, con su aviso) y `DemoCard` (demo 3D).                                                                             |
+| `map/`      | Crear una ruta en el mapa (T14): `MapCanvas` (mapa propio en canvas, sin librerías) y `RouteMapSheet` (puntos, aviso, cálculo con BRouter, perfil y guardar).                                                                                                             |     |
 | `ride/`     | Rodar una ruta: `RideView`, HUD, perfil, minimapa, franja 2D, etiqueta del fantasma, modo y resumen.                                                                                                                                                                      |
 | `world/`    | Vista 3D (Three.js): escena, terreno, horizonte, carretera, árboles, matorrales, público, quitamiedos, cielo, sol, ciclista y, con paisaje real descargado, terreno y horizonte reales con la foto de satélite encima (sin árboles ni rocas inventados). Se carga aparte. |
 | `history/`  | Pestaña Historial: lista, panel de forma, gráficas de condición y fatiga y de carga semanal, y detalle de cada sesión.                                                                                                                                                    |

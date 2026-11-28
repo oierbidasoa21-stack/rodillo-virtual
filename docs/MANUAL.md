@@ -2,7 +2,7 @@
 
 Cómo se usa Rodillo Virtual, de principio a fin. Está escrito para alguien que abre la app por primera vez.
 
-Las capturas están hechas con **sensores simulados** y el atleta de ejemplo (`config/athlete.example.json`): los números no son de nadie. Se rehacen con el script [`docs/contexto/pruebas/scripts/t11-capturas-manual.mjs`](contexto/pruebas/scripts/t11-capturas-manual.mjs), salvo las del paisaje real (16 a 18), que necesitan conexión y salen de [`fase10-paisaje.mjs`](contexto/pruebas/scripts/fase10-paisaje.mjs) con una ruta inventada.
+Las capturas están hechas con **sensores simulados** y el atleta de ejemplo (`config/athlete.example.json`): los números no son de nadie. Se rehacen con el script [`docs/contexto/pruebas/scripts/t11-capturas-manual.mjs`](contexto/pruebas/scripts/t11-capturas-manual.mjs), salvo las del paisaje real (16 a 18) y las de crear una ruta en el mapa (19 a 21), que necesitan conexión y salen de [`fase10-paisaje.mjs`](contexto/pruebas/scripts/fase10-paisaje.mjs) y [`t14-mapa.mjs`](contexto/pruebas/scripts/t14-mapa.mjs) con puntos inventados.
 
 **Índice**
 
@@ -11,7 +11,7 @@ Las capturas están hechas con **sensores simulados** y el atleta de ejemplo (`c
 3. [Rodillo y potencia](#3-rodillo-y-potencia)
 4. [Biblioteca y editor de sesiones](#4-biblioteca-y-editor-de-sesiones)
 5. [El player](#5-el-player)
-6. [Rutas y vista 3D](#6-rutas-y-vista-3d) (con el [paisaje real](#paisaje-real))
+6. [Rutas y vista 3D](#6-rutas-y-vista-3d) (con [crear una ruta en el mapa](#crear-una-ruta-en-el-mapa) y el [paisaje real](#paisaje-real))
 7. [Al terminar: el resumen](#7-al-terminar-el-resumen)
 8. [Historial y forma](#8-historial-y-forma)
 9. [Plan del entrenador](#9-plan-del-entrenador)
@@ -259,6 +259,30 @@ En la pestaña **Rutas** hay tres rutas de ejemplo **inventadas** (un llano de 2
 ### Importar un GPX
 
 **Importar GPX** carga una ruta con altitud (de una salida tuya o de una ruta hecha en gpx.studio, Strava, Komoot o RideWithGPS). Se guarda **solo en este navegador**. La app la remuestrea cada 10 m y suaviza la altitud, para que el ruido del GPS no dé pendientes falsas.
+
+### Crear una ruta en el mapa
+
+Si no tienes el GPX, puedes dibujar la ruta: **Rutas → Mis rutas → Crear en el mapa**.
+
+1. El mapa se abre en tu última ruta importada (o en la península). Arrástralo para moverte y acércate con la rueda o con **+** y **−**.
+2. **Pulsa** para marcar la salida (**S**), los puntos de paso (1, 2…) y la llegada (**L**, el último). Arrastra un punto para moverlo; **Quitar el último** y **Borrar todos** corrigen. Hasta 30 puntos.
+
+   ![Puntos marcados en el mapa](manual/19-mapa-puntos.png)
+
+3. Pulsa **Calcular recorrido**. La primera vez sale un aviso: los **puntos que has marcado** se mandan a **BRouter** (brouter.de), un servicio público y gratuito de rutas en bici, para que busque el camino por carreteras. Solo esos puntos; nada de tus datos ni de tus entrenamientos. Después se bajan las teselas de relieve de la zona para la altitud.
+
+   ![Aviso antes de calcular](manual/20-mapa-aviso.png)
+
+4. Sale el recorrido sobre el mapa, con distancia, desnivel y perfil. Ponle nombre y pulsa **Guardar ruta**: queda en **Mis rutas** como una importada (puedes rodarla, hacer una sesión encima o descargar su paisaje real).
+
+![Recorrido calculado, listo para guardar](manual/21-mapa-ruta.png)
+
+Lo que conviene saber:
+
+- **El recorrido va por carreteras.** BRouter usa su perfil de bici de carretera; si marcas un punto lejos de cualquier carretera (en mitad del monte), el camino pasa por la más cercana, no por el punto exacto. Si un punto no tiene ninguna carretera cerca, BRouter lo dice y no se calcula nada.
+- **Una petición por cálculo.** Solo se pregunta a BRouter al pulsar **Calcular** (no en cada clic); si mueves un punto después, vuelve a pulsarlo. BRouter es un servidor público para uso ligero: no abuses.
+- **La altitud** sale de las mismas teselas de relieve que el paisaje real (no de BRouter), así que la carretera y el terreno coinciden. Si faltara alguna tesela, esos trozos se completan con la altura de los puntos vecinos, y la app lo dice.
+- **Atribución**: mapa con datos © colaboradores de OpenStreetMap y otros, estilo © [EOX::Maps](https://maps.eox.at/); recorrido calculado con [BRouter](https://brouter.de/); altitud de AWS Terrain Tiles.
 
 ### Rodar o hacer una sesión sobre la ruta
 
