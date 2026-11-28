@@ -227,6 +227,21 @@ Fuera de la fase, en los mismos días: `137e41c` página de seguimiento con la F
 
 - _(y el PR de cierre de la fase, con este registro)_
 
+## Fase 10 — Paisaje real · nivel 1
+
+Con _squash_ (un commit por PR):
+
+- `fdc0ab4` · 2026-11-28 · docs(contexto): phase 10 plan ([#108](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/108))
+- `d5480a3` · 2026-11-28 · feat(geo): add tile maths, terrarium decoding and height mosaic ([#109](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/109), closes #22)
+- `d65d190` · 2026-11-28 · feat(tiles): download and cache landscape tiles; open the CSP to the two tile servers ([#110](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/110), closes #23)
+- `d570f3c` · 2026-11-28 · feat(world): real relief in the 3D view from cached elevation tiles ([#111](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/111), closes #24)
+- `41896c0` · 2026-11-28 · feat(world): satellite photo on the real terrain and horizon ([#112](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/112), closes #25)
+- `21754ba` · 2026-11-28 · feat(routes): download, complete and delete a GPX route's real landscape ([#113](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/113), closes #26)
+
+Antes, del coordinador: `8afe09d` página de seguimiento con la Fase 15a cerrada ([#107](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/107)).
+
+- _(y el PR de cierre de la fase, con este registro)_
+
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
 Commits de Claude en la nube (tareas, decisiones, estudios y página de seguimiento) y del agente de VS Code (estado y registro), que no estaban en ninguna fase:

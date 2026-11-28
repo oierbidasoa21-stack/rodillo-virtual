@@ -56,3 +56,30 @@ Las teselas se piden con `fetch` y se convierten en `ImageBitmap` o en URL `blob
 - Rendimiento: la calidad del 3D de la Fase 15a (#54) también ajusta el tamaño de celda y el alcance del terreno real.
 - Manual y capturas al día en el PR de la interfaz (#26), con atribución (EOX, CC BY-NC-SA 4.0, con datos modificados de Copernicus Sentinel; Terrain Tiles con sus fuentes).
 - Contexto (`estado/`, `registro/`, `sesiones/`, este archivo y `PENDIENTES.md`) en un **PR de cierre de fase**.
+
+## Hecho
+
+Cerrada el 2026-11-28. Plan en #108 y un PR por issue, todos desde `main` y fusionados con _squash_ por el coordinador:
+
+| Issue | PR   | Qué                                                                                                                                                                                                                                                 |
+| ----- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #22   | #109 | `domain/geo`: Web Mercator, teselas de una zona, Terrarium, mosaico de alturas bilineal (sin dato donde falta una tesela) y el marco local en metros, que ahora comparte `projectRoute`                                                             |
+| #23   | #110 | `domain/geo/landscape.ts` (qué teselas y cuánto pesan) y `src/tiles` (descarga con 6 peticiones a la vez, progreso, cancelación, Cache Storage, decodificación). La CSP abre `connect-src` solo a los dos servidores, con un test que lo vigila     |
+| #24   | #111 | Terreno real: corrección de altura del GPX por la mediana, suelo que sigue a la carretera y se funde con el relieve en 60 m, rejilla cercana (4 km) y horizonte (25 km); sin árboles ni rocas inventados; la calidad del 3D fija vértices y alcance |
+| #25   | #112 | Foto de satélite (z14 cerca, z11 horizonte) como textura, con color neutro donde falta una tesela y tamaño de textura según la calidad                                                                                                              |
+| #26   | #113 | Interfaz: botón por ruta GPX con tamaño, aviso de privacidad, progreso, «Completar» y «Borrar paisaje»; Dexie v7 (`landscapes`); atribución en la vista 3D; manual con tres capturas                                                                |
+
+**Cómo se comprobó:**
+
+- Lint, tests (403 al final) y build en cada PR; casos a mano en `domain/geo` y `realTerrain`.
+- Chrome headless con los servicios reales y rutas GPX inventadas en una zona de montaña: `fase10-teselas.mjs`, `fase10-terreno.mjs`, `fase10-satelite.mjs` y `fase10-paisaje.mjs` (todo el flujo por la interfaz).
+- **Contra GitHub Pages** (2026-11-28, tras el Deploy de #113): `fase10-paisaje.mjs` estimó 3,3 MB, descargó 80 teselas, mostró relieve, foto y atribución y, al borrar, dejó 0 teselas, sin errores; `fase14-csp.mjs` sin violaciones ni errores, con el service worker activo.
+- Rendimiento: la rejilla cercana de una ruta de 12 km se construye en 120, 200 o 340 ms (baja, media, alta).
+
+**Desviaciones:**
+
+- El color provisional del terreno (antes de la foto) iba a ser por altitud, pero pintaba nieve por encima de 2600 m: se cambió a un color por pendiente, que no inventa nada.
+- La capa de Sentinel-2 es la de 2024 (la más reciente que responde), no la de 2020 del plan.
+- Las capturas del paisaje real salen de `fase10-paisaje.mjs`, no de `t11`, porque necesitan conexión.
+
+**Pendiente:** ver el paisaje real en el portátil del usuario con un GPX suyo (rendimiento y aspecto en su tarjeta gráfica).

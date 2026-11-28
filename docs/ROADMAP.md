@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: 10 (paisaje real).** Las fases 9, 13, 14 y 15a están cerradas (2026-11-28); de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
+**Fase actual: T14 (crear una ruta en un mapa, issue #64).** Las fases 9, 13, 14, 15a y 10 están cerradas (2026-11-28); de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -156,11 +156,13 @@ El número de la antigua Fase 9 (móvil, descartada) queda libre y se reutiliza.
 
 Al importar un GPX, el paisaje 3D es el de verdad: relieve real y foto de satélite. Opcional por ruta (pide a servicios externos las imágenes de la zona) y guardado para usarlo sin conexión.
 
-- [ ] Matemática de teselas y decodificación del relieve (lógica pura con tests)
-- [ ] Descarga y caché de teselas con progreso, opt-in por ruta
-- [ ] Terreno con el relieve real (cerca y horizonte), ajustado a la carretera del GPX
-- [ ] Foto de satélite sobre el terreno
-- [ ] Interfaz: activar el paisaje real en cada ruta GPX, atribución y aviso de privacidad
+Cerrada el 2026-11-28.
+
+- [x] Matemática de teselas y decodificación del relieve (lógica pura con tests)
+- [x] Descarga y caché de teselas con progreso, opt-in por ruta
+- [x] Terreno con el relieve real (cerca y horizonte), ajustado a la carretera del GPX
+- [x] Foto de satélite sobre el terreno
+- [x] Interfaz: activar el paisaje real en cada ruta GPX, atribución y aviso de privacidad
 
 ## Fase 11 — Paisaje real · nivel 2 (OpenStreetMap)
 
