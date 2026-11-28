@@ -126,14 +126,15 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 **`route/`** · rutas
 
-| Archivo       | Para qué sirve                                                                       |
-| ------------- | ------------------------------------------------------------------------------------ |
-| `route.ts`    | Modelo de ruta: remuestreo, distancias, pendiente, desnivel.                         |
-| `gpx.ts`      | Leer archivos GPX.                                                                   |
-| `examples.ts` | Las tres rutas de ejemplo, inventadas (Embalse, Puerto, Rompepiernas).               |
-| `position.ts` | Dónde estás en la ruta a una distancia: coordenadas, altura y pendiente.             |
-| `ride.ts`     | Avance por la ruta en cada instante, por potencia (física) o por velocidad de rueda. |
-| `climbs.ts`   | Detecta las subidas de una ruta (para los avisos de voz).                            |
+| Archivo       | Para qué sirve                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `route.ts`    | Modelo de ruta: remuestreo, distancias, pendiente, desnivel.                                                                         |
+| `gpx.ts`      | Leer archivos GPX.                                                                                                                   |
+| `examples.ts` | Las tres rutas de ejemplo, inventadas (Embalse, Puerto, Rompepiernas).                                                               |
+| `position.ts` | Dónde estás en la ruta a una distancia: coordenadas, altura y pendiente.                                                             |
+| `ride.ts`     | Avance por la ruta en cada instante, por potencia (física) o por velocidad de rueda.                                                 |
+| `climbs.ts`   | Detecta las subidas de una ruta (para los avisos de voz).                                                                            |
+| `routing.ts`  | Crear una ruta en el mapa (T14): petición a BRouter, lectura de su respuesta y paso del recorrido a ruta, con la altura del relieve. |
 
 **`world/`** · geometría del mundo 3D
 
