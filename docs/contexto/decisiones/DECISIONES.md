@@ -210,3 +210,15 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · «Inicio» como pestaña por defecto** (#55): la acción más probable al abrir la app es empezar la sesión del plan. El player sigue volviendo a «Sesiones» al cerrar, que es lo que dice su botón. Las sesiones simuladas no cuentan en la semana ni en la forma, igual que en el historial.
 - **Técnica · Calidad del 3D por defecto alta** (#54), que es como se veía hasta ahora. La vegetación se aclara con la secuencia áurea para que, en baja, no queden huecos ni filas.
 - **Técnica · nginx 1.31** (Dependabot #94): la rama _mainline_ pasó de 1.29 a 1.31. Docs al día (`docs/despliegue/`).
+
+## 2026-11-28 — Fase 10 · Paisaje real (decisiones técnicas)
+
+- **Técnica · CSP abierta solo en `connect-src` y solo a dos orígenes**: `https://elevation-tiles-prod.s3.amazonaws.com` (el bucket como host, para no abrir todo S3) y `https://tiles.maps.eox.at`. Las teselas llegan por `fetch` y pasan a `ImageBitmap` o `blob:`, así que `img-src` no se abre. Un test (`src/tiles/csp.test.ts`) falla si la política y la lista de servidores se desajustan.
+- **Técnica · Teselas en Cache Storage y fuera de la copia de seguridad**: son archivos que se pueden volver a bajar; meterlos en la copia la haría crecer decenas de MB. Qué rutas tienen paisaje va en Dexie (v7, tabla `landscapes`), no en `Route`, para no tocar las rutas guardadas.
+- **Técnica · Opt-in por ruta con aviso**: nada se descarga sin pulsar el botón y confirmar el aviso, que nombra los dos servicios y dice que ven la zona pero nunca el GPX. Las rutas de ejemplo (inventadas) no lo ofrecen.
+- **Técnica · No inventar en modo real**: sin árboles, rocas ni montañas inventados; donde falta una tesela de relieve, el suelo de siempre; donde falta una foto, un color neutro. El color provisional por altitud se descartó porque pintaba nieve que no estaba en los datos.
+- **Técnica · Altura del GPX corregida con la mediana** de la diferencia con el modelo de relieve: ignora puntos raros (puentes, túneles) y corrige el desfase constante del GPS.
+- **Técnica · Sentinel-2 cloudless 2024 de EOX** (CC BY-NC-SA 4.0): vale para el uso personal del proyecto; la atribución sale en la vista 3D y en el manual. Para un uso comercial habría que cambiar de fuente (ya apuntado en `PENDIENTES.md`).
+- **Técnica · Zooms**: relieve z12 (unos 30 m por píxel) y foto z14 (unos 8 m) cerca, z9 y z11 para el horizonte. Una subida de 4 km pesa unos 3,3 MB.
+- **Técnica · Búfer de profundidad logarítmico** solo con paisaje real, porque se dibuja hasta 27 km con la carretera a un metro de la cámara.
+- **Técnica · Borrar sin romper otras rutas**: al borrar un paisaje solo se quitan las teselas que no usa otra ruta con paisaje (`tilesOnlyIn`).
