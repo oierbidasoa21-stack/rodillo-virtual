@@ -242,6 +242,19 @@ Antes, del coordinador: `8afe09d` página de seguimiento con la Fase 15a cerrada
 
 - _(y el PR de cierre de la fase, con este registro)_
 
+## T14 — Crear una ruta en un mapa
+
+Con _squash_ (un commit por PR):
+
+- `5dd46cf` · 2026-11-28 · docs(contexto): T14 plan, create a route on a map ([#115](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/115))
+- `4807184` · 2026-11-28 · feat(route): build a route from points routed by BRouter ([#116](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/116), refs #64)
+- `d0aecdb` · 2026-11-28 · feat(routing): BRouter client, heights for a routed line, CSP opened to brouter.de ([#118](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/118), refs #64)
+- `7059ce4` · 2026-11-28 · feat(routes): create a route on a map and save it ([#119](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/119), closes #64)
+
+Del coordinador: `70aea01` página de seguimiento ([#117](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/117)).
+
+- _(y el PR de cierre, con este registro)_
+
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
 Commits de Claude en la nube (tareas, decisiones, estudios y página de seguimiento) y del agente de VS Code (estado y registro), que no estaban en ninguna fase:

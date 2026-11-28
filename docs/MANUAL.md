@@ -2,7 +2,7 @@
 
 Cómo se usa Rodillo Virtual, de principio a fin. Está escrito para alguien que abre la app por primera vez.
 
-Las capturas están hechas con **sensores simulados** y el atleta de ejemplo (`config/athlete.example.json`): los números no son de nadie. Se rehacen con el script [`docs/contexto/pruebas/scripts/t11-capturas-manual.mjs`](contexto/pruebas/scripts/t11-capturas-manual.mjs), salvo las del paisaje real (16 a 18) y las de crear una ruta en el mapa (19 a 21), que necesitan conexión y salen de [`fase10-paisaje.mjs`](contexto/pruebas/scripts/fase10-paisaje.mjs) y [`t14-mapa.mjs`](contexto/pruebas/scripts/t14-mapa.mjs) con puntos inventados.
+Las capturas están hechas con **sensores simulados** y el atleta de ejemplo (`config/athlete.example.json`): los números no son de nadie. Se rehacen con el script [`docs/contexto/pruebas/scripts/t11-capturas-manual.mjs`](contexto/pruebas/scripts/t11-capturas-manual.mjs), salvo las del paisaje real (16 a 18) y las de crear una ruta en el mapa (19 a 22), que necesitan conexión y salen de [`fase10-paisaje.mjs`](contexto/pruebas/scripts/fase10-paisaje.mjs), [`t14-mapa.mjs`](contexto/pruebas/scripts/t14-mapa.mjs) y [`t14-mapa-3d.mjs`](contexto/pruebas/scripts/t14-mapa-3d.mjs) con puntos inventados.
 
 **Índice**
 
@@ -276,6 +276,10 @@ Si no tienes el GPX, puedes dibujar la ruta: **Rutas → Mis rutas → Crear en 
 4. Sale el recorrido sobre el mapa, con distancia, desnivel y perfil. Ponle nombre y pulsa **Guardar ruta**: queda en **Mis rutas** como una importada (puedes rodarla, hacer una sesión encima o descargar su paisaje real).
 
 ![Recorrido calculado, listo para guardar](manual/21-mapa-ruta.png)
+
+Con su **paisaje real** descargado, una ruta creada en el mapa se ve así en la vista 3D:
+
+![Ruta creada en el mapa, en 3D con el paisaje real](manual/22-mapa-3d.png)
 
 Lo que conviene saber:
 

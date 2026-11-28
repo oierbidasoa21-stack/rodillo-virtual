@@ -36,3 +36,26 @@ Un PR por paso, cada uno desde `main` y sin encadenar:
 - Chrome headless con los servicios reales y puntos inventados (`pruebas/scripts/t14-*.mjs`). La CSP no da violaciones y cualquier otro origen sigue bloqueado.
 - Manual y capturas en el PR de la pantalla.
 - Contexto en un PR de cierre.
+
+## Hecho
+
+Cerrada el 2026-11-28 (issue #64). Plan en #115 y tres PR desde `main`, fusionados con _squash_ por el coordinador:
+
+| PR   | Qué                                                                                                                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #116 | `domain/route/routing.ts`: petición a BRouter, lectura validada de su GeoJSON y ruta como un GPX importado, con alturas del relieve (sin ninguna altura, no hay ruta)                      |
+| #118 | Cliente de BRouter (una petición por cálculo, sin reintentos), alturas de un recorrido desde las teselas de relieve y `https://brouter.de` en `connect-src`, vigilado por el test de CSP   |
+| #119 | Pasos 3 y 4 juntos: vista del mapa (`domain/geo/mapView.ts`), mapa propio en canvas con la capa OSM de EOX, pantalla «Crear en el mapa» con aviso, perfil y guardar, y manual con capturas |
+
+**Cómo se comprobó:**
+
+- Lint, tests (419) y build en cada PR; casos a mano en `routing.ts` y `mapView.ts`.
+- Chrome headless con los servicios reales (`t14-rutas.mjs`, `t14-mapa.mjs`, `t14-mapa-3d.mjs`).
+- **Contra GitHub Pages** (2026-11-28, tras el Deploy de #119): `t14-mapa.mjs` marcó 3 puntos, hizo **1 petición** a BRouter, calculó 7,7 km (+604 m) y guardó la ruta, sin errores; `fase14-csp.mjs` sin violaciones ni errores.
+- Una ruta creada en el mapa, con su paisaje real, en la vista 3D: captura `docs/manual/22-mapa-3d.png`.
+
+**Desviaciones:**
+
+- Los pasos 3 y 4 fueron en un solo PR, para no publicar un mapa sin cálculo.
+- En la revisión de #119 la línea no pasaba por los puntos de la captura: no era un error de proyección, sino BRouter ajustando los puntos a la carretera más cercana en una zona sin carreteras (451, 575 y 42 m, medidos en su respuesta). La prueba marca ahora puntos sobre la carretera y el manual lo explica.
+- El mapa usa la capa OSM de EOX (licencia comprobada en maps.eox.at), así que no hizo falta `tile.openstreetmap.org`.

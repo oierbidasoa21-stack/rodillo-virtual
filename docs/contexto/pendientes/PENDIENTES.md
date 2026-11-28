@@ -348,6 +348,8 @@ Pregunta del 2026-11-27: **los niveles 1–3 mejoran el paisaje, no el ciclista*
 
 ### T14 · Crear una ruta eligiendo puntos en un mapa
 
+**Estado (2026-11-28): hecha** (PR #116, #118 y #119; issue #64). Mapa con la capa OSM de EOX, recorrido con BRouter y altitud del relieve de la Fase 10. Ver `fases/t14-ruta-en-mapa.md`.
+
 Pedido el 2026-11-27 («con lo del GPX sería bomba»):
 
 - El usuario marca inicio, fin y puntos de paso en un mapa, y la app calcula el recorrido por carreteras, le pone altitud y lo guarda como una ruta más, igual que un GPX importado.

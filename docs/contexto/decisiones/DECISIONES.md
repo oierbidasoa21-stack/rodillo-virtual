@@ -222,3 +222,12 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · Zooms**: relieve z12 (unos 30 m por píxel) y foto z14 (unos 8 m) cerca, z9 y z11 para el horizonte. Una subida de 4 km pesa unos 3,3 MB.
 - **Técnica · Búfer de profundidad logarítmico** solo con paisaje real, porque se dibuja hasta 27 km con la carretera a un metro de la cámara.
 - **Técnica · Borrar sin romper otras rutas**: al borrar un paisaje solo se quitan las teselas que no usa otra ruta con paisaje (`tilesOnlyIn`).
+
+## 2026-11-28 — T14 · Crear una ruta en un mapa (decisiones técnicas)
+
+- **Técnica · Mapa con la capa OSM de EOX** (`osm_3857`), en el mismo origen que ya admitía la CSP: EOX la permite en aplicaciones con enlace a EOX::Maps y la atribución «Data © OpenStreetMap contributors and others, Rendering © EOX» (comprobado en maps.eox.at). No hizo falta `tile.openstreetmap.org`.
+- **Técnica · Mapa propio en canvas, sin Leaflet**: Leaflet pinta las teselas con `<img>`, lo que obligaría a abrir `img-src`; con `fetch` y canvas no se abre nada ni se añade ninguna dependencia.
+- **Técnica · BRouter como único origen nuevo** (`https://brouter.de` en `connect-src`), sin clave. Servidor público de uso ligero: una petición por pulsación de «Calcular», nunca en cada clic ni en bucle, sin reintentos automáticos, y atribuido en el manual.
+- **Técnica · Altitud del relieve de la Fase 10, no de BRouter**, para que la carretera y el paisaje real salgan del mismo modelo. Sin ninguna altura, no se crea la ruta (una carretera a 0 m sería inventada).
+- **Técnica · La ruta creada se guarda como una importada** (`source: 'gpx'`, «Creada en el mapa»): sin cambiar el modelo ni Dexie, tiene paisaje real, fantasma y sesiones encima.
+- **Técnica · Aviso de privacidad antes del primer cálculo** de cada vez que se abre la pantalla: BRouter recibe los puntos marcados, nada más.
