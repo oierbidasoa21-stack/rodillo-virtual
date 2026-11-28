@@ -68,3 +68,11 @@ export function tilesOnlyIn(
   const kept = new Set(others.flatMap((o) => landscapeTiles(o).map(tileKeyOf)));
   return landscapeTiles(route).filter((t) => !kept.has(tileKeyOf(t)));
 }
+
+/** Height tiles around a road line, enough to give each of its points a height. */
+export function lineTerrainTiles(line: readonly { lat: number; lon: number }[]): LandscapeTile[] {
+  return tilesCovering(boxAround(line, 300), LANDSCAPE.terrainNearZ).map((tile) => ({
+    layer: 'terrain' as const,
+    tile,
+  }));
+}

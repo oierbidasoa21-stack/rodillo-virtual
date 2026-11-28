@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { LANDSCAPE, TILE_BYTES, estimateBytes, landscapeTiles, tilesOnlyIn } from './landscape';
+import {
+  LANDSCAPE,
+  TILE_BYTES,
+  estimateBytes,
+  landscapeTiles,
+  lineTerrainTiles,
+  tilesOnlyIn,
+} from './landscape';
 import { boxAround, tilesCovering } from './mercator';
 
 // An invented 3 km climb in a mountain area (no real route).
@@ -54,5 +61,15 @@ describe('landscape tiles', () => {
     // Nothing shared with a route 330 km away, or with no other route: all of them go.
     expect(tilesOnlyIn(route, [far])).toHaveLength(all.length);
     expect(tilesOnlyIn(route, [])).toHaveLength(all.length);
+  });
+
+  it('asks only for the height tiles a road line needs', () => {
+    const tiles = lineTerrainTiles(route);
+    expect(tiles.every((t) => t.layer === 'terrain' && t.tile.z === LANDSCAPE.terrainNearZ)).toBe(
+      true,
+    );
+    // A 3 km climb with 300 m to spare fits in a few zoom-12 tiles (about 7 km each here).
+    expect(tiles.length).toBeGreaterThan(0);
+    expect(tiles.length).toBeLessThanOrEqual(4);
   });
 });

@@ -177,7 +177,7 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `decode.ts`   | Pasar una tesela de relieve a alturas en el navegador.                                                             |
 | `heights.ts`  | Leer de la caché las teselas de relieve de una ruta GPX ya descargadas; sin ninguna, la vista 3D es la de siempre. |
 | `imagery.ts`  | Componer las fotos de satélite guardadas de una ruta en una imagen; donde falta una tesela, color neutro.          |
-| `csp.test.ts` | Comprueba que `connect-src` de la CSP y la lista de servidores coinciden.                                          |
+| `csp.test.ts` | Comprueba que `connect-src` de la CSP coincide con los servidores de teselas y el de rutas.                        |
 
 ### `src/sensors/` — sensores (Web Bluetooth y simulados)
 
@@ -199,6 +199,12 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `simulated/simulatedCsc.ts`    | Velocidad y cadencia simuladas.                                             |
 | `simulated/follow.ts`          | El simulador sigue la zona o la potencia del bloque en curso.               |
 | `simulated/clock.ts`           | Reloj inyectable para que los tests controlen el tiempo.                    |
+
+### `src/routing/` — cálculo de recorridos (T14)
+
+| Archivo      | Para qué sirve                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `brouter.ts` | Pide a BRouter el recorrido entre los puntos elegidos, una vez y solo al pulsar «Calcular»; explica los errores sin reintentar. |
 
 ### `src/recording/` — grabación y archivos
 
