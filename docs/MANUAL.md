@@ -398,6 +398,12 @@ Lo que puede salir, según los sensores que había:
 
 Los cálculos se explican en el [apartado 11](#11-cálculos-explicados).
 
+### ¿Cómo de duro ha sido?
+
+Debajo de los números, si la sesión se ha guardado, la app pregunta **cómo de duro ha sido**, de 1 (muy suave) a 10 (máximo). Es **opcional** y es tu sensación, no un cálculo. Se guarda con la sesión y se puede cambiar o quitar (pulsando otra vez el número marcado) en el detalle de la sesión del **Historial**. Más adelante en la Fase 15b servirá para sugerirte revisar las zonas: si en sesiones suaves marcas esfuerzos altos una y otra vez, es una pista. Ver el [`ROADMAP`](ROADMAP.md).
+
+![Tarjeta «¿Cómo de duro ha sido?» con el 7 marcado](manual/26-esfuerzo.png)
+
 ### Llevarte el archivo
 
 **Al guardar una sesión**, la app descarga sola su archivo (TCX) y el resumen muestra una tarjeta para **subirla a Strava**:

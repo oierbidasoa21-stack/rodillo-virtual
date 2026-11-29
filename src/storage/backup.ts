@@ -1,3 +1,4 @@
+import { isRpe } from '../domain/metrics/rpe';
 import type {
   HrMeasured,
   PowerSummary,
@@ -260,6 +261,7 @@ function parseSession(v: unknown): SessionSummary | null {
   const power = parsePower(v.power);
   const ride = parseRide(v.ride);
   const hrCap = parseHrCap(v.hrCap);
+  const rpe = isRpe(v.rpe) ? v.rpe : undefined;
   return {
     id: v.id,
     dateMs: v.dateMs,
@@ -274,6 +276,7 @@ function parseSession(v: unknown): SessionSummary | null {
     ...(power ? { power } : {}),
     ...(ride ? { ride } : {}),
     ...(hrCap ? { hrCap } : {}),
+    ...(rpe ? { rpe } : {}),
   };
 }
 
