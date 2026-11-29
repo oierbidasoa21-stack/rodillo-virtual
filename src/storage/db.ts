@@ -1,6 +1,7 @@
 import { Dexie, type EntityTable } from 'dexie';
 import type { SessionSummary } from '../domain/metrics/summary';
 import type { TrainingPlan } from '../domain/plan/plan';
+import type { OsmCounts, OsmFeature } from '../domain/osm/types';
 import type { Route } from '../domain/route/route';
 import { migrateWorkout } from '../domain/workout/migrate';
 import { migrateLegacyZoneIds } from '../domain/zones/legacy';
@@ -26,6 +27,18 @@ export interface RouteLandscape {
   failed: number;
   /** Bytes downloaded the last time. */
   bytes: number;
+  /**
+   * OpenStreetMap objects around the route (phase 11), if they were fetched.
+   * The objects themselves are in the `osm` table; this says what there is.
+   * Landscapes downloaded before phase 11 have none until «Completar».
+   */
+  osm?: { downloadedAtMs: number; counts: OsmCounts; bytes: number };
+}
+
+/** The OpenStreetMap objects of a route's landscape (phase 11), already parsed. */
+export interface RouteOsm {
+  routeId: string;
+  features: OsmFeature[];
 }
 
 /** The session in progress is a single row with a fixed key. */
@@ -52,6 +65,8 @@ export class RodilloDb extends Dexie {
   plans!: EntityTable<TrainingPlan, 'id'>;
   /** Which GPX routes have their real landscape downloaded. */
   landscapes!: EntityTable<RouteLandscape, 'routeId'>;
+  /** OpenStreetMap objects of each downloaded landscape. */
+  osm!: EntityTable<RouteOsm, 'routeId'>;
 
   constructor(name = 'rodillo-virtual') {
     super(name);
@@ -103,5 +118,8 @@ export class RodilloDb extends Dexie {
       });
     // v7 (phase 10): which routes have their real landscape downloaded.
     this.version(7).stores({ ...STORES_V5, landscapes: 'routeId' });
+    // v8 (phase 11): OpenStreetMap objects of each landscape. Landscape rows get
+    // an optional `osm` summary; old rows simply have none, so nothing is rewritten.
+    this.version(8).stores({ ...STORES_V5, landscapes: 'routeId', osm: 'routeId' });
   }
 }

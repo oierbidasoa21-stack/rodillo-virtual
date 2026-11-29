@@ -4,7 +4,7 @@ import { migrateWorkout } from '../domain/workout/migrate';
 import type { Workout } from '../domain/workout/types';
 import type { SessionRecording, SessionSnapshot } from '../recording/session';
 import type { TrainingPlan } from '../domain/plan/plan';
-import { IN_PROGRESS_KEY, RodilloDb, type RouteLandscape, SETTINGS_KEY } from './db';
+import { IN_PROGRESS_KEY, RodilloDb, type RouteLandscape, type RouteOsm, SETTINGS_KEY } from './db';
 import { type AppSettings, normalizeSettings } from './settings';
 
 /** Data access for the app. Takes the database so tests can use a throwaway one. */
@@ -65,7 +65,17 @@ export function createStorage(db: RodilloDb) {
     saveLandscape: async (row: RouteLandscape): Promise<void> => {
       await db.landscapes.put(row);
     },
-    deleteLandscape: (routeId: string): Promise<void> => db.landscapes.delete(routeId),
+    /** Deletes the landscape row and its OpenStreetMap objects. */
+    deleteLandscape: (routeId: string): Promise<void> =>
+      db.transaction('rw', db.landscapes, db.osm, async () => {
+        await db.landscapes.delete(routeId);
+        await db.osm.delete(routeId);
+      }),
+
+    getOsm: (routeId: string): Promise<RouteOsm | undefined> => db.osm.get(routeId),
+    saveOsm: async (row: RouteOsm): Promise<void> => {
+      await db.osm.put(row);
+    },
 
     listPlans: (): Promise<TrainingPlan[]> => db.plans.toArray(),
     savePlan: async (plan: TrainingPlan): Promise<void> => {

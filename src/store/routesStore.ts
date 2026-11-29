@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Route } from '../domain/route/route';
+import type { OsmFeature } from '../domain/osm/types';
 import type { RouteLandscape } from '../storage/db';
 import { storage } from '../storage/repositories';
 import { deleteLandscapeTiles } from '../tiles/landscape';
@@ -15,7 +16,9 @@ interface RoutesStore {
   /** Deletes the route and, if it had one, its landscape. */
   remove: (id: string) => Promise<void>;
   saveLandscape: (row: RouteLandscape) => Promise<void>;
-  /** Deletes a route's landscape: its row and the tiles no other landscape uses. */
+  /** Stores a landscape's OpenStreetMap objects (its summary goes in the landscape row). */
+  saveOsm: (routeId: string, features: OsmFeature[]) => Promise<void>;
+  /** Deletes a route's landscape: its row, its OpenStreetMap objects and the tiles no other landscape uses. */
   removeLandscape: (routeId: string) => Promise<void>;
 }
 
@@ -45,6 +48,7 @@ export const useRoutesStore = create<RoutesStore>()((set, get) => ({
     set({ landscapes: { ...get().landscapes, [row.routeId]: row } });
     await storage.saveLandscape(row);
   },
+  saveOsm: (routeId, features) => storage.saveOsm({ routeId, features }),
   removeLandscape: async (routeId) => {
     const { imported, landscapes } = get();
     const route = imported.find((r) => r.id === routeId);

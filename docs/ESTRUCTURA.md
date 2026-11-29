@@ -168,6 +168,15 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `mapView.ts`    | Vista del mapa de crear ruta: pantalla ↔ lon/lat, mover, acercar sobre el cursor, teselas visibles y encuadre.                        |
 | `imagery.ts`    | Mosaico de fotos de satélite: qué teselas, a cuántos píxeles caben en una textura y coordenadas de textura de cada punto del terreno. |
 
+**`osm/`** · paisaje real con OpenStreetMap (Fase 11)
+
+| Archivo       | Para qué sirve                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `types.ts`    | Objetos de OpenStreetMap que guarda la app (edificios, bosques, agua, carreteras, ríos y árboles) y solo las etiquetas que usa. |
+| `query.ts`    | La consulta a Overpass: ruta simplificada (≤ 100 puntos), radio por tipo de objeto y geometría recortada a la zona del relieve. |
+| `parse.ts`    | Leer la respuesta de Overpass; una consulta incompleta (sin tiempo o memoria) es un error, no datos.                            |
+| `geometry.ts` | Punto dentro de un polígono y unir los trozos de un multipolígono en anillos.                                                   |
+
 ### `src/tiles/` — descarga y caché de teselas (Fase 10)
 
 | Archivo          | Para qué sirve                                                                                                               |
@@ -204,6 +213,12 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `simulated/follow.ts`          | El simulador sigue la zona o la potencia del bloque en curso.               |
 | `simulated/clock.ts`           | Reloj inyectable para que los tests controlen el tiempo.                    |
 
+### `src/osm/` — datos de OpenStreetMap (Fase 11)
+
+| Archivo       | Para qué sirve                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `overpass.ts` | Pide a Overpass los objetos de alrededor de la ruta, una vez y solo al descargar el paisaje; explica los errores sin reintentar. Atribución ODbL. |
+
 ### `src/routing/` — cálculo de recorridos (T14)
 
 | Archivo      | Para qué sirve                                                                                                                  |
@@ -223,13 +238,13 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 ### `src/storage/` — datos en el navegador (IndexedDB con Dexie)
 
-| Archivo           | Para qué sirve                                                                                                         |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `db.ts`           | Tablas y versiones de la base de datos, con sus migraciones (v5: planes; v6: zonas Z1…Z6; v7: rutas con paisaje real). |
-| `repositories.ts` | Leer y guardar sesiones, historial, grabaciones, rutas, planes y ajustes.                                              |
-| `settings.ts`     | Ajustes con sus valores por defecto (atleta de ejemplo, voz, pitidos, tema…).                                          |
-| `backup.ts`       | Copia de seguridad: exportar e importar todo en un JSON (formato 4).                                                   |
-| `persist.ts`      | Pide al navegador almacenamiento persistente, para que no borre los datos.                                             |
+| Archivo           | Para qué sirve                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db.ts`           | Tablas y versiones de la base de datos, con sus migraciones (v5: planes; v6: zonas Z1…Z6; v7: rutas con paisaje real; v8: objetos de OpenStreetMap). |
+| `repositories.ts` | Leer y guardar sesiones, historial, grabaciones, rutas, planes y ajustes.                                                                            |
+| `settings.ts`     | Ajustes con sus valores por defecto (atleta de ejemplo, voz, pitidos, tema…).                                                                        |
+| `backup.ts`       | Copia de seguridad: exportar e importar todo en un JSON (formato 4).                                                                                 |
+| `persist.ts`      | Pide al navegador almacenamiento persistente, para que no borre los datos.                                                                           |
 
 ### `src/store/` — estado de la app (Zustand)
 
