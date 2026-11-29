@@ -330,7 +330,7 @@ Al repetir una ruta, rueda contigo tu **salida más rápida en ella** (sale de s
 
 ### Paisaje real
 
-En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real** y la **foto de satélite** de la zona. La misma descarga trae también los **datos de OpenStreetMap** de alrededor (edificios, bosques, agua y carreteras), que la vista 3D empezará a dibujar en los siguientes pasos de la Fase 11. Las rutas de ejemplo son inventadas y no tienen paisaje real.
+En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real** y la **foto de satélite** de la zona. La misma descarga trae también los **datos de OpenStreetMap** de alrededor (edificios, bosques, agua y carreteras). De momento la vista 3D dibuja los **edificios**; los bosques, el agua y las carreteras llegan en el siguiente paso de la Fase 11. Las rutas de ejemplo son inventadas y no tienen paisaje real.
 
 1. En **Rutas → Mis rutas**, la tarjeta de la ruta dice cuánto ocupa (unos pocos MB en una subida corta). Pulsa **Descargar paisaje real**.
 
@@ -350,18 +350,26 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 
 ![Vista 3D con el paisaje real](manual/18-paisaje-3d.png)
 
+5. Si la zona tiene **edificios** en OpenStreetMap, salen en 3D sobre el relieve: su planta real, con paredes y tejado plano.
+
+![Vista 3D con los edificios de OpenStreetMap a los lados de la carretera (pueblo inventado para la captura)](manual/24-edificios-3d.png)
+
+- **Altura:** la que diga OpenStreetMap (`height`); si no, el número de plantas × 3 m (`building:levels`); y si no hay ninguna de las dos, una altura típica de su tipo (casa 6 m, nave 8 m, iglesia 14 m…), que es **aproximada**. Los tejados son planos porque OpenStreetMap casi nunca dice su forma.
+- **Lo que no se dibuja:** un edificio sin relieve real debajo (no se inventa el suelo) o uno por el que pasa la carretera del GPX (suele ser un desfase del GPS o del mapa). Tampoco los de más de 600 m de la ruta.
+- **Calidad del 3D:** como mucho 1500 edificios en baja, 4000 en media y 10 000 en alta, siempre los más cercanos a la carretera.
+
 Lo que conviene saber:
 
-- **No se inventa nada.** Con paisaje real no hay árboles, rocas ni montañas inventados: lo que ves es la foto. Donde falta una tesela, ese trozo usa el suelo de siempre (sin relieve) o un color neutro (sin foto).
+- **No se inventa nada.** Con paisaje real no hay árboles, rocas ni montañas inventados: lo que ves es la foto y, encima, los edificios de OpenStreetMap. Donde falta una tesela, ese trozo usa el suelo de siempre (sin relieve) o un color neutro (sin foto).
 - **Sin conexión.** Lo descargado se guarda en este navegador y sirve sin conexión.
-- **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto y hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta).
+- **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto, hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta) y cuántos edificios se dibujan.
 - **Borrar paisaje** quita lo descargado de esa ruta, también los datos de OpenStreetMap. Al borrar la ruta también se borra su paisaje. Las teselas que comparte con otra ruta que también tiene paisaje se quedan.
 - **Atribución.** Mientras se ve el paisaje real, abajo a la derecha sale de dónde vienen los datos, como piden sus licencias:
   - Relieve: AWS Terrain Tiles (Mapzen), con datos de SRTM, NED, ETOPO1 y otras fuentes públicas.
   - Imagen: Sentinel-2 cloudless 2024 de EOX IT Services GmbH (s2maps.eu), con datos modificados de Copernicus Sentinel (2024). Licencia **CC BY-NC-SA 4.0: solo uso no comercial**. Para uso personal vale; para cualquier uso comercial habría que cambiar de fuente.
-  - Edificios, bosques, agua y carreteras: **© colaboradores de OpenStreetMap**, con licencia ODbL ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)), consultados con Overpass API. La tarjeta de la ruta ya lo indica. La vista 3D lo mostrará cuando dibuje esos objetos.
+  - Edificios, bosques, agua y carreteras: **© colaboradores de OpenStreetMap**, con licencia ODbL ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)), consultados con Overpass API. Sale en la tarjeta de la ruta y, en la vista 3D, al final de la atribución, con enlace.
 
-Dibujar en 3D los edificios (con su altura), los árboles solo dentro de los bosques reales, el agua y las carreteras de alrededor está planificado en la Fase 11, y Google 3D con clave propia en la Fase 12 del [`ROADMAP`](ROADMAP.md).
+Dibujar en 3D los árboles solo dentro de los bosques reales, el agua y las carreteras de alrededor está planificado en la Fase 11, y Google 3D con clave propia en la Fase 12 del [`ROADMAP`](ROADMAP.md).
 
 ---
 

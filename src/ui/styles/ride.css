@@ -322,3 +322,10 @@
   pointer-events: none;
   text-align: right;
 }
+
+/* The OpenStreetMap credit links to its copyright page (ODbL asks for it). */
+.world-attribution a {
+  color: inherit;
+  text-decoration: underline;
+  pointer-events: auto;
+}

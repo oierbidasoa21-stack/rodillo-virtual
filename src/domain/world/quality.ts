@@ -33,6 +33,8 @@ export interface QualityPreset {
   realFogEndM: number;
   /** Largest side, in pixels, of the satellite photo texture (near terrain). */
   imageryMaxPx: number;
+  /** With OpenStreetMap data (phase 11): most buildings drawn, nearest to the road first. */
+  maxBuildings: number;
 }
 
 /** "Alta" is what the 3D view drew before there was a choice. */
@@ -50,6 +52,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     realFarM: 9_000,
     realFogEndM: 8_000,
     imageryMaxPx: 2048,
+    maxBuildings: 1_500,
   },
   medium: {
     shadows: true,
@@ -64,6 +67,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     realFarM: 16_000,
     realFogEndM: 14_000,
     imageryMaxPx: 4096,
+    maxBuildings: 4_000,
   },
   high: {
     shadows: true,
@@ -78,6 +82,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     realFarM: 27_000,
     realFogEndM: 25_000,
     imageryMaxPx: 8192,
+    maxBuildings: 10_000,
   },
 };
 
