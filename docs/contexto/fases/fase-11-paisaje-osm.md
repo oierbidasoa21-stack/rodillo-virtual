@@ -68,6 +68,33 @@ Se añade **un solo origen** a `connect-src`: `https://overpass-api.de` (o la in
 - Manual y capturas al día en cada PR que cambia lo que se ve (#27 aviso y atribución, #28 edificios, #29 árboles y agua).
 - Contexto en el **PR de cierre de fase**.
 
+## Hecho
+
+Cerrada el 2026-11-29. Plan en #121 y un PR por issue, todos desde `main` y fusionados con _squash_ por el coordinador:
+
+| Issue | PR   | Qué                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #27   | #123 | `domain/osm` (consulta por pasillo `around` con la ruta simplificada a 100 puntos, parseo con multipolígonos; una respuesta con `remark` de error es error, no datos), `src/osm/overpass.ts` (un POST, sin reintentos), Dexie v8 (`osm` y resumen en `landscapes`), paso OSM en «Descargar paisaje real» con aviso y crédito ODbL, «Completar» si falta OSM. CSP abierta solo a `https://overpass-api.de` |
+| #28   | #124 | Edificios en 3D: altura por `height`, plantas × 3 m o típica de su tipo (aproximada); planta extruida desde el suelo más bajo, tejado plano con patios (`earcut`); fuera los que no tienen relieve debajo o pisan la carretera; tope por calidad. Crédito de OSM con enlace en la vista 3D                                                                                                                |
+| #29   | #125 | Árboles solo en los bosques de OSM (y los sueltos del mapa), lagos planos y ríos anchos siguiendo la pendiente, carreteras y ríos como franjas; sin túneles ni puentes. Todo apoyado en la malla dibujada (`gridHeight`), también los edificios                                                                                                                                                           |
+
+**Cómo se comprobó:**
+
+- Lint, tests (448 al final) y build en cada PR; casos a mano en `domain/osm`, `buildings`, `osmNature` y `gridHeight`.
+- Chrome headless con rutas GPX inventadas y respuestas de Overpass **inventadas** (desde el contenedor Overpass no responde: el proxy corta la conexión): `fase11-osm.mjs`, `fase11-edificios.mjs` y `fase11-naturaleza.mjs`.
+- **Contra GitHub Pages** (2026-11-29, tras el Deploy de #125):
+  - `fase11-osm.mjs`: 1 consulta, resumen guardado, borrado en cascada (0 filas en `osm`) y, con Overpass ocupado (429), relieve y foto guardados y «Completar» con 1 consulta más; sin violaciones de CSP.
+  - `fase11-edificios.mjs`: 38 edificios, sin errores.
+  - `fase11-naturaleza.mjs`: bosques, lago, pista, carretera y arroyo, sin errores.
+  - `fase14-csp.mjs`: sin violaciones ni errores.
+  - `fase11-osm.mjs` con `REAL_OVERPASS=1`: Overpass real no responde desde el contenedor; la app guarda relieve y foto, dice «Sin datos de OpenStreetMap todavía» y ofrece «Completar», como debe.
+- Rendimiento (Node): malla de 10 000 edificios en 65 ms; árboles de un bosque de 8 km² en 25–40 ms.
+
+**Desviaciones:**
+
+- La consulta real a Overpass no se ha podido probar desde aquí. **Falta una prueba en el Chrome del usuario** con una ruta GPX suya: descargar el paisaje y ver que la tarjeta dice qué hay de OpenStreetMap y que en 3D salen edificios y bosques.
+- Durante #29 se vio que apoyar los objetos en el modelo de relieve los enterraba bajo la ladera entre vértices de la malla; se cambió a la altura de la malla dibujada (`gridHeight`), también para los edificios de #28.
+
 ## Mejoras futuras (fuera de esta fase)
 
 - **Edificios con más variedad** (pedido por el coordinador el 2026-11-29, tras #124): ahora salen como bloques gris claro casi iguales. Variar el color o el tono por tipo (casa, nave, iglesia…) y añadir algo de textura de fachada y de tejado. Sin inventar datos: si OSM da `building:colour`, `roof:colour` o `roof:material`, usarlos; si no, un tono por tipo que se note que es genérico.

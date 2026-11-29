@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: 11 (paisaje real, nivel 2: OpenStreetMap).** Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28); de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
+**Fase actual: 12 (paisaje real, nivel 3: Google 3D, opcional).** Solo se hace si el usuario crea una clave de Google Maps Platform; si no, se pasa a la 15b. Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28), y la 11 el 2026-11-29; de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -166,9 +166,9 @@ Cerrada el 2026-11-28.
 
 ## Fase 11 — Paisaje real · nivel 2 (OpenStreetMap)
 
-- [ ] Datos de OpenStreetMap de la zona (edificios, bosques, agua, carreteras) con caché
-- [ ] Edificios en 3D con altura aproximada
-- [ ] Árboles solo donde hay bosque real; agua y carreteras de alrededor
+- [x] Datos de OpenStreetMap de la zona (edificios, bosques, agua, carreteras) con caché
+- [x] Edificios en 3D con altura aproximada
+- [x] Árboles solo donde hay bosque real; agua y carreteras de alrededor
 
 ## Fase 12 — Paisaje real · nivel 3 (Google 3D, opcional)
 

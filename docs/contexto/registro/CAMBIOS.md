@@ -255,6 +255,19 @@ Del coordinador: `70aea01` página de seguimiento ([#117](https://github.com/oie
 
 - _(y el PR de cierre, con este registro)_
 
+## Fase 11 — Paisaje real · nivel 2 (OpenStreetMap)
+
+Con _squash_ (un commit por PR):
+
+- `2284a1b` · 2026-11-29 · docs(contexto): plan for phase 11 (OpenStreetMap landscape) ([#121](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/121))
+- `805cd84` · 2026-11-29 · feat(osm): OpenStreetMap data around a route with one Overpass query ([#123](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/123), closes #27)
+- `ef82114` · 2026-11-29 · feat(world): OpenStreetMap buildings in 3D on the real relief ([#124](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/124), closes #28)
+- `c62d926` · 2026-11-29 · feat(world): trees only in OpenStreetMap woods, water and roads around ([#125](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/125), closes #29)
+
+Del coordinador: `c82b1c0` página de seguimiento ([#122](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/122)).
+
+- _(y el PR de cierre de la fase, con este registro)_
+
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
 Commits de Claude en la nube (tareas, decisiones, estudios y página de seguimiento) y del agente de VS Code (estado y registro), que no estaban en ninguna fase:
