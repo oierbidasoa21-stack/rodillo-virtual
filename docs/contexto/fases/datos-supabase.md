@@ -44,6 +44,7 @@ Las sesiones con sensores simulados se suben igual (ya van marcadas como simulad
 - **Lógica pura en `domain/sync/`** (con tests): a partir de las filas locales con su hora de cambio y las remotas, decide qué subir, qué bajar y qué borrar, con «gana la última escritura» y borrados como marcas.
 - **Dexie v9**: cada fila sincronizable lleva `updatedAtMs`, y una tabla `syncState` guarda lo pendiente de subir y la hora de la última bajada (migración con su test desde una base v8). Las filas que ya existen reciben su hora en la migración, para subirlas la primera vez.
 - **Cuándo**: al iniciar sesión (primera subida de todo lo local), al abrir la app, al guardar una sesión y cada pocos minutos con la app abierta. Sin conexión, lo pendiente se queda en la cola y sale al volver.
+- **Proyecto pausado**: en el plan gratuito, Supabase pausa el proyecto tras unos 7 días sin uso. Si la sincronización falla por eso, la app lo dice claro en Ajustes («Tu proyecto de Supabase está en pausa: reactívalo en supabase.com») y sigue trabajando en local. **Los datos locales nunca se borran ni se sustituyen por un fallo de sincronización**: lo pendiente espera en la cola hasta que el proyecto vuelva.
 - **Estado visible**: «Sincronizado hace 2 min», «3 cambios pendientes» o el error, en Ajustes.
 - La **copia de seguridad** en JSON se mantiene, igual que ahora.
 
