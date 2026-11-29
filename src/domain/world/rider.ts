@@ -24,7 +24,8 @@ export const BIKE = {
   rearHub: { x: 0, y: WHEEL_RADIUS_M, z: 0.5 },
   frontHub: { x: 0, y: WHEEL_RADIUS_M, z: -0.52 },
   bottomBracket: { x: 0, y: 0.3, z: 0.06 },
-  seat: { x: 0, y: 0.95, z: 0.2 },
+  /** Saddle clamp: the saddle top sits about 7 cm below the hip joints, as on a real bike. */
+  seat: { x: 0, y: 0.9, z: 0.19 },
   /** Top of the seat tube, where the top tube and the seat stays meet it. */
   seatCluster: { x: 0, y: 0.8, z: 0.168 },
   headTop: { x: 0, y: 0.92, z: -0.4 },
@@ -82,7 +83,7 @@ export const BODY = {
   /** …and on the tops of the bar on a climb, where the torso sits up. */
   handClimb: { halfWidthM: 0.15, y: 1.02, z: -0.49 },
   /** From the point between the shoulders to the centre of the head. */
-  head: { y: 0.18, z: -0.14 },
+  head: { y: 0.13, z: -0.12 },
   /** Torso angle over the horizontal on the flat, and how much it rises on a climb. */
   torsoDeg: 45,
   climbExtraDeg: 8,

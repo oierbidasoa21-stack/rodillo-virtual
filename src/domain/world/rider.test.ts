@@ -46,6 +46,10 @@ describe('bike geometry (an endurance road bike, about a 56 cm frame)', () => {
     expect(distance(BIKE.rearHub, BIKE.bottomBracket)).toBeCloseTo(0.442, 2);
   });
 
+  it('puts the saddle clamp 12 cm under the hip joints (saddle top about 7 cm under)', () => {
+    expect(BODY.hip.y - BIKE.seat.y).toBeCloseTo(0.12, 9);
+  });
+
   it('keeps the chainring well clear of the road', () => {
     expect(BIKE.bottomBracket.y - BIKE.chainringM).toBeGreaterThan(0.15);
   });

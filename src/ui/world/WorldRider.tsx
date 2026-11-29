@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   CanvasTexture,
+  DoubleSide,
   type Group,
   type Mesh,
   type PerspectiveCamera,
@@ -13,6 +14,15 @@ import { type WorldPath, chaseCamera, poseAt } from '../../domain/world/path';
 import { BIKE, WHEEL_RADIUS_M, pedalRpm, riderPose } from '../../domain/world/rider';
 import { spanRod } from './geometry';
 import { bikeGeometries, buildBike } from './rider/bike';
+import { bodyGeometries, buildBody } from './rider/body';
+import {
+  KIT,
+  jerseyTexture,
+  shortsTexture,
+  sleeveTexture,
+  sockTexture,
+  helmetTexture,
+} from './rider/kit';
 
 /** What the rider is doing, updated by the race view on every tick. */
 export interface RiderMotion {
@@ -32,25 +42,36 @@ const P = {
   frontHub: v3(BIKE.frontHub),
   bb: v3(BIKE.bottomBracket),
 };
-/** Moving body segments: [radius, colour], drawn from one pose point to another each frame. */
+/** Body parts stretched between two pose points every frame: shape and kit. */
 const BODY_RODS = {
-  torso: [0.17, '#1f5fd1'],
-  shoulders: [0.09, '#1f5fd1'],
-  upperArmL: [0.05, '#1f5fd1'],
-  upperArmR: [0.05, '#1f5fd1'],
-  forearmL: [0.04, '#e0b48f'],
-  forearmR: [0.04, '#e0b48f'],
-  thighL: [0.075, '#1d2430'],
-  thighR: [0.075, '#1d2430'],
-  shinL: [0.05, '#e0b48f'],
-  shinR: [0.05, '#e0b48f'],
+  torso: ['torso', 'jersey'],
+  neck: ['neck', 'skin'],
+  upperArmL: ['upperArm', 'sleeve'],
+  upperArmR: ['upperArm', 'sleeve'],
+  forearmL: ['forearm', 'skin'],
+  forearmR: ['forearm', 'skin'],
+  thighL: ['thigh', 'shorts'],
+  thighR: ['thigh', 'shorts'],
+  shinL: ['shin', 'sock'],
+  shinR: ['shin', 'sock'],
 } as const;
 type BodyRod = keyof typeof BODY_RODS;
+/** Round joints that cover the seams between parts: [radius in metres, colour]. */
+const JOINTS = {
+  kneeL: [0.045, KIT.skin],
+  kneeR: [0.045, KIT.skin],
+  shoulderL: [0.06, KIT.jersey],
+  shoulderR: [0.06, KIT.jersey],
+  elbowL: [0.036, KIT.skin],
+  elbowR: [0.036, KIT.skin],
+} as const;
+/** The pelvis in bib shorts, sitting on the saddle: half sizes across, up and front to back. */
+const PELVIS_SIZE = [0.15, 0.068, 0.13] as const;
+type Joint = keyof typeof JOINTS;
 const G = 9.81;
 const GHOST_OFFSET_M = 1.3;
 /** Wraps an angle difference to (-π, π]. */
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-const SKIN = '#e0b48f';
 const FRAME = '#c8312b';
 
 /** Colour of the ghost rider and of its marks on the profile. */
@@ -82,7 +103,7 @@ function labelCanvasTexture(text: string): CanvasTexture {
 }
 
 /**
- * A simple cyclist that pedals with the cadence and turns its wheels with the
+ * The cyclist on a detailed road bike, pedalling with the cadence and turning the wheels with the
  * speed, and the chase camera behind it. Between race-view ticks it keeps moving
  * at the last speed, so the picture is smooth.
  */
@@ -109,13 +130,39 @@ export default function WorldRider({
   const parts = useRef<{
     wheels: (Group | null)[];
     rods: Partial<Record<BodyRod, Mesh | null>>;
+    joints: Partial<Record<Joint, Mesh | null>>;
     feet: (Mesh | null)[];
+    gloves: (Mesh | null)[];
     pedals: (Mesh | null)[];
     head: Group | null;
-  }>({ wheels: [], rods: {}, feet: [], pedals: [], head: null });
+    pelvis: Mesh | null;
+  }>({
+    wheels: [],
+    rods: {},
+    joints: {},
+    feet: [],
+    gloves: [],
+    pedals: [],
+    head: null,
+    pelvis: null,
+  });
   // The bike, merged by material: a handful of draw calls instead of one per part.
   const geo = useMemo(() => buildBike(segments), [segments]);
   useEffect(() => () => bikeGeometries(geo).forEach((g) => g.dispose()), [geo]);
+  // The rider: smooth body parts and our own kit (no brands), drawn on canvases.
+  const body = useMemo(() => buildBody(segments), [segments]);
+  useEffect(() => () => bodyGeometries(body).forEach((g) => g.dispose()), [body]);
+  const kit = useMemo(
+    () => ({
+      jersey: jerseyTexture(),
+      sleeve: sleeveTexture(),
+      shorts: shortsTexture(),
+      sock: sockTexture(),
+      helmet: helmetTexture(),
+    }),
+    [],
+  );
+  useEffect(() => () => Object.values(kit).forEach((t) => t.dispose()), [kit]);
   // Every part of the rider and bike casts a shadow on the road.
   useLayoutEffect(() => {
     bike.current?.traverse((o) => {
@@ -127,12 +174,17 @@ export default function WorldRider({
           m.transparent = true;
           m.opacity = 0.6;
           m.depthWrite = false;
+          if ('map' in m && m.map) {
+            // The kit's colours would show through the ghost's own colour.
+            m.map = null;
+            m.needsUpdate = true;
+          }
           if ('color' in m) m.color.set(GHOST_COLOUR);
           if ('emissive' in m) m.emissive.set(GHOST_COLOUR).multiplyScalar(0.45);
         }
       }
     });
-  }, [ghost]);
+  }, [ghost, geo, body]);
   const shown = useRef({ d: 0, crank: 0, wheel: 0, lean: 0, ready: false });
   const camPos = useRef(new Vector3());
   const camLook = useRef(new Vector3());
@@ -177,16 +229,16 @@ export default function WorldRider({
     if (crank.current) crank.current.rotation.x = -s.crank;
 
     // Body: the pose for this crank angle and the slope of the road under the bike.
-    const body = riderPose(s.crank, Math.tan(pose.pitch));
+    const rider = riderPose(s.crank, Math.tan(pose.pitch));
     const rods = parts.current.rods;
     const span = (name: BodyRod, a: { x: number; y: number; z: number }, b: typeof a) => {
       const mesh = rods[name];
       if (mesh) spanRod(mesh, tmp.a.set(a.x, a.y, a.z), tmp.b.set(b.x, b.y, b.z));
     };
-    const [legL, legR] = body.legs;
-    const [armL, armR] = body.arms;
-    span('torso', body.pelvis, body.neck);
-    span('shoulders', armL.shoulder, armR.shoulder);
+    const [legL, legR] = rider.legs;
+    const [armL, armR] = rider.arms;
+    span('torso', rider.pelvis, rider.neck);
+    span('neck', rider.neck, { x: rider.head.x, y: rider.head.y - 0.06, z: rider.head.z + 0.03 });
     span('upperArmL', armL.shoulder, armL.elbow);
     span('upperArmR', armR.shoulder, armR.elbow);
     span('forearmL', armL.elbow, armL.hand);
@@ -195,7 +247,25 @@ export default function WorldRider({
     span('thighR', legR.hip, legR.knee);
     span('shinL', legL.knee, legL.ankle);
     span('shinR', legR.knee, legR.ankle);
-    body.legs.forEach((leg, i) => {
+    const joints = parts.current.joints;
+    const place = (name: Joint, p: { x: number; y: number; z: number }) =>
+      joints[name]?.position.set(p.x, p.y, p.z);
+    // The pelvis hangs a little below and behind the hip joints, onto the saddle.
+    parts.current.pelvis?.position.set(
+      rider.pelvis.x,
+      rider.pelvis.y - 0.008,
+      rider.pelvis.z + 0.012,
+    );
+    place('kneeL', legL.knee);
+    place('kneeR', legR.knee);
+    place('shoulderL', armL.shoulder);
+    place('shoulderR', armR.shoulder);
+    place('elbowL', armL.elbow);
+    place('elbowR', armR.elbow);
+    rider.arms.forEach((arm, i) => {
+      parts.current.gloves[i]?.position.set(arm.hand.x, arm.hand.y - 0.012, arm.hand.z);
+    });
+    rider.legs.forEach((leg, i) => {
       // The pedal is clipped to the shoe, so it tilts with the foot.
       parts.current.pedals[i]?.position.set(leg.pedal.x * 1.05, leg.pedal.y, leg.pedal.z);
       parts.current.pedals[i]?.rotation.set(-leg.footRad, 0, 0);
@@ -205,7 +275,7 @@ export default function WorldRider({
       foot.position.set(leg.pedal.x, (leg.ankle.y + leg.toe.y) / 2, (leg.ankle.z + leg.toe.z) / 2);
       foot.rotation.set(-leg.footRad, 0, 0);
     });
-    parts.current.head?.position.set(body.head.x, body.head.y, body.head.z);
+    parts.current.head?.position.set(rider.head.x, rider.head.y, rider.head.z);
 
     if (ghost) return;
     // Chase camera, eased so corners and hills feel smooth.
@@ -293,13 +363,13 @@ export default function WorldRider({
       {/* Shoes, moved with the pedals */}
       {[0, 1].map((i) => (
         <mesh
+          geometry={body.shoe}
           key={i}
           ref={(el) => {
             parts.current.feet[i] = el;
           }}
         >
-          <boxGeometry args={[0.09, 0.07, 0.25]} />
-          <meshStandardMaterial color="#f2f2f2" roughness={0.5} />
+          <meshStandardMaterial color={KIT.shoe} roughness={0.45} />
         </mesh>
       ))}
       <group ref={crank} position={P.bb}>
@@ -308,32 +378,77 @@ export default function WorldRider({
         </mesh>
       </group>
       {(Object.keys(BODY_RODS) as BodyRod[]).map((name) => {
-        const [r, color] = BODY_RODS[name];
+        const [shape, skin] = BODY_RODS[name];
         return (
           <mesh
             key={name}
+            geometry={body[shape]}
             ref={(el) => {
               parts.current.rods[name] = el;
             }}
           >
-            <cylinderGeometry args={[r, r, 1, 8]} />
-            <meshLambertMaterial color={color} />
+            {skin === 'skin' ? (
+              <meshStandardMaterial color={KIT.skin} roughness={0.75} />
+            ) : (
+              <meshStandardMaterial map={kit[skin]} roughness={0.7} />
+            )}
           </mesh>
         );
       })}
-      {/* Head with helmet, moved with the torso */}
+      <mesh
+        geometry={body.joint}
+        scale={PELVIS_SIZE}
+        ref={(el) => {
+          parts.current.pelvis = el;
+        }}
+      >
+        <meshStandardMaterial color={KIT.shorts} roughness={0.7} />
+      </mesh>
+      {(Object.keys(JOINTS) as Joint[]).map((name) => {
+        const [r, color] = JOINTS[name];
+        return (
+          <mesh
+            key={name}
+            geometry={body.joint}
+            scale={r}
+            ref={(el) => {
+              parts.current.joints[name] = el;
+            }}
+          >
+            <meshStandardMaterial color={color} roughness={0.75} />
+          </mesh>
+        );
+      })}
+      {[0, 1].map((i) => (
+        <mesh
+          key={i}
+          geometry={body.glove}
+          ref={(el) => {
+            parts.current.gloves[i] = el;
+          }}
+        >
+          <meshStandardMaterial color={KIT.glove} roughness={0.8} />
+        </mesh>
+      ))}
+      {/* Head with helmet and sunglasses, moved with the torso */}
       <group
         ref={(el) => {
           parts.current.head = el;
         }}
       >
-        <mesh>
-          <sphereGeometry args={[0.12, 12, 10]} />
-          <meshLambertMaterial color={SKIN} />
+        <mesh geometry={body.head}>
+          <meshStandardMaterial color={KIT.skin} roughness={0.75} />
         </mesh>
-        <mesh position={[0, 0.06, 0.02]} scale={[1, 0.7, 1.25]}>
-          <sphereGeometry args={[0.135, 12, 10]} />
-          <meshLambertMaterial color="#f4f4f4" />
+        <mesh geometry={body.helmet}>
+          <meshStandardMaterial map={kit.helmet} roughness={0.4} />
+        </mesh>
+        <mesh geometry={body.glasses}>
+          <meshStandardMaterial
+            color={KIT.glasses}
+            metalness={0.6}
+            roughness={0.15}
+            side={DoubleSide}
+          />
         </mesh>
       </group>
     </group>
