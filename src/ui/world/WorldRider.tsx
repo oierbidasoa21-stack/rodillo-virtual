@@ -10,6 +10,7 @@ import {
   Vector3,
 } from 'three';
 import { type WorldPath, chaseCamera, poseAt } from '../../domain/world/path';
+import { BIKE, WHEEL_RADIUS_M, pedalRpm, riderPose } from '../../domain/world/rider';
 import { spanRod } from './geometry';
 
 /** What the rider is doing, updated by the race view on every tick. */
@@ -22,50 +23,39 @@ export interface RiderMotion {
   atMs: number;
 }
 
-const WHEEL_R = 0.34;
-const CRANK_M = 0.17;
-const THIGH_M = 0.46;
-const SHIN_M = 0.46;
-/** Rider model points (metres), bike facing -z, wheels on y = 0. */
+const WHEEL_R = WHEEL_RADIUS_M;
+const v3 = (p: { x: number; y: number; z: number }) => new Vector3(p.x, p.y, p.z);
+/** Fixed points of the bike (model space: bike facing -z, wheels on y = 0). */
 const P = {
-  rearHub: new Vector3(0, WHEEL_R, 0.5),
-  frontHub: new Vector3(0, WHEEL_R, -0.52),
-  bb: new Vector3(0, 0.3, 0.06),
-  seat: new Vector3(0, 0.95, 0.2),
-  headTop: new Vector3(0, 0.92, -0.4),
-  bar: new Vector3(0, 1.0, -0.47),
-  hip: new Vector3(0, 1.02, 0.17),
-  shoulder: new Vector3(0, 1.42, -0.22),
-  shoulderL: new Vector3(-0.19, 1.4, -0.22),
-  shoulderR: new Vector3(0.19, 1.4, -0.22),
-  elbowL: new Vector3(-0.22, 1.18, -0.33),
-  elbowR: new Vector3(0.22, 1.18, -0.33),
-  handL: new Vector3(-0.2, 1.02, -0.5),
-  handR: new Vector3(0.2, 1.02, -0.5),
-  barL: new Vector3(-0.22, 1.0, -0.47),
-  barR: new Vector3(0.22, 1.0, -0.47),
+  rearHub: v3(BIKE.rearHub),
+  frontHub: v3(BIKE.frontHub),
+  bb: v3(BIKE.bottomBracket),
+  seat: v3(BIKE.seat),
+  headTop: v3(BIKE.headTop),
+  bar: v3(BIKE.bar),
+  barL: v3({ ...BIKE.bar, x: -BIKE.barHalfWidthM }),
+  barR: v3({ ...BIKE.bar, x: BIKE.barHalfWidthM }),
 };
+/** Moving body segments: [radius, colour], drawn from one pose point to another each frame. */
+const BODY_RODS = {
+  torso: [0.17, '#1f5fd1'],
+  shoulders: [0.09, '#1f5fd1'],
+  upperArmL: [0.05, '#1f5fd1'],
+  upperArmR: [0.05, '#1f5fd1'],
+  forearmL: [0.04, '#e0b48f'],
+  forearmR: [0.04, '#e0b48f'],
+  thighL: [0.075, '#1d2430'],
+  thighR: [0.075, '#1d2430'],
+  shinL: [0.05, '#e0b48f'],
+  shinR: [0.05, '#e0b48f'],
+} as const;
+type BodyRod = keyof typeof BODY_RODS;
 const G = 9.81;
 const GHOST_OFFSET_M = 1.3;
 /** Wraps an angle difference to (-π, π]. */
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-const JERSEY = '#1f5fd1';
-const SHORTS = '#1d2430';
 const SKIN = '#e0b48f';
 const FRAME = '#c8312b';
-
-/**
- * Knee for a hip and a pedal: a two-link leg (law of cosines), worked in the
- * (forward, up) plane with forward = -z, choosing the bend that puts the knee in front.
- */
-function knee(hip: Vector3, foot: Vector3, out: Vector3): Vector3 {
-  const du = -(foot.z - hip.z);
-  const dv = foot.y - hip.y;
-  const dist = Math.max(0.05, Math.min(THIGH_M + SHIN_M - 0.001, Math.hypot(du, dv)));
-  const cos = (THIGH_M ** 2 + dist ** 2 - SHIN_M ** 2) / (2 * THIGH_M * dist);
-  const angle = Math.atan2(dv, du) + Math.acos(Math.min(1, Math.max(-1, cos)));
-  return out.set(hip.x, hip.y + Math.sin(angle) * THIGH_M, hip.z - Math.cos(angle) * THIGH_M);
-}
 
 /** Colour of the ghost rider and of its marks on the profile. */
 export const GHOST_COLOUR = '#22c7f0';
@@ -116,12 +106,13 @@ export default function WorldRider({
   const labelTexture = useMemo(() => (label ? labelCanvasTexture(label) : null), [label]);
   const bike = useRef<Group>(null);
   const crank = useRef<Group>(null);
-  // Moving parts, filled in by callback refs: wheels [rear, front], legs [thigh, shin] × 2.
+  // Moving parts, filled in by callback refs: wheels [rear, front], body segments, feet, head.
   const parts = useRef<{
     wheels: (Group | null)[];
-    legs: (Mesh | null)[];
+    rods: Partial<Record<BodyRod, Mesh | null>>;
     feet: (Mesh | null)[];
-  }>({ wheels: [], legs: [], feet: [] });
+    head: Group | null;
+  }>({ wheels: [], rods: {}, feet: [], head: null });
   const staticRods = useMemo(
     () =>
       [
@@ -132,13 +123,7 @@ export default function WorldRider({
         [P.seat, P.headTop, 0.026, FRAME],
         [P.headTop, P.frontHub, 0.022, '#333'],
         [P.headTop, P.bar, 0.02, '#333'],
-        [P.hip, P.shoulder, 0.17, JERSEY],
-        [P.shoulderL, P.shoulderR, 0.09, JERSEY],
         [P.barL, P.barR, 0.016, '#222'],
-        [P.shoulderL, P.elbowL, 0.05, JERSEY],
-        [P.shoulderR, P.elbowR, 0.05, JERSEY],
-        [P.elbowL, P.handL, 0.04, SKIN],
-        [P.elbowR, P.handR, 0.04, SKIN],
       ] as const,
     [],
   );
@@ -163,13 +148,7 @@ export default function WorldRider({
   const camPos = useRef(new Vector3());
   const camLook = useRef(new Vector3());
   const tmp = useMemo(
-    () => ({
-      foot: new Vector3(),
-      knee: new Vector3(),
-      hip: new Vector3(),
-      look: new Vector3(),
-      cam: new Vector3(),
-    }),
+    () => ({ a: new Vector3(), b: new Vector3(), look: new Vector3(), cam: new Vector3() }),
     [],
   );
 
@@ -186,7 +165,7 @@ export default function WorldRider({
     const pose = poseAt(path, s.d);
     // Pedalling: the measured cadence, or a natural one while the bike moves.
     const moving = m.running && m.speedMs > 0.3;
-    const rpm = moving ? (m.cadenceRpm ?? 80) : 0;
+    const rpm = pedalRpm(moving, m.cadenceRpm);
     s.crank += (rpm / 60) * Math.PI * 2 * dt;
 
     // Lean into corners as a real bike does: tan(lean) = v² / (g·R) = v · yaw rate / g.
@@ -208,19 +187,33 @@ export default function WorldRider({
     for (const w of parts.current.wheels) if (w) w.rotation.x = -s.wheel;
     if (crank.current) crank.current.rotation.x = -s.crank;
 
-    // Legs: hip to knee to pedal, each side half a turn apart.
-    for (let side = 0; side < 2; side++) {
-      const x = side === 0 ? -0.1 : 0.1;
-      const a = s.crank + side * Math.PI;
-      tmp.foot.set(x, P.bb.y + Math.cos(a) * CRANK_M, P.bb.z - Math.sin(a) * CRANK_M);
-      tmp.hip.set(x, P.hip.y, P.hip.z);
-      knee(tmp.hip, tmp.foot, tmp.knee);
-      const thigh = parts.current.legs[side * 2];
-      const shin = parts.current.legs[side * 2 + 1];
-      if (thigh) spanRod(thigh, tmp.hip, tmp.knee);
-      if (shin) spanRod(shin, tmp.knee, tmp.foot);
-      parts.current.feet[side]?.position.set(x, tmp.foot.y, tmp.foot.z - 0.05);
-    }
+    // Body: the pose for this crank angle and the slope of the road under the bike.
+    const body = riderPose(s.crank, Math.tan(pose.pitch));
+    const rods = parts.current.rods;
+    const span = (name: BodyRod, a: { x: number; y: number; z: number }, b: typeof a) => {
+      const mesh = rods[name];
+      if (mesh) spanRod(mesh, tmp.a.set(a.x, a.y, a.z), tmp.b.set(b.x, b.y, b.z));
+    };
+    const [legL, legR] = body.legs;
+    const [armL, armR] = body.arms;
+    span('torso', body.pelvis, body.neck);
+    span('shoulders', armL.shoulder, armR.shoulder);
+    span('upperArmL', armL.shoulder, armL.elbow);
+    span('upperArmR', armR.shoulder, armR.elbow);
+    span('forearmL', armL.elbow, armL.hand);
+    span('forearmR', armR.elbow, armR.hand);
+    span('thighL', legL.hip, legL.knee);
+    span('thighR', legR.hip, legR.knee);
+    span('shinL', legL.knee, legL.ankle);
+    span('shinR', legR.knee, legR.ankle);
+    body.legs.forEach((leg, i) => {
+      const foot = parts.current.feet[i];
+      if (!foot) return;
+      // The shoe runs from the heel, behind the ankle, to the toe, tilted with the foot.
+      foot.position.set(leg.pedal.x, (leg.ankle.y + leg.toe.y) / 2, (leg.ankle.z + leg.toe.z) / 2);
+      foot.rotation.set(-leg.footRad, 0, 0);
+    });
+    parts.current.head?.position.set(body.head.x, body.head.y, body.head.z);
 
     if (ghost) return;
     // Chase camera, eased so corners and hills feel smooth.
@@ -327,26 +320,35 @@ export default function WorldRider({
           <meshLambertMaterial color="#888" />
         </mesh>
       </group>
-      {[0, 1, 2, 3].map((i) => (
-        <mesh
-          key={i}
-          ref={(el) => {
-            parts.current.legs[i] = el;
-          }}
-        >
-          <cylinderGeometry args={[i % 2 ? 0.05 : 0.075, i % 2 ? 0.05 : 0.075, 1, 8]} />
-          <meshLambertMaterial color={i % 2 ? SKIN : SHORTS} />
+      {(Object.keys(BODY_RODS) as BodyRod[]).map((name) => {
+        const [r, color] = BODY_RODS[name];
+        return (
+          <mesh
+            key={name}
+            ref={(el) => {
+              parts.current.rods[name] = el;
+            }}
+          >
+            <cylinderGeometry args={[r, r, 1, 8]} />
+            <meshLambertMaterial color={color} />
+          </mesh>
+        );
+      })}
+      {/* Head with helmet, moved with the torso */}
+      <group
+        ref={(el) => {
+          parts.current.head = el;
+        }}
+      >
+        <mesh>
+          <sphereGeometry args={[0.12, 12, 10]} />
+          <meshLambertMaterial color={SKIN} />
         </mesh>
-      ))}
-      {/* Head with helmet */}
-      <mesh position={[0, 1.6, -0.36]}>
-        <sphereGeometry args={[0.12, 12, 10]} />
-        <meshLambertMaterial color={SKIN} />
-      </mesh>
-      <mesh position={[0, 1.66, -0.34]} scale={[1, 0.7, 1.25]}>
-        <sphereGeometry args={[0.135, 12, 10]} />
-        <meshLambertMaterial color="#f4f4f4" />
-      </mesh>
+        <mesh position={[0, 0.06, 0.02]} scale={[1, 0.7, 1.25]}>
+          <sphereGeometry args={[0.135, 12, 10]} />
+          <meshLambertMaterial color="#f4f4f4" />
+        </mesh>
+      </group>
     </group>
   );
 }
