@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: 12 (paisaje real, nivel 3: Google 3D).** El usuario está creando la clave de Google Maps Platform. Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28), y la 11, la 15b y «Datos en Supabase» el 2026-11-29; de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
+**Fase actual: T13 (ciclista realista, #65).** La Fase 12 (Google 3D) está parada: en el EEE Google no da las Photorealistic 3D Tiles a proyectos nuevos, y el usuario decide si se cierra o se sustituye (ver `docs/contexto/fases/t13-ciclista-realista.md` y la sesión del 2026-11-29). Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28), y la 11, la 15b y «Datos en Supabase» el 2026-11-29; de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 

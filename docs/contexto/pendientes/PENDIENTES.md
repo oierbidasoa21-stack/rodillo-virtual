@@ -341,6 +341,8 @@ El usuario lo notó el 2026-11-27: en las curvas el ciclista gira «a tirones».
 
 ### T13 · Ciclista realista
 
+**Estado (2026-11-29): plan en `fases/t13-ciclista-realista.md`** (modelo propio generado en código; 4 PR). Se adelanta a la Fase 12 mientras el usuario decide sobre la clave de Google.
+
 Pregunta del 2026-11-27: **los niveles 1–3 mejoran el paisaje, no el ciclista**; seguiría siendo el «muñequito» actual.
 
 - Para un ciclista realista: modelo 3D detallado (glTF) con esqueleto, animación de pedaleo ligada a la cadencia y bici con detalle.
