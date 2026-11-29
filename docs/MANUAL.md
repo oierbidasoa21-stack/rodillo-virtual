@@ -400,12 +400,15 @@ Los cálculos se explican en el [apartado 11](#11-cálculos-explicados).
 
 ### Llevarte el archivo
 
-**Al guardar una sesión**, la app descarga sola su archivo (TCX) y el resumen muestra una tarjeta para **subirla a Strava**:
+**Al guardar una sesión**, la app descarga sola su archivo **FIT** y el resumen muestra una tarjeta para **subirla a Strava**:
 
 1. Pulsa **Abrir Strava para subir**: se abre en otra pestaña la página de subida de Strava (con tu sesión de Strava iniciada).
-2. Elige el archivo recién descargado (está en tu carpeta de Descargas, con un nombre como `rodillo-2026-11-28-1830-fondo-z2.tcx`) y confirma en Strava.
+2. Elige el archivo recién descargado (está en tu carpeta de Descargas, con un nombre como `rodillo-2026-11-28-1830-fondo-z2.fit`) y confirma en Strava.
 
-Son unos 20 segundos y no hace falta conectar la app con Strava: no se guarda ninguna contraseña ni clave. Si cierras la tarjeta, en el detalle de la sesión del **Historial** tienes **Exportar TCX** y **Abrir Strava para subir**. El mismo archivo sirve para Garmin Connect o intervals.icu.
+Son unos 20 segundos y no hace falta conectar la app con Strava: no se guarda ninguna contraseña ni clave. Si cierras la tarjeta, en el detalle de la sesión del **Historial** tienes **Descargar FIT**, **Exportar TCX** y **Abrir Strava para subir**. El FIT es el archivo que suelen pedir los entrenadores; sirve también para Garmin Connect o intervals.icu.
+
+- **FIT o TCX:** llevan los mismos datos (cada segundo: pulso, potencia, cadencia, velocidad, distancia, altitud y posición en rutas GPX; y los totales con las kcal). El TCX dice en sus notas que la potencia es **estimada** con la curva del rodillo; el FIT no tiene un campo de notas, así que esa aclaración no viaja con él. En las rutas de ejemplo, que son inventadas, ninguno de los dos lleva posición.
+- La app genera el FIT con un codificador propio que sigue el protocolo FIT (comprobado con el decodificador oficial de Garmin).
 
 - **Ajustes → Descargar el archivo al guardar** (activado de serie) lo desactiva si prefieres descargarlo solo cuando quieras.
 - Las sesiones con **sensores simulados** no se descargan ni se ofrecen a Strava: no son datos tuyos.
@@ -431,7 +434,7 @@ Debajo están la curva de condición y fatiga de 90 días (pasa el ratón para v
 
 ### Detalle de una sesión
 
-Pulsa una fila para abrir su detalle: el mismo resumen del final, **Exportar TCX**, **Abrir Strava para subir**, **Borrar sesión** y una **gráfica por cada dato grabado** (pulso sobre los colores de tus zonas, potencia, velocidad, cadencia y, en ruta, altitud). Pasa el ratón por encima para ver los valores de cada segundo. Las sesiones de antes de la grabación solo tienen resumen.
+Pulsa una fila para abrir su detalle: el mismo resumen del final, **Descargar FIT**, **Exportar TCX**, **Abrir Strava para subir**, **Borrar sesión** y una **gráfica por cada dato grabado** (pulso sobre los colores de tus zonas, potencia, velocidad, cadencia y, en ruta, altitud). Pasa el ratón por encima para ver los valores de cada segundo. Las sesiones de antes de la grabación solo tienen resumen.
 
 ![Detalle de una sesión](manual/13-detalle.png)
 

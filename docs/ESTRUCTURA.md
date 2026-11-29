@@ -170,6 +170,14 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `mapView.ts`    | Vista del mapa de crear ruta: pantalla ↔ lon/lat, mover, acercar sobre el cursor, teselas visibles y encuadre.                        |
 | `imagery.ts`    | Mosaico de fotos de satélite: qué teselas, a cuántos píxeles caben en una textura y coordenadas de textura de cada punto del terreno. |
 
+**`fit/`** · archivo FIT (Fase 15b)
+
+| Archivo       | Para qué sirve                                                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crc.ts`      | CRC-16 del protocolo FIT (cabecera y archivo).                                                                                                       |
+| `writer.ts`   | Escritor mínimo de FIT: mensajes de definición y de datos, cabecera de 14 bytes y CRC. Propio, no el SDK de Garmin (su licencia no deja publicarlo). |
+| `activity.ts` | Archivo de actividad con los mismos datos que el TCX: un registro por segundo, vuelta, sesión y eventos.                                             |
+
 **`osm/`** · paisaje real con OpenStreetMap (Fase 11)
 
 | Archivo             | Para qué sirve                                                                                                                  |
@@ -231,14 +239,15 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 ### `src/recording/` — grabación y archivos
 
-| Archivo        | Para qué sirve                                                                       |
-| -------------- | ------------------------------------------------------------------------------------ |
-| `recording.ts` | Muestras a 1 Hz (pulso, potencia, velocidad, cadencia, distancia, altura, posición). |
-| `recorder.ts`  | Graba en cada tick lo que dan los sensores y la posición en la ruta.                 |
-| `session.ts`   | Foto de la sesión en curso (para retomarla) y grabación guardada.                    |
-| `tcx.ts`       | Exportar a TCX (Strava, Garmin…).                                                    |
-| `chart.ts`     | Datos para las gráficas del historial (medias por tramo, huecos, marcas del eje).    |
-| `ghost.ts`     | Fantasma: reproduce tu mejor salida en la ruta y calcula la diferencia.              |
+| Archivo          | Para qué sirve                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `recording.ts`   | Muestras a 1 Hz (pulso, potencia, velocidad, cadencia, distancia, altura, posición).                        |
+| `recorder.ts`    | Graba en cada tick lo que dan los sensores y la posición en la ruta.                                        |
+| `session.ts`     | Foto de la sesión en curso (para retomarla) y grabación guardada.                                           |
+| `tcx.ts`         | Exportar a TCX (Strava, Garmin…).                                                                           |
+| `sessionFile.ts` | El archivo de una sesión: FIT por defecto o TCX, con el mismo nombre; sin posición en las rutas de ejemplo. |
+| `chart.ts`       | Datos para las gráficas del historial (medias por tramo, huecos, marcas del eje).                           |
+| `ghost.ts`       | Fantasma: reproduce tu mejor salida en la ruta y calcula la diferencia.                                     |
 
 ### `src/storage/` — datos en el navegador (IndexedDB con Dexie)
 

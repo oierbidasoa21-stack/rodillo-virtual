@@ -53,9 +53,10 @@ src/
     physics/         # Velocidad virtual a partir de potencia y pendiente
     trainer/         # Curvas velocidad→potencia de rodillos tontos (cada una con su fuente)
     route/           # Parseo de GPX, remuestreo, suavizado de pendiente
+    fit/             # Codificador FIT propio (el SDK de Garmin, solo en los tests)
   sensors/           # Web Bluetooth: HR (0x180D), CSC (0x1816), Cycling Power (0x1818), FTMS (0x1826)
     simulated/       # Sensores simulados para desarrollar sin hardware (Ajustes → Desarrollo)
-  recording/         # Grabación a 1 Hz y exportación TCX
+  recording/         # Grabación a 1 Hz y exportación TCX y FIT
   storage/           # Dexie: sesiones, historial, ajustes, rutas
   audio/             # Pitidos y voz
   store/             # Stores de Zustand

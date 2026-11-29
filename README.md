@@ -22,7 +22,7 @@ Todo corre en el navegador y **los datos se quedan en tu ordenador**. No hay ser
 - **Sensores Bluetooth**: banda de pulso y sensor de velocidad y cadencia. Sensores simulados para probar sin hardware.
 - **Potencia estimada** en rodillo «tonto» con la curva de tu rodillo, ramp test para el FTP, NP, IF y TSS.
 - **Rutas** inventadas o tus GPX, con velocidad virtual según la pendiente, vista 3D, fantasma y demo sin sensores.
-- **Resumen, historial y forma**: tiempo en zona, carga, kcal, condición y fatiga, gráficas segundo a segundo y exportar TCX.
+- **Resumen, historial y forma**: tiempo en zona, carga, kcal, condición y fatiga, gráficas segundo a segundo y exportar FIT o TCX.
 - **Plan del entrenador** para trabajar con un agente de IA, **copia de seguridad** y **app instalable** que funciona sin conexión.
 
 Cómo se usa todo, paso a paso y con capturas: **[docs/MANUAL.md](docs/MANUAL.md)**.
@@ -58,7 +58,7 @@ Tus datos personales (peso y zonas) no se suben al repositorio: copia `config/at
 
 ## Privacidad
 
-Sesiones, historial, rutas y ajustes se guardan solo en el navegador (IndexedDB). Nada sale de tu ordenador salvo lo que tú exportes: la copia de seguridad, un TCX o el informe para tu entrenador. Cada navegador y cada dirección tiene sus propios datos.
+Sesiones, historial, rutas y ajustes se guardan solo en el navegador (IndexedDB). Nada sale de tu ordenador salvo lo que tú exportes: la copia de seguridad, un FIT o TCX o el informe para tu entrenador. Cada navegador y cada dirección tiene sus propios datos.
 
 ## Documentación
 
