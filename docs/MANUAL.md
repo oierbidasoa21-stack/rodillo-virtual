@@ -330,7 +330,7 @@ Al repetir una ruta, rueda contigo tu **salida más rápida en ella** (sale de s
 
 ### Paisaje real
 
-En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real** y la **foto de satélite** de la zona. La misma descarga trae también los **datos de OpenStreetMap** de alrededor (edificios, bosques, agua y carreteras). De momento la vista 3D dibuja los **edificios**; los bosques, el agua y las carreteras llegan en el siguiente paso de la Fase 11. Las rutas de ejemplo son inventadas y no tienen paisaje real.
+En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real** y la **foto de satélite** de la zona. La misma descarga trae también los **datos de OpenStreetMap** de alrededor (edificios, bosques, agua y carreteras). La vista 3D los dibuja encima del relieve. Las rutas de ejemplo son inventadas y no tienen paisaje real.
 
 1. En **Rutas → Mis rutas**, la tarjeta de la ruta dice cuánto ocupa (unos pocos MB en una subida corta). Pulsa **Descargar paisaje real**.
 
@@ -358,18 +358,27 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 - **Lo que no se dibuja:** un edificio sin relieve real debajo (no se inventa el suelo) o uno por el que pasa la carretera del GPX (suele ser un desfase del GPS o del mapa). Tampoco los de más de 600 m de la ruta.
 - **Calidad del 3D:** como mucho 1500 edificios en baja, 4000 en media y 10 000 en alta, siempre los más cercanos a la carretera.
 
+6. También salen los **bosques**, el **agua** y las **carreteras y caminos de alrededor** que tenga OpenStreetMap:
+
+![Vista 3D con un lago, un camino de tierra y bosques de coníferas y de frondosas de OpenStreetMap (zona inventada para la captura)](manual/25-osm-naturaleza-3d.png)
+
+- **Árboles solo donde hay bosque** en el mapa: coníferas si el bosque es de hoja de aguja, frondosas si es de hoja ancha, y mezclados si no lo dice. El bosque es un dato; la posición de cada árbol dentro de él es aproximada (el mapa no dice dónde está cada uno). Los árboles sueltos que tenga el mapa salen en su sitio. Nunca hay árboles en la carretera, en el agua ni dentro de un edificio, y fuera de los bosques no se pone ninguno, aunque la foto los muestre.
+- **Agua:** los lagos salen planos a la altura de su orilla más baja; los ríos anchos siguen la pendiente. Los ríos y arroyos estrechos salen como una franja azul.
+- **Carreteras y caminos** de alrededor, con su anchura (la del mapa, o una típica de su tipo); los de tierra, de color tierra. No se dibujan los túneles ni los puentes, porque el mapa no da su altura, ni el tramo que coincide con tu carretera.
+- **Calidad del 3D:** como mucho 6000 árboles en baja, 15 000 en media y 30 000 en alta, los más cercanos a la carretera. Lejos de ella los bosques se aclaran.
+
 Lo que conviene saber:
 
-- **No se inventa nada.** Con paisaje real no hay árboles, rocas ni montañas inventados: lo que ves es la foto y, encima, los edificios de OpenStreetMap. Donde falta una tesela, ese trozo usa el suelo de siempre (sin relieve) o un color neutro (sin foto).
+- **No se inventa nada.** Con paisaje real no hay árboles, rocas ni montañas inventados: lo que ves es la foto y, encima, lo que tiene OpenStreetMap (edificios, bosques, agua y carreteras). Donde falta una tesela, ese trozo usa el suelo de siempre (sin relieve) o un color neutro (sin foto).
 - **Sin conexión.** Lo descargado se guarda en este navegador y sirve sin conexión.
-- **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto, hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta) y cuántos edificios se dibujan.
+- **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto, hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta) y cuántos edificios y árboles se dibujan.
 - **Borrar paisaje** quita lo descargado de esa ruta, también los datos de OpenStreetMap. Al borrar la ruta también se borra su paisaje. Las teselas que comparte con otra ruta que también tiene paisaje se quedan.
 - **Atribución.** Mientras se ve el paisaje real, abajo a la derecha sale de dónde vienen los datos, como piden sus licencias:
   - Relieve: AWS Terrain Tiles (Mapzen), con datos de SRTM, NED, ETOPO1 y otras fuentes públicas.
   - Imagen: Sentinel-2 cloudless 2024 de EOX IT Services GmbH (s2maps.eu), con datos modificados de Copernicus Sentinel (2024). Licencia **CC BY-NC-SA 4.0: solo uso no comercial**. Para uso personal vale; para cualquier uso comercial habría que cambiar de fuente.
   - Edificios, bosques, agua y carreteras: **© colaboradores de OpenStreetMap**, con licencia ODbL ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)), consultados con Overpass API. Sale en la tarjeta de la ruta y, en la vista 3D, al final de la atribución, con enlace.
 
-Dibujar en 3D los árboles solo dentro de los bosques reales, el agua y las carreteras de alrededor está planificado en la Fase 11, y Google 3D con clave propia en la Fase 12 del [`ROADMAP`](ROADMAP.md).
+Google 3D con clave propia está planificado en la Fase 12 del [`ROADMAP`](ROADMAP.md).
 
 ---
 

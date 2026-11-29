@@ -6,8 +6,10 @@ import type { Route } from '../route/route';
 import { projectRoute } from './path';
 import {
   REAL_BLEND_M,
+  type RealGrid,
   demWorldY,
   gpxOffsetM,
+  gridHeight,
   median,
   realGroundHeight,
   realHeights,
@@ -114,5 +116,33 @@ describe('real terrain', () => {
     // Inside the near area: 40 m down; outside: 2 m under the model (0 m).
     expect(Math.min(...ys)).toBeCloseTo(-40, 6);
     expect(Math.max(...ys)).toBeCloseTo(-2, 6);
+  });
+});
+
+describe('height of the drawn terrain', () => {
+  // A 2 × 2 grid of one 10 m cell: corners at heights a=0 (0,0), b=10 (10,0), c=20 (0,10), d=40 (10,10).
+  const grid: RealGrid = {
+    positions: new Float32Array([0, 0, 0, 10, 10, 0, 0, 20, 10, 10, 40, 10]),
+    indices: new Uint32Array([0, 2, 1, 1, 2, 3]),
+    cellM: 10,
+    cols: 2,
+    rows: 2,
+    bounds: { minX: 0, maxX: 10, minZ: 0, maxZ: 10 },
+  };
+
+  it('interpolates on the same two triangles as the mesh', () => {
+    expect(gridHeight(grid, 0, 0)).toBe(0);
+    expect(gridHeight(grid, 10, 10)).toBe(40);
+    // First triangle (a, c, b): at u = 0.2, v = 0.3 → 0 + 0.2·10 + 0.3·20 = 8.
+    expect(gridHeight(grid, 2, 3)).toBeCloseTo(8, 9);
+    // Second triangle (b, c, d): at u = 0.8, v = 0.7 → 40 + 0.2·(20 − 40) + 0.3·(10 − 40) = 27.
+    expect(gridHeight(grid, 8, 7)).toBeCloseTo(27, 9);
+    // On the diagonal both agree: midpoint of b and c = 15.
+    expect(gridHeight(grid, 5, 5)).toBeCloseTo(15, 9);
+  });
+
+  it('knows nothing outside the grid', () => {
+    expect(gridHeight(grid, -1, 5)).toBeNull();
+    expect(gridHeight(grid, 5, 10.5)).toBeNull();
   });
 });

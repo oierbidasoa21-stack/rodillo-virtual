@@ -67,3 +67,7 @@ Se añade **un solo origen** a `connect-src`: `https://overpass-api.de` (o la in
 - Pruebas en Chrome headless (`pruebas/scripts/fase11-*.mjs`) con rutas GPX **inventadas**. Si Overpass no responde desde el contenedor, la respuesta se sustituye en la prueba por un JSON **inventado** (edificios, bosque y lago ficticios) con la forma real de Overpass, y la prueba con el servicio real se hace contra GitHub Pages en el cierre.
 - Manual y capturas al día en cada PR que cambia lo que se ve (#27 aviso y atribución, #28 edificios, #29 árboles y agua).
 - Contexto en el **PR de cierre de fase**.
+
+## Mejoras futuras (fuera de esta fase)
+
+- **Edificios con más variedad** (pedido por el coordinador el 2026-11-29, tras #124): ahora salen como bloques gris claro casi iguales. Variar el color o el tono por tipo (casa, nave, iglesia…) y añadir algo de textura de fachada y de tejado. Sin inventar datos: si OSM da `building:colour`, `roof:colour` o `roof:material`, usarlos; si no, un tono por tipo que se note que es genérico.
