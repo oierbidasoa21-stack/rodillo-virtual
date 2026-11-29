@@ -138,16 +138,17 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 **`world/`** · geometría del mundo 3D
 
-| Archivo          | Para qué sirve                                                                                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `path.ts`        | Proyecta la ruta a metros locales y la suaviza (spline cada metro); pose del ciclista (rumbo desde la tangente) y posición de la cámara.                                              |
-| `road.ts`        | Mallas de carretera, arcenes, líneas central y laterales, y balizas.                                                                                                                  |
-| `terrain.ts`     | Suelo: ruido, colinas, altura junto a la carretera, rejilla del terreno, generador aleatorio con semilla.                                                                             |
-| `scenery.ts`     | Árboles, matorrales y rocas a lo largo de la carretera, y anillo de montañas del horizonte.                                                                                           |
-| `roadside.ts`    | Público (más en subidas, curvas, salida y llegada) y quitamiedos en las curvas cerradas.                                                                                              |
-| `realTerrain.ts` | Paisaje real (Fase 10): corrección de altura del GPX (mediana), suelo real fundido con la carretera, rejilla cercana y horizonte lejano.                                              |
-| `buildings.ts`   | Edificios de OpenStreetMap en una malla (Fase 11): planta extruida desde el suelo real más bajo, paredes y tejado plano; fuera los que no tienen relieve debajo o pisan la carretera. |
-| `quality.ts`     | Niveles de calidad del 3D (baja, media y alta), también para el terreno real y su alcance.                                                                                            |
+| Archivo          | Para qué sirve                                                                                                                                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `path.ts`        | Proyecta la ruta a metros locales y la suaviza (spline cada metro); pose del ciclista (rumbo desde la tangente) y posición de la cámara.                                                                                                            |
+| `road.ts`        | Mallas de carretera, arcenes, líneas central y laterales, y balizas.                                                                                                                                                                                |
+| `terrain.ts`     | Suelo: ruido, colinas, altura junto a la carretera, rejilla del terreno, generador aleatorio con semilla.                                                                                                                                           |
+| `scenery.ts`     | Árboles, matorrales y rocas a lo largo de la carretera, y anillo de montañas del horizonte.                                                                                                                                                         |
+| `roadside.ts`    | Público (más en subidas, curvas, salida y llegada) y quitamiedos en las curvas cerradas.                                                                                                                                                            |
+| `realTerrain.ts` | Paisaje real (Fase 10): corrección de altura del GPX (mediana), suelo real fundido con la carretera, rejilla cercana y horizonte lejano; altura de la malla dibujada, sobre la que se apoyan los objetos de OpenStreetMap.                          |
+| `buildings.ts`   | Edificios de OpenStreetMap en una malla (Fase 11): planta extruida desde el suelo real más bajo, paredes y tejado plano; fuera los que no tienen relieve debajo o pisan la carretera.                                                               |
+| `osmNature.ts`   | Naturaleza y carreteras de OpenStreetMap (Fase 11): árboles solo dentro de los bosques (y los sueltos del mapa), agua plana o siguiendo la pendiente, carreteras y ríos como franjas sobre el terreno; sin túneles, puentes ni el tramo de la ruta. |
+| `quality.ts`     | Niveles de calidad del 3D (baja, media y alta), también para el terreno real y su alcance.                                                                                                                                                          |
 
 **`plan/`** · puente con el agente entrenador
 

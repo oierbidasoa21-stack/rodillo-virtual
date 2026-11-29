@@ -1,7 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import type { OsmFeature } from '../../domain/osm/types';
 import { buildingsMesh } from '../../domain/world/buildings';
-import { type RealHeights, demWorldY, realGroundHeight } from '../../domain/world/realTerrain';
+import {
+  type RealGrid,
+  type RealHeights,
+  demWorldY,
+  gridHeight,
+} from '../../domain/world/realTerrain';
 import { ROAD_HALF_WIDTH_M } from '../../domain/world/road';
 import { type RoadIndex, roadNear } from '../../domain/world/terrain';
 import { toGeometry } from './geometry';
@@ -16,24 +21,26 @@ export default function WorldBuildings({
   features,
   index,
   rh,
+  grid,
   maxBuildings,
 }: {
   features: readonly OsmFeature[];
   index: RoadIndex;
   rh: RealHeights;
+  /** The drawn near terrain: buildings stand on it, not on the elevation model. */
+  grid: RealGrid;
   maxBuildings: number;
 }) {
   const mesh = useMemo(
     () =>
       buildingsMesh(features, {
         frame: rh.frame,
-        groundAt: (x, z) =>
-          demWorldY(rh, x, z) === null ? null : realGroundHeight(rh, index, x, z),
+        groundAt: (x, z) => (demWorldY(rh, x, z) === null ? null : gridHeight(grid, x, z)),
         roadDistance: (x, z) => roadNear(index, x, z).distM,
         clearanceM: ROAD_HALF_WIDTH_M + 1.5,
         maxBuildings,
       }),
-    [features, index, rh, maxBuildings],
+    [features, index, rh, grid, maxBuildings],
   );
   const geometry = useMemo(() => toGeometry(mesh, mesh.colors), [mesh]);
   useEffect(() => () => geometry.dispose(), [geometry]);

@@ -14,6 +14,7 @@ describe('graphics quality presets', () => {
       'realFarM',
       'imageryMaxPx',
       'maxBuildings',
+      'maxTrees',
     ] as const) {
       expect(low[key]).toBeLessThan(medium[key]);
       expect(medium[key]).toBeLessThan(high[key]);

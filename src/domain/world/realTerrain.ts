@@ -150,6 +150,33 @@ export function realTerrainGrid(
 }
 
 /**
+ * Height of the drawn near terrain at (x, z), interpolated on the same
+ * triangles the mesh uses, or null outside it. Objects placed on the ground
+ * (buildings, trees, water, roads) use this, not the elevation model: between
+ * the grid's vertices (15–30 m apart) the model and the mesh differ, and an
+ * object on the model would float above it or sink under it.
+ */
+export function gridHeight(grid: RealGrid, x: number, z: number): number | null {
+  const { bounds: b, cellM, cols, rows, positions } = grid;
+  const fc = (x - b.minX) / cellM;
+  const fr = (z - b.minZ) / cellM;
+  if (fc < 0 || fr < 0 || fc > cols - 1 || fr > rows - 1) return null;
+  const c = Math.min(cols - 2, Math.floor(fc));
+  const r = Math.min(rows - 2, Math.floor(fr));
+  const u = fc - c;
+  const v = fr - r;
+  const y = (rr: number, cc: number) => positions[(rr * cols + cc) * 3 + 1]!;
+  const ya = y(r, c);
+  const yb = y(r, c + 1);
+  const yc = y(r + 1, c);
+  const yd = y(r + 1, c + 1);
+  // The two triangles of a cell share the diagonal from (r, c+1) to (r+1, c).
+  return u + v <= 1
+    ? ya + u * (yb - ya) + v * (yc - ya)
+    : yd + (1 - u) * (yc - yd) + (1 - v) * (yb - yd);
+}
+
+/**
  * Real ground from the near terrain out to the horizon (`marginM` from the
  * route), coarse, from the far tiles. Under the near terrain it is sunk out of
  * sight; where no far tile covers a spot it settles to the route's lowest point.

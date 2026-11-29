@@ -7,6 +7,7 @@ import type { RealGrid } from '../../domain/world/realTerrain';
 import { indexRoad } from '../../domain/world/terrain';
 import WorldBuildings from './WorldBuildings';
 import WorldHorizon from './WorldHorizon';
+import WorldOsmNature from './WorldOsmNature';
 import WorldPosts from './WorldPosts';
 import WorldRealHorizon from './WorldRealHorizon';
 import WorldRealTerrain from './WorldRealTerrain';
@@ -130,12 +131,23 @@ export default function World3D({
               onGrid={setNearGrid}
             />
             {nearGrid && <WorldRealHorizon route={route} path={path} rh={real} near={nearGrid} />}
-            {osm && (
+            {osm && nearGrid && (
               <WorldBuildings
                 features={osm}
                 index={index}
                 rh={real}
+                grid={nearGrid}
                 maxBuildings={preset.maxBuildings}
+              />
+            )}
+            {osm && nearGrid && (
+              <WorldOsmNature
+                features={osm}
+                path={path}
+                index={index}
+                rh={real}
+                grid={nearGrid}
+                maxTrees={preset.maxTrees}
               />
             )}
           </>
@@ -149,7 +161,7 @@ export default function World3D({
         <WorldPosts path={path} />
         <WorldGuardrails path={path} />
         <WorldSpectators path={path} index={index} motion={motion} density={preset.crowdDensity} />
-        {/* With real landscape nothing is made up: no invented trees, bushes or rocks. */}
+        {/* With real landscape nothing is made up: trees only where OpenStreetMap has a wood. */}
         {!real && <WorldTrees path={path} index={index} density={preset.propDensity} />}
         {!real && <WorldScenery path={path} index={index} density={preset.propDensity} />}
         <WorldRider path={path} motion={motion} />

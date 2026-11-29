@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, type InstancedMesh, Matrix4 } from 'three';
 import type { WorldPath } from '../../domain/world/path';
 import { thin } from '../../domain/world/quality';
-import { scatterTrees } from '../../domain/world/scenery';
+import { type Prop, scatterTrees } from '../../domain/world/scenery';
 import { type RoadIndex, rng } from '../../domain/world/terrain';
 import { propMatrix } from './geometry';
 
@@ -15,12 +15,18 @@ export default function WorldTrees({
   path,
   index,
   density = 1,
+  placed,
 }: {
   path: WorldPath;
   index: RoadIndex;
   density?: number;
+  /** Trees already placed (phase 11: inside OpenStreetMap woods) instead of scattered ones. */
+  placed?: readonly Prop[];
 }) {
-  const trees = useMemo(() => thin(scatterTrees(path, index), density), [path, index, density]);
+  const trees = useMemo(
+    () => (placed ? placed.slice() : thin(scatterTrees(path, index), density)),
+    [path, index, density, placed],
+  );
   const groups = useMemo(
     () => ({
       conifer: trees.filter((t) => t.kind === 0),
