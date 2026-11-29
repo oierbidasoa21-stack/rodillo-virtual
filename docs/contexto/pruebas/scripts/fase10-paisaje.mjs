@@ -2,7 +2,8 @@
 // importa una ruta GPX inventada en una zona de montaña (nada real del usuario),
 // pide el paisaje desde su tarjeta (aviso de privacidad incluido), espera a que se
 // descargue, abre la demo 3D (relieve, foto y atribución) y borra el paisaje.
-// Guarda las capturas del manual: 16-paisaje-ruta, 17-paisaje-aviso y 18-paisaje-3d.
+// Guarda las capturas del manual: 16-paisaje-ruta, 17-paisaje-aviso y 18-paisaje-3d
+// (desde la Fase 11, 16 y 17 las rehace fase11-osm.mjs, con el aviso que incluye Overpass).
 // Necesita conexión. Uso: npm run build && npx vite preview --port 4173
 //      OUT=<carpeta> node <runner> http://localhost:4173/rodillo-virtual/ <este archivo>
 const OUT = process.env.OUT ?? '.';

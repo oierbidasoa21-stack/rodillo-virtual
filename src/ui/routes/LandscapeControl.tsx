@@ -1,29 +1,61 @@
 import { useMemo, useRef, useState } from 'react';
 import { estimateBytes, landscapeTiles } from '../../domain/geo/landscape';
+import { type OsmCounts, countOsm } from '../../domain/osm/types';
 import type { Route } from '../../domain/route/route';
 import { useRoutesStore } from '../../store/routesStore';
 import { useUiStore } from '../../store/uiStore';
 import type { DownloadProgress } from '../../tiles/download';
+import { OSM_ATTRIBUTION, fetchOsm } from '../../osm/overpass';
 import { downloadLandscape } from '../../tiles/landscape';
 import ConfirmButton from '../ConfirmButton';
 
 const mb = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 const toMb = (bytes: number) => `${mb.format(bytes / 1_000_000)} MB`;
 const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+const count = new Intl.NumberFormat('es-ES');
+
+/** «120 edificios, 8 bosques, …», leaving out what there is none of. */
+function describeOsm(c: OsmCounts): string {
+  const parts: [number, string, string][] = [
+    [c.building, 'edificio', 'edificios'],
+    [c.wood, 'bosque', 'bosques'],
+    [c.tree, 'árbol suelto', 'árboles sueltos'],
+    [c.water, 'zona de agua', 'zonas de agua'],
+    [c.waterway, 'río o arroyo', 'ríos y arroyos'],
+    [c.road, 'carretera o camino', 'carreteras y caminos'],
+  ];
+  const text = parts
+    .filter(([n]) => n > 0)
+    .map(([n, one, many]) => `${count.format(n)} ${n === 1 ? one : many}`)
+    .join(', ');
+  return text || 'nada de lo que dibuja la vista 3D';
+}
+
+function OsmCredit() {
+  return (
+    <a href={OSM_ATTRIBUTION.href} target="_blank" rel="noreferrer">
+      {OSM_ATTRIBUTION.text}
+    </a>
+  );
+}
 
 /**
  * Real landscape of a GPX route: download it (after the privacy notice), see
  * how it went, fill gaps or delete it. Nothing is fetched without a click.
+ * A download is the tiles (Fase 10) and then one OpenStreetMap query (Fase 11),
+ * which is skipped if the landscape already has its objects.
  */
 export default function LandscapeControl({ route }: { route: Route }) {
   const landscape = useRoutesStore((s) => s.landscapes[route.id]);
   const saveLandscape = useRoutesStore((s) => s.saveLandscape);
+  const saveOsm = useRoutesStore((s) => s.saveOsm);
   const removeLandscape = useRoutesStore((s) => s.removeLandscape);
   const showToast = useUiStore((s) => s.showToast);
   const tiles = useMemo(() => landscapeTiles(route.points), [route]);
   const estimate = useMemo(() => estimateBytes(tiles), [tiles]);
   const [asking, setAsking] = useState(false);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
+  const [askingOsm, setAskingOsm] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   const start = async () => {
@@ -37,23 +69,44 @@ export default function LandscapeControl({ route }: { route: Route }) {
         showToast('Descarga cancelada: no se ha guardado nada nuevo como paisaje');
         return;
       }
+      let osm = landscape?.osm;
+      let osmError: string | null = null;
+      if (!osm) {
+        setAskingOsm(true);
+        const o = await fetchOsm(route.points, { signal: ctrl.signal });
+        if (ctrl.signal.aborted) {
+          showToast('Descarga cancelada: no se ha guardado nada nuevo como paisaje');
+          return;
+        }
+        if (o.ok) {
+          await saveOsm(route.id, o.features);
+          osm = { downloadedAtMs: Date.now(), counts: countOsm(o.features), bytes: o.bytes };
+        } else {
+          osmError = o.error;
+        }
+      }
       await saveLandscape({
         routeId: route.id,
         downloadedAtMs: Date.now(),
         tiles: r.total,
         failed: r.failed,
         bytes: r.bytes + (landscape?.bytes ?? 0),
+        ...(osm ? { osm } : {}),
       });
+      const tilesNote = r.failed ? `; ${r.failed} teselas no se pudieron bajar` : '';
       showToast(
-        r.failed
-          ? `Paisaje descargado; ${r.failed} teselas no se pudieron bajar`
-          : 'Paisaje real descargado',
+        osmError
+          ? `Relieve y foto descargados${tilesNote}. Sin datos de OpenStreetMap: ${osmError}`
+          : r.failed
+            ? `Paisaje descargado${tilesNote}`
+            : 'Paisaje real descargado',
       );
     } catch {
       showToast('No se pudo descargar el paisaje (¿sin conexión?)');
     } finally {
       abort.current = null;
       setProgress(null);
+      setAskingOsm(false);
     }
   };
 
@@ -63,7 +116,9 @@ export default function LandscapeControl({ route }: { route: Route }) {
       <div className="landscape">
         <div className="landscape-row">
           <span>
-            Descargando paisaje real… {progress.done} de {progress.total} ({toMb(progress.bytes)})
+            {askingOsm
+              ? 'Pidiendo los datos de OpenStreetMap de la zona…'
+              : `Descargando paisaje real… ${progress.done} de ${progress.total} (${toMb(progress.bytes)})`}
           </span>
           <button type="button" className="btn" onClick={() => abort.current?.abort()}>
             Cancelar
@@ -78,8 +133,8 @@ export default function LandscapeControl({ route }: { route: Route }) {
     return (
       <div className="landscape landscape-ask" role="group" aria-label="Descargar paisaje real">
         <p>
-          Se piden a dos servicios externos las imágenes de esta zona (unos <b>{toMb(estimate)}</b>
-          ):
+          Se piden a tres servicios externos los datos de esta zona (unos <b>{toMb(estimate)}</b> de
+          imágenes, más los datos de OpenStreetMap):
         </p>
         <ul>
           <li>
@@ -89,10 +144,17 @@ export default function LandscapeControl({ route }: { route: Route }) {
             <b>Foto de satélite</b>: Sentinel-2 cloudless de EOX, con licencia CC BY-NC-SA 4.0 (solo
             uso no comercial).
           </li>
+          <li>
+            <b>Edificios, bosques, agua y carreteras</b>: OpenStreetMap, a través de Overpass API (
+            <OsmCredit />
+            ). Una sola consulta.
+          </li>
         </ul>
         <p>
-          Esos servicios sabrán qué zona pides, pero <b>nunca tu GPX</b>. Lo descargado se guarda en
-          este navegador y sirve sin conexión.
+          Los servicios de imágenes sabrán qué zona pides. A Overpass se le envía el{' '}
+          <b>trazado simplificado</b> de la ruta (unos 100 puntos, sin alturas ni horas) para pedir
+          solo lo que hay cerca. <b>Tu archivo GPX no sale nunca</b> del navegador. Lo descargado se
+          guarda en este navegador y sirve sin conexión.
         </p>
         <div className="actions">
           <button type="button" className="btn primary" onClick={() => void start()}>
@@ -118,10 +180,18 @@ export default function LandscapeControl({ route }: { route: Route }) {
                 Faltan {landscape.failed} de {landscape.tiles} teselas: esos trozos usan el suelo de
                 siempre.
               </>
+            )}{' '}
+            {landscape.osm ? (
+              <>
+                OpenStreetMap: {describeOsm(landscape.osm.counts)} (<OsmCredit />
+                ).
+              </>
+            ) : (
+              <>Sin datos de OpenStreetMap todavía.</>
             )}
           </span>
           <span className="actions">
-            {landscape.failed > 0 && (
+            {(landscape.failed > 0 || !landscape.osm) && (
               <button type="button" className="btn" onClick={() => setAsking(true)}>
                 Completar
               </button>
@@ -143,7 +213,8 @@ export default function LandscapeControl({ route }: { route: Route }) {
     <div className="landscape">
       <div className="landscape-row">
         <span className="note">
-          Relieve real y foto de satélite de la zona en la vista 3D (unos {toMb(estimate)}).
+          Relieve real, foto de satélite y datos de OpenStreetMap de la zona para la vista 3D (unos{' '}
+          {toMb(estimate)}).
         </span>
         <button type="button" className="btn" onClick={() => setAsking(true)}>
           Descargar paisaje real

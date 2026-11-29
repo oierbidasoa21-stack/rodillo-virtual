@@ -330,17 +330,22 @@ Al repetir una ruta, rueda contigo tu **salida más rápida en ella** (sale de s
 
 ### Paisaje real
 
-En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real** y la **foto de satélite** de la zona. Las rutas de ejemplo son inventadas y no lo tienen.
+En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real** y la **foto de satélite** de la zona. La misma descarga trae también los **datos de OpenStreetMap** de alrededor (edificios, bosques, agua y carreteras), que la vista 3D empezará a dibujar en los siguientes pasos de la Fase 11. Las rutas de ejemplo son inventadas y no tienen paisaje real.
 
 1. En **Rutas → Mis rutas**, la tarjeta de la ruta dice cuánto ocupa (unos pocos MB en una subida corta). Pulsa **Descargar paisaje real**.
 
    ![Tarjeta de una ruta GPX con el paisaje real por descargar](manual/16-paisaje-ruta.png)
 
-2. Sale un aviso antes de descargar nada: las imágenes se piden a **dos servicios externos**, AWS Terrain Tiles (relieve) y EOX (foto de satélite Sentinel-2 cloudless). **Sabrán qué zona pides, pero nunca tu GPX.** Pulsa **Descargar** o **Cancelar**.
+2. Sale un aviso antes de descargar nada. Los datos se piden a **tres servicios externos**: AWS Terrain Tiles (relieve), EOX (foto de satélite Sentinel-2 cloudless) y Overpass API (datos de OpenStreetMap). Los de imágenes **sabrán qué zona pides**. A Overpass se le envía el **trazado simplificado** de la ruta (unos 100 puntos, sin alturas ni horas) para pedir solo lo que hay cerca. **Tu archivo GPX no sale nunca del navegador.** Pulsa **Descargar** o **Cancelar**.
 
    ![Aviso antes de descargar el paisaje real](manual/17-paisaje-aviso.png)
 
-3. Se ve el progreso y se puede **Cancelar**. Al terminar, la tarjeta dice la fecha. Si alguna tesela no se pudo bajar, lo dice, y **Completar** baja solo las que faltan.
+3. Se ve el progreso y se puede **Cancelar**. Primero bajan las imágenes y después se hace **una sola consulta** a OpenStreetMap. Al terminar, la tarjeta dice la fecha y qué hay de OpenStreetMap en la zona (cuántos edificios, bosques, zonas de agua, ríos, carreteras y árboles sueltos).
+
+   ![Tarjeta con el paisaje real descargado y el resumen de OpenStreetMap](manual/23-paisaje-osm.png)
+
+   Si alguna tesela no se pudo bajar, o si el servicio de OpenStreetMap estaba ocupado o no respondió, la tarjeta lo dice. **Completar** baja solo lo que falta. La app no reintenta sola: el servicio es público y compartido.
+
 4. Al **Rodar** o en la **Demo 3D** de esa ruta, el mundo usa el paisaje real sin que hagas nada más: la carretera sigue al GPX, el terreno de alrededor es el de verdad (hasta unos 4 km, y el horizonte hasta unos 25 km) y encima va la foto de satélite.
 
 ![Vista 3D con el paisaje real](manual/18-paisaje-3d.png)
@@ -350,12 +355,13 @@ Lo que conviene saber:
 - **No se inventa nada.** Con paisaje real no hay árboles, rocas ni montañas inventados: lo que ves es la foto. Donde falta una tesela, ese trozo usa el suelo de siempre (sin relieve) o un color neutro (sin foto).
 - **Sin conexión.** Lo descargado se guarda en este navegador y sirve sin conexión.
 - **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto y hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta).
-- **Borrar paisaje** quita lo descargado de esa ruta. Al borrar la ruta también se borra su paisaje. Las teselas que comparte con otra ruta que también tiene paisaje se quedan.
+- **Borrar paisaje** quita lo descargado de esa ruta, también los datos de OpenStreetMap. Al borrar la ruta también se borra su paisaje. Las teselas que comparte con otra ruta que también tiene paisaje se quedan.
 - **Atribución.** Mientras se ve el paisaje real, abajo a la derecha sale de dónde vienen los datos, como piden sus licencias:
   - Relieve: AWS Terrain Tiles (Mapzen), con datos de SRTM, NED, ETOPO1 y otras fuentes públicas.
   - Imagen: Sentinel-2 cloudless 2024 de EOX IT Services GmbH (s2maps.eu), con datos modificados de Copernicus Sentinel (2024). Licencia **CC BY-NC-SA 4.0: solo uso no comercial**. Para uso personal vale; para cualquier uso comercial habría que cambiar de fuente.
+  - Edificios, bosques, agua y carreteras: **© colaboradores de OpenStreetMap**, con licencia ODbL ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)), consultados con Overpass API. La tarjeta de la ruta ya lo indica. La vista 3D lo mostrará cuando dibuje esos objetos.
 
-Los siguientes niveles del paisaje (edificios, bosques y agua de OpenStreetMap, y Google 3D con clave propia) están planificados en las fases 11 y 12 del [`ROADMAP`](ROADMAP.md).
+Dibujar en 3D los edificios (con su altura), los árboles solo dentro de los bosques reales, el agua y las carreteras de alrededor está planificado en la Fase 11, y Google 3D con clave propia en la Fase 12 del [`ROADMAP`](ROADMAP.md).
 
 ---
 
