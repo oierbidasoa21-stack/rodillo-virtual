@@ -240,6 +240,14 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `overpass.ts` | Pide a Overpass los objetos de alrededor de la ruta, una vez y solo al descargar el paisaje; explica los errores sin reintentar. Atribución ODbL. |
 
+### `src/cloud/` — proyecto de Supabase (Datos en Supabase)
+
+| Archivo     | Para qué sirve                                                                                                                   |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `config.ts` | Lee `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (https o local; rechaza una clave `service_role`) y añade el origen a la CSP. |
+| `client.ts` | El cliente de Supabase con carga diferida (sin proyecto, ni se descarga) y la dirección de vuelta del enlace mágico.             |
+| `env.d.ts`  | Tipos de las dos variables.                                                                                                      |
+
 ### `src/routing/` — cálculo de recorridos (T14)
 
 | Archivo      | Para qué sirve                                                                                                                  |

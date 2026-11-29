@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { requestPersistentStorage } from '../storage/persist';
 import { sensorManager, watchSimulationSetting } from '../sensors/manager';
+import { useCloudStore } from '../store/cloudStore';
 import { loadAll } from '../store/loadAll';
 import { useUiStore } from '../store/uiStore';
 import EditorSheet from './editor/EditorSheet';
@@ -39,6 +40,8 @@ export default function App() {
         watchSimulationSetting();
         void sensorManager.reconnectRemembered();
         void requestPersistentStorage().then(useUiStore.getState().setStoragePersistence);
+        // Only with a Supabase project in this build; loads its library on demand.
+        void useCloudStore.getState().init();
       })
       .catch((error: unknown) => {
         console.error(error);

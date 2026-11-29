@@ -13,6 +13,7 @@ import NumberInput from '../NumberInput';
 import AthleteFile from './AthleteFile';
 import BackupPanel from './BackupPanel';
 import TrainerSettings from './TrainerSettings';
+import AccountCard from './AccountCard';
 import ZoneSuggestionCard from './ZoneSuggestionCard';
 import ZonesTable from './ZonesTable';
 
@@ -182,6 +183,8 @@ export default function SettingsView() {
           }}
         />
       </div>
+
+      <AccountCard />
 
       <div className="sectionhead">
         <h2>Datos en este dispositivo</h2>
