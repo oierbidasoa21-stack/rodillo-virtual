@@ -14,6 +14,7 @@ import {
   SYNC_META_KEY,
   type SyncMeta,
 } from './db';
+import { parseSyncedRow } from './backup';
 import { type AppSettings, normalizeSettings } from './settings';
 
 let localChangeListener: (() => void) | null = null;
@@ -234,9 +235,10 @@ export function createStorage(db: RodilloDb) {
       await db.transaction('rw', [...new Set(rows.map((r) => synced(r.table)))], async () => {
         for (const r of rows) {
           if (r.deleted) await synced(r.table).delete(r.id);
-          else if (r.data && typeof r.data === 'object') {
-            const data = r.data as Record<string, unknown>;
-            if (ID_OF[r.table](data) === r.id) await synced(r.table).put(data);
+          else {
+            // Same checks as a backup: a malformed row is skipped, never stored.
+            const data = parseSyncedRow(r.table, r.data) as Record<string, unknown> | null;
+            if (data && ID_OF[r.table](data) === r.id) await synced(r.table).put(data);
           }
         }
       });
