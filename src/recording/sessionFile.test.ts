@@ -1,3 +1,4 @@
+import { Decoder, Stream } from '@garmin/fitsdk';
 import { describe, expect, it } from 'vitest';
 import type { SessionSummary } from '../domain/metrics/summary';
 import { emptySecByZone } from '../domain/metrics/timeInZone';
@@ -40,13 +41,13 @@ const ride = (routeId: string) => ({
 
 describe('session file for Strava', () => {
   it('keeps the position on an imported route', () => {
-    const f = sessionFile(summary({ ride: ride('mi-gpx') }), { startMs: 0, samples });
+    const f = sessionFile(summary({ ride: ride('mi-gpx') }), { startMs: 0, samples }, 'tcx');
     expect(f.content).toContain('<LatitudeDegrees>');
     expect(f.fileName).toMatch(/\.tcx$/);
   });
 
   it('leaves the position out on the made-up example routes', () => {
-    const f = sessionFile(summary({ ride: ride('ej-puerto') }), { startMs: 0, samples });
+    const f = sessionFile(summary({ ride: ride('ej-puerto') }), { startMs: 0, samples }, 'tcx');
     expect(f.content).not.toContain('<LatitudeDegrees>');
     expect(f.content).toContain('<ns3:Watts>180</ns3:Watts>');
   });
@@ -64,12 +65,56 @@ describe('session file for Strava', () => {
       estimated: true as const,
       simulated: false,
     };
-    expect(sessionFile(summary({ power }), { startMs: 0, samples }).content).toContain(
+    expect(sessionFile(summary({ power }), { startMs: 0, samples }, 'tcx').content).toContain(
       'Potencia estimada',
     );
-    expect(sessionFile(summary(), { startMs: 0, samples }).content).not.toContain(
+    expect(sessionFile(summary(), { startMs: 0, samples }, 'tcx').content).not.toContain(
       'Potencia estimada',
     );
+  });
+
+  it('is a FIT file by default, with the same name and no position on example routes', () => {
+    const f = sessionFile(summary({ ride: ride('mi-gpx') }), { startMs: 0, samples });
+    expect(f.fileName).toMatch(/\.fit$/);
+    expect(f.type).toBe('application/vnd.ant.fit');
+    expect(f.content).toBeInstanceOf(Uint8Array);
+    const bytes = f.content as Uint8Array;
+    expect(new TextDecoder().decode(bytes.slice(8, 12))).toBe('.FIT');
+    const read = (content: string | Uint8Array) =>
+      new Decoder(Stream.fromByteArray(Array.from(content as Uint8Array))).read()
+        .messages as unknown as { recordMesgs: { positionLat?: number }[] };
+    expect(read(bytes).recordMesgs[0]?.positionLat).toBeDefined();
+    const builtin = sessionFile(summary({ ride: ride('ej-puerto') }), { startMs: 0, samples });
+    expect(read(builtin.content).recordMesgs[0]?.positionLat).toBeUndefined();
+  });
+
+  it('puts the same totals in the FIT as in the TCX', () => {
+    const long: RecordSample[] = Array.from({ length: 600 }, (_, t) => ({
+      ...EMPTY_READING,
+      t,
+      hr: t < 5 ? null : 120 + (t % 30),
+      powerW: 150 + (t % 50),
+      distanceM: t * 7.9,
+    }));
+    const s = summary({ kcalEstimated: 210, durationSec: 600 });
+    const rec = { startMs: Date.UTC(2026, 10, 29, 17, 30), samples: long };
+    const tcx = sessionFile(s, rec, 'tcx').content as string;
+    const fit = sessionFile(s, rec).content as Uint8Array;
+    const decoder = new Decoder(Stream.fromByteArray(Array.from(fit)));
+    expect(decoder.checkIntegrity()).toBe(true);
+    const { sessionMesgs } = decoder.read().messages as unknown as {
+      sessionMesgs: Record<string, number>[];
+    };
+    const session = sessionMesgs[0]!;
+    const tag = (re: RegExp) => Number(re.exec(tcx)?.[1]);
+    expect(session.totalElapsedTime).toBe(tag(/<TotalTimeSeconds>([\d.]+)</));
+    expect(session.totalDistance).toBeCloseTo(
+      tag(/<Lap[^>]*><TotalTimeSeconds>[^<]*<\/TotalTimeSeconds><DistanceMeters>([\d.]+)</),
+      1,
+    );
+    expect(session.totalCalories).toBe(tag(/<Calories>(\d+)</));
+    expect(session.avgHeartRate).toBe(tag(/<AverageHeartRateBpm><Value>(\d+)</));
+    expect(session.maxHeartRate).toBe(tag(/<MaximumHeartRateBpm><Value>(\d+)</));
   });
 
   it('recognises a session with simulated readings', () => {

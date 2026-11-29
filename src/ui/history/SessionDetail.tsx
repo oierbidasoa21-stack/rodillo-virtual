@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { SessionSummary } from '../../domain/metrics/summary';
 import type { SessionRecording } from '../../recording/session';
-import { STRAVA_UPLOAD_URL, isSimulatedSession, sessionFile } from '../../recording/sessionFile';
+import {
+  STRAVA_UPLOAD_URL,
+  type SessionFileFormat,
+  isSimulatedSession,
+  sessionFile,
+} from '../../recording/sessionFile';
 import { storage } from '../../storage/repositories';
 import { useHistoryStore } from '../../store/historyStore';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -42,9 +47,9 @@ export default function SessionDetail({
   const powerEstimated = true;
   const simulated = isSimulatedSession(summary);
 
-  const exportTcx = () => {
+  const exportFile = (format: SessionFileFormat) => {
     if (!recording) return;
-    const f = sessionFile(summary, recording);
+    const f = sessionFile(summary, recording, format);
     downloadText(f.fileName, f.content, f.type);
   };
 
@@ -75,8 +80,21 @@ export default function SessionDetail({
             type="button"
             className="btn primary"
             disabled={!recording?.samples.length}
+            title={
+              recording
+                ? 'Para Strava, Garmin Connect o tu entrenador'
+                : 'Esta sesión no tiene grabación'
+            }
+            onClick={() => exportFile('fit')}
+          >
+            Descargar FIT
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={!recording?.samples.length}
             title={recording ? undefined : 'Esta sesión no tiene grabación'}
-            onClick={exportTcx}
+            onClick={() => exportFile('tcx')}
           >
             Exportar TCX
           </button>

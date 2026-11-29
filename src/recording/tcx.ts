@@ -90,6 +90,11 @@ export function buildTcx(input: TcxInput): string {
 
 /** `rodillo-2026-11-25-1830-umbral-3x10.tcx`, with the local date and time. */
 export function tcxFileName(startMs: number, name: string): string {
+  return sessionFileName(startMs, name, 'tcx');
+}
+
+/** `rodillo-2026-11-25-1830-umbral-3x10.<ext>`, with the local date and time. */
+export function sessionFileName(startMs: number, name: string, ext: 'tcx' | 'fit'): string {
   const d = new Date(startMs);
   const pad = (n: number) => String(n).padStart(2, '0');
   const slug =
@@ -99,5 +104,5 @@ export function tcxFileName(startMs: number, name: string): string {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '') || 'salida';
-  return `rodillo-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${slug}.tcx`;
+  return `rodillo-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${slug}.${ext}`;
 }
