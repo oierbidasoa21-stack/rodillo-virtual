@@ -231,3 +231,9 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · Altitud del relieve de la Fase 10, no de BRouter**, para que la carretera y el paisaje real salgan del mismo modelo. Sin ninguna altura, no se crea la ruta (una carretera a 0 m sería inventada).
 - **Técnica · La ruta creada se guarda como una importada** (`source: 'gpx'`, «Creada en el mapa»): sin cambiar el modelo ni Dexie, tiene paisaje real, fantasma y sesiones encima.
 - **Técnica · Aviso de privacidad antes del primer cálculo** de cada vez que se abre la pantalla: BRouter recibe los puntos marcados, nada más.
+
+## 2026-11-29 — Fase 11 · Paisaje real con OpenStreetMap (decisiones técnicas)
+
+- **Técnica · Dependencia `earcut`** (3.2.4, ~3 KB con tipos propios, de Mapbox): triangula los tejados de los edificios, con sus patios. Es la misma que usa Three.js por dentro; añadirla aparte deja la geometría de los edificios en `domain/` (sin Three.js) y con tests en Node.
+- **Técnica · Tejados planos y altura por etiquetas**: `height`, si no `building:levels` × 3 m, si no una altura típica de su tipo, que el manual llama aproximada. OpenStreetMap casi nunca da la forma del tejado, y dibujar a dos aguas sería inventar.
+- **Técnica · Edificios que no se dibujan**: los que no tienen relieve real bajo toda su planta y los que pisan la carretera del GPX (a menos de 4,5 m del eje), que suelen ser desfases del GPS o del mapa. Mejor un hueco que un edificio flotando o cruzado en la carretera.

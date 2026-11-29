@@ -5,6 +5,7 @@ import { projectRoute } from '../../domain/world/path';
 import { type GraphicsQuality, QUALITY_PRESETS } from '../../domain/world/quality';
 import type { RealGrid } from '../../domain/world/realTerrain';
 import { indexRoad } from '../../domain/world/terrain';
+import WorldBuildings from './WorldBuildings';
 import WorldHorizon from './WorldHorizon';
 import WorldPosts from './WorldPosts';
 import WorldRealHorizon from './WorldRealHorizon';
@@ -20,7 +21,9 @@ import WorldTerrain from './WorldTerrain';
 import WorldTrees from './WorldTrees';
 import { LIGHTING } from './sun';
 import type { TimeOfDay } from './timeOfDay';
+import { useOsmFeatures } from './useOsmFeatures';
 import { useRealHeights } from './useRealHeights';
+import { OSM_ATTRIBUTION } from '../../osm/overpass';
 import { TILE_ATTRIBUTION_SHORT } from '../../tiles/sources';
 
 interface Props {
@@ -56,6 +59,8 @@ export default function World3D({
   const index = useMemo(() => indexRoad(path), [path]);
   // Real relief, when this GPX route's landscape was downloaded (phase 10).
   const real = useRealHeights(route);
+  // OpenStreetMap objects saved with that landscape (phase 11), if any.
+  const osm = useOsmFeatures(route, !!real);
   const [nearGrid, setNearGrid] = useState<RealGrid | null>(null);
   const farM = real ? preset.realFarM : preset.farM;
   const fogEndM = real ? preset.realFogEndM : preset.fogEndM;
@@ -125,6 +130,14 @@ export default function World3D({
               onGrid={setNearGrid}
             />
             {nearGrid && <WorldRealHorizon route={route} path={path} rh={real} near={nearGrid} />}
+            {osm && (
+              <WorldBuildings
+                features={osm}
+                index={index}
+                rh={real}
+                maxBuildings={preset.maxBuildings}
+              />
+            )}
           </>
         ) : (
           <>
@@ -143,7 +156,19 @@ export default function World3D({
         {ghost && <WorldRider path={path} motion={ghostMotion} ghost label={ghost.label} />}
       </Canvas>
       {/* The tile licences require visible credit while their data is on screen. */}
-      {real && <p className="world-attribution">{TILE_ATTRIBUTION_SHORT}</p>}
+      {real && (
+        <p className="world-attribution">
+          {TILE_ATTRIBUTION_SHORT}
+          {osm && (
+            <>
+              {' · '}
+              <a href={OSM_ATTRIBUTION.href} target="_blank" rel="noreferrer">
+                {OSM_ATTRIBUTION.text}
+              </a>
+            </>
+          )}
+        </p>
+      )}
     </>
   );
 }
