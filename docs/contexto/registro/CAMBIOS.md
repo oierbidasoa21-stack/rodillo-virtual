@@ -296,6 +296,19 @@ Del coordinador: `5f15db4` cierre de la Fase 15b ([#133](https://github.com/oier
 
 - _(y el PR de cierre de la fase, con este registro)_
 
+## T13 — Ciclista realista
+
+Con _squash_ (un commit por PR):
+
+- `f6d52e0` · 2026-11-29 · docs(contexto): plan for T13, a realistic rider built in code ([#142](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/142))
+- `ede32f7` · 2026-11-29 · feat(world): work out the rider's pose in the domain, with ankle, arms and torso ([#144](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/144), refs #65)
+- `f899346` · 2026-11-29 · feat(world): draw a detailed road bike, merged by material ([#145](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/145), refs #65)
+- `d74726c` · 2026-11-29 · feat(world): draw a detailed rider with our own kit ([#146](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/146), refs #65)
+
+Del coordinador: `405a9ab` cierre de «Datos en Supabase» ([#141](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/141), mío, fusionado por él) y `99b5335` página de seguimiento ([#143](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/143)).
+
+- _(y el PR de cierre de la tarea, con este registro; cierra #65)_
+
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
 Commits de Claude en la nube (tareas, decisiones, estudios y página de seguimiento) y del agente de VS Code (estado y registro), que no estaban en ninguna fase:

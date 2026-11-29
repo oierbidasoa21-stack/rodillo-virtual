@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-_Última actualización: 2026-11-29 (cierre de «Datos en Supabase»)._
+_Última actualización: 2026-11-29 (cierre de T13)._
 
 **Forma de trabajar:** en automático, sin pedir aprobación. El coordinador (Claude en la nube) reparte las tareas al agente de cambios, que trabaja con una rama y un PR por issue; el coordinador revisa y fusiona con _squash_. Desde la Fase 13 nadie sube directo a `main`. **Solo ordenador**: no hay móvil.
 
 ## En una frase
 
-Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.github.io/rodillo-virtual/, más las mejoras de después (realismo 3D, forma y fatiga, fantasma, voz, plan del entrenador, Docker y pantalla completa). **Las fases 9 (mantenimiento), 13 (GitHub profesional), 14 (Docker de producción y seguridad), 15a (mejoras aceptadas), 10 y 11 (paisaje real, niveles 1 y 2), 15b (FIT y sugerencias de zonas), «Datos en Supabase» y la tarea T14 (crear una ruta en un mapa) están cerradas; siguiente: la Fase 12 (Google 3D), con la clave que está creando el usuario.** Orden de ejecución: 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19; la 8 queda en espera hasta que llegue el rodillo FTMS que el usuario va a comprar. El repo se queda público (T3 descartada) y la licencia es «todos los derechos reservados» (decisiones del 2026-11-28). Las fases 3 a 7 están comprobadas con **sensores simulados**; falta probarlas con hardware real.
+Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.github.io/rodillo-virtual/, más las mejoras de después (realismo 3D, forma y fatiga, fantasma, voz, plan del entrenador, Docker y pantalla completa). **Las fases 9 (mantenimiento), 13 (GitHub profesional), 14 (Docker de producción y seguridad), 15a (mejoras aceptadas), 10 y 11 (paisaje real, niveles 1 y 2), 15b (FIT y sugerencias de zonas), «Datos en Supabase» y las tareas T14 (crear una ruta en un mapa) y T13 (ciclista realista) están cerradas; siguiente en el orden: T19. La Fase 12 (Google 3D) espera la decisión del usuario: en el EEE Google no da esas teselas a proyectos nuevos.** Orden de ejecución: 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19; la 8 queda en espera hasta que llegue el rodillo FTMS que el usuario va a comprar. El repo se queda público (T3 descartada) y la licencia es «todos los derechos reservados» (decisiones del 2026-11-28). Las fases 3 a 7 están comprobadas con **sensores simulados**; falta probarlas con hardware real.
 
 ## Fases
 
@@ -42,7 +42,7 @@ GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**
 - Rutas: 3 inventadas + importar GPX; vista de carrera con HUD, perfil y minimapa; modo potencia (física) o modo velocidad de rueda (sin potencia); sesión sobre ruta con vueltas.
 - Resumen e historial: tiempo en zona (bloques o pulso medido), carga, kcal, potencia (NP, IF, TSS, kJ), distancia y desnivel.
 - PWA instalable y sin conexión; copia de seguridad completa (exportar/importar JSON).
-- Vista 3D al rodar (carretera desde la altimetría, terreno, árboles, ciclista y cámara) con el HUD encima, y **Demo 3D** sin sensores en Rutas.
+- Vista 3D al rodar (carretera desde la altimetría, terreno, árboles, un ciclista detallado sobre una bici de carretera de 700×32 y cámara) con el HUD encima, y **Demo 3D** sin sensores en Rutas.
 - **Crear una ruta en el mapa**: puntos sobre un mapa de calles, recorrido por carreteras con BRouter (aviso antes), altitud del relieve real y guardada como una ruta importada.
 - **Paisaje real** en rutas GPX: relieve y foto de satélite de la zona en la vista 3D, a petición (aviso de privacidad), sin conexión una vez bajado y con atribución. Encima, lo que tiene **OpenStreetMap**: edificios con su altura (o aproximada), árboles solo en los bosques del mapa, lagos, ríos y carreteras de alrededor.
 - Pestaña **Inicio**: próxima sesión del plan, semana y forma. Pulso máximo por sesión o bloque con aviso inmediato. Descarga del TCX al guardar y botón para subirlo a Strava. Calidad del 3D en Ajustes.

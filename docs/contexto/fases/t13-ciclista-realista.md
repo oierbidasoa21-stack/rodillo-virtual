@@ -68,3 +68,24 @@ Las capturas del manual que salen con el ciclista se rehacen en el PR donde camb
 - **Colores elegibles** del maillot y de la bici: posible mejora pequeña después.
 
 ## Hecho
+
+Cerrada el 2026-11-29. Plan en #142 y un PR por paso, todos desde `main` y fusionados con _squash_ por el coordinador:
+
+| Paso | PR   | Qué                                                                                                                                                                                                                                |
+| ---- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | #144 | `domain/world/rider.ts`: cinemática inversa de dos huesos (rodilla y codo), tobillo que sigue la pedalada, balanceo, torso según la pendiente con las manos arriba del manillar en subida, radio de rueda desde los 2155 mm        |
+| 2    | #145 | Bici de carretera detallada (cuadro, horquilla, manillar con manetas, transmisión, discos, ruedas de 700×32), fusionada por material; `riderSegments` en la calidad gráfica                                                        |
+| 3    | #146 | Ciclista con piezas suaves, pelvis sobre el sillín, casco con rejillas, gafas curvas, guantes, zapatillas y equipo propio dibujado en canvas (sin marcas); el fantasma con el mismo modelo. Tras la revisión: sillín 5 cm más bajo |
+
+**Cómo se comprobó:**
+
+- Lint, tests (527 al final) y build en cada PR. Casos a mano: radio = 2,155 / 2π = 0,34298 m; rodilla de un ejemplo de 1,2 m con huesos de 1 m → 0,6 m a lo largo y 0,8 m hacia fuera. En toda la vuelta, el pie sobre el pedal y muslo y tibia de longitud constante; geometría de la bici (dirección a ~72°, distancia entre ejes de 1,02 m, vainas de 0,44 m); la cubierta toca el suelo a la altura del buje.
+- Revisión visual del componente real `WorldRider` en una página temporal de Vite (no se sube), desde varios ángulos, en llano y en subida, en calidad baja y alta, y el fantasma. Captura de cerca en `pruebas/capturas/t13-ciclista-tres-cuartos.png`.
+- **Rendimiento frente a `main` de antes de T13** (misma máquina, Chrome headless con render por software, dos rondas cada una, `pruebas/scripts/t13-ciclista.mjs`): Demo 3D a 2,7 → 2,6 fps en Alta, 3,25 → 3,4 en Media y 7,25 → 7,85 en Baja, dentro del margen del 5 %. **Llamadas de dibujo por ciclista: 46 → 34** (por pasada; la de sombras igual). Los triángulos suben de ~3.200 a 8.600 (Baja), 13.700 (Media) y 24.300 (Alta), poco frente al resto de la escena.
+- **Contra GitHub Pages** (2026-11-29, tras el Deploy de #146): `t13-ciclista.mjs` (2,7 / 3,3 / 7,6 fps, sin errores), la Demo 3D de cerca con el ciclista nuevo y `fase14-csp.mjs` (sin violaciones, _service worker_ activo).
+
+**Desviaciones y lo que falta:**
+
+- Modelo generado en código en lugar de un glTF (decisión en `DECISIONES.md`).
+- Las capturas del manual no cambian: desde la cámara de persecución, en headless, el ciclista sale pequeño y lejos. La captura de cerca está en `pruebas/capturas/`.
+- Falta ver la fluidez real en el Chrome del usuario, con su GPU.
