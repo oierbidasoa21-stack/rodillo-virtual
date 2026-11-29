@@ -390,16 +390,14 @@
   </header>
 
   <div class="summary">
+    <div class="stat"><span>Fase actual</span><b>T13</b><span>Ciclista realista</span></div>
+    <div class="stat"><span>En curso</span><b>#65</b><span>Paso 1 de 4: postura</span></div>
     <div class="stat">
-      <span>Fase actual</span><b>Datos en Supabase</b><span>Paso 1 de 5: tablas y RLS</span>
-    </div>
-    <div class="stat"><span>En curso</span><b>#63</b><span>Tablas con reglas de acceso</span></div>
-    <div class="stat">
-      <span>Por decidir</span><b>4</b><span>Supabase, clave de Google, prueba OSM y vault</span>
+      <span>Por decidir</span><b>4</b><span>Nivel 3, entrar en Supabase, prueba OSM y vault</span>
     </div>
     <div class="stat">
-      <span>Hechas</span><b>0–11, 13, 14, 15a, 15b y T14</b
-      ><span>La 15b cerrada el 29 de noviembre</span>
+      <span>Hechas</span><b>0–11, 13, 14, 15a, 15b, T14 y Supabase</b
+      ><span>Supabase cerrada el 29 de noviembre</span>
     </div>
   </div>
 
@@ -544,15 +542,18 @@
         <div class="stage">
           <div class="stage-top">
             <h3>Fase 12 · Paisaje real, nivel 3</h3>
-            <span class="chip next">Espera tu clave</span>
+            <span class="chip next">Bloqueada</span>
           </div>
           <ul>
-            <li>Google Photorealistic 3D Tiles <span class="ref">#30</span></li>
-            <li>Alta en Google Maps Platform, juntos <span class="ref">T15</span></li>
+            <li>
+              Google no da las Photorealistic 3D Tiles a proyectos del EEE (desde el 8-7-2025)
+              <span class="ref">#30</span>
+            </li>
+            <li>Espera tu decisión sobre la alternativa <span class="ref">T15</span></li>
           </ul>
         </div>
       </li>
-      <li class="now">
+      <li>
         <div class="km"><div class="dot">9</div></div>
         <div class="stage">
           <div class="stage-top">
@@ -573,25 +574,26 @@
         <div class="stage">
           <div class="stage-top">
             <h3>Datos en Supabase</h3>
-            <span class="chip now">En curso</span>
+            <span class="chip done">Hecha</span>
           </div>
           <ul>
-            <li>Plan hecho (#134): enlace mágico, RLS por usuario, plan gratuito en la UE</li>
             <li>
-              Base de datos central: tablas, login, reglas RLS y sincronización sin perder el modo
-              sin conexión <span class="ref">T8</span>
+              Hecho: tablas con RLS, login con enlace mágico y sincronización (#134, #136,
+              #138–#141) <span class="ref">T8</span>
             </li>
+            <li>Falta que entres con tu correo y cierres el registro de cuentas nuevas</li>
           </ul>
         </div>
       </li>
-      <li>
+      <li class="now">
         <div class="km"><div class="dot">11</div></div>
         <div class="stage">
           <div class="stage-top">
             <h3>Ciclista realista</h3>
-            <span class="chip next">Pendiente</span>
+            <span class="chip now">En curso</span>
           </div>
           <ul>
+            <li>Plan hecho (#142): modelo propio generado en código, 4 pasos</li>
             <li>Modelo 3D detallado con pedaleo según la cadencia <span class="ref">T13</span></li>
           </ul>
         </div>
@@ -641,18 +643,17 @@
       <div class="sechead"><h2 id="decidir">Por decidir (tú)</h2></div>
       <ul class="list">
         <li class="item decide">
-          <strong>Proyecto de Supabase</strong>
+          <strong>Entrar en Supabase</strong>
           <p>
-            Crear el proyecto (UE, Free) y pasar la URL y la clave pública. Pasos en
-            <code>docs/contexto/pendientes/pasos-usuario-supabase.md</code>. Hace falta para el paso
-            3 del plan; los dos primeros no lo necesitan.
+            Proyecto creado y conectado. Falta entrar con tu correo en Ajustes → Cuenta y
+            sincronización y, después, desactivar «Allow new users to sign up» en Supabase.
           </p>
         </li>
         <li class="item decide">
-          <strong>Clave de Google (Fase 12)</strong>
+          <strong>Nivel 3 del realismo (Fase 12)</strong>
           <p>
-            Hace falta una clave de Google Cloud con facturación activa (hay crédito gratis al mes).
-            Si no la quieres, la Fase 12 se salta. Mientras, el agente hace la 15b.
+            Las 3D Tiles de Google no se dan en el EEE. Elegir: cerrar la fase y mejorar los
+            edificios (recomendado), un vuelo aparte con 3D Maps de Google o Cesium ion.
           </p>
         </li>
         <li class="item decide">
