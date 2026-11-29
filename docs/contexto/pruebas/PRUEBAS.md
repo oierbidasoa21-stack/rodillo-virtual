@@ -23,7 +23,7 @@ npx -y supabase@3.4.0 stop --no-backup
 
 En CI lo hace el workflow `Supabase`, aparte del obligatorio y solo si cambia `supabase/`. Los tests incluyen uno que falla si alguna tabla de `public` queda sin RLS.
 
-Para probar la app contra Supabase sin el proyecto del usuario: `npx -y supabase@3.4.0 start` (base, autenticación y **Mailpit** para los correos en `http://127.0.0.1:54324`), build con `VITE_SUPABASE_URL=http://127.0.0.1:54321` y la clave _publishable_ que imprime la CLI (son las de demostración de la CLI, no secretas), y `pruebas/scripts/supabase-login.mjs`.
+Para probar la app contra Supabase sin el proyecto del usuario: `npx -y supabase@3.4.0 start` (base, autenticación y **Mailpit** para los correos en `http://127.0.0.1:54324`), build con `VITE_SUPABASE_URL=http://127.0.0.1:54321` y la clave _publishable_ que imprime la CLI (son las de demostración de la CLI, no secretas), y `pruebas/scripts/supabase-login.mjs` (inicio de sesión) y `supabase-sync.mjs` (dos «ordenadores», con dos contextos del navegador, que se sincronizan, también sin conexión). Ojo: Supabase no deja pedir dos enlaces seguidos para el mismo correo; la prueba espera y reintenta.
 
 ## 2. Pruebas en navegador headless
 

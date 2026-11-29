@@ -227,9 +227,9 @@ Issues #61–#62 (etiqueta `fase-15b`).
 
 Issue #63 (etiqueta `datos-supabase`). Tarea T8. Fase propia, después de la 15b y antes de T13 y T19 (decidido el 2026-11-28). Se diseña antes de construir nada; al empezarla cambia la regla «sin backend, sin cuentas» de `CLAUDE.md`.
 
-- [ ] Tablas y políticas RLS con tests, en región UE
-- [ ] Login con enlace mágico
-- [ ] Sincronización con Dexie sin perder el modo sin conexión
+- [x] Tablas y políticas RLS con tests, en región UE (el proyecto en la UE lo crea el usuario)
+- [x] Login con enlace mágico
+- [x] Sincronización con Dexie sin perder el modo sin conexión
 
 ## Tareas sueltas en el orden de ejecución
 
