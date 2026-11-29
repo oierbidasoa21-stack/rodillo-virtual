@@ -341,7 +341,7 @@ El usuario lo notó el 2026-11-27: en las curvas el ciclista gira «a tirones».
 
 ### T13 · Ciclista realista
 
-**Estado (2026-11-29): plan en `fases/t13-ciclista-realista.md`** (modelo propio generado en código; 4 PR). Se adelanta a la Fase 12 mientras el usuario decide sobre la clave de Google.
+**Estado (2026-11-29): hecha** (PR #144, #145 y #146; issue #65), comprobada contra GitHub Pages. Ver `fases/t13-ciclista-realista.md`. El público con modelos mejores queda como posible tarea aparte.
 
 Pregunta del 2026-11-27: **los niveles 1–3 mejoran el paisaje, no el ciclista**; seguiría siendo el «muñequito» actual.
 

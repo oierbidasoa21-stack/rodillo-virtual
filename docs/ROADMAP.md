@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: T13 (ciclista realista, #65).** La Fase 12 (Google 3D) está parada: en el EEE Google no da las Photorealistic 3D Tiles a proyectos nuevos, y el usuario decide si se cierra o se sustituye (ver `docs/contexto/fases/t13-ciclista-realista.md` y la sesión del 2026-11-29). Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28), y la 11, la 15b y «Datos en Supabase» el 2026-11-29; de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
+**Fase actual: ninguna en curso.** T13 (ciclista realista) se cerró el 2026-11-29; lo siguiente en el orden es T19 (#66). La Fase 12 (Google 3D) está parada: en el EEE Google no da las Photorealistic 3D Tiles a proyectos nuevos, y el usuario decide si se cierra o se sustituye (ver la sesión del 2026-11-29). Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28), y la 11, la 15b, «Datos en Supabase» y T13 el 2026-11-29; de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -236,7 +236,7 @@ Issue #63 (etiqueta `datos-supabase`). Tarea T8. Fase propia, después de la 15b
 Issues #64–#66 (etiqueta `tareas-sueltas`).
 
 - [x] T14 · Crear una ruta eligiendo puntos en un mapa (hecha el 2026-11-28)
-- [ ] T13 · Ciclista realista: modelo 3D propio o con licencia libre (después de los datos en Supabase)
+- [x] T13 · Ciclista realista: modelo 3D propio generado en código (hecha el 2026-11-29)
 - [ ] T19 · Seguridad complementaria: copia cifrada, recordatorio de copia, límites al importar y señuelos (lo último de todo; necesita los datos en Supabase)
 
 ## En espera o en estudio (sin número)
