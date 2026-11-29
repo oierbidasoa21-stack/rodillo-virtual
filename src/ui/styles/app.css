@@ -931,3 +931,15 @@ a.btn {
   padding-inline: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* Zone suggestion in Ajustes → Zonas (phase 15b). */
+.zone-suggestion {
+  margin-bottom: 14px;
+  border-left: 4px solid var(--accent, #2563eb);
+}
+.zone-suggestion h3 {
+  margin: 0 0 6px;
+}
+.zone-suggestion .actions {
+  margin-top: 10px;
+}

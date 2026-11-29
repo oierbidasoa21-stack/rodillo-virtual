@@ -77,14 +77,14 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 **`zones/`** · zonas de pulso y de potencia
 
-| Archivo            | Para qué sirve                                                                                                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `zones.ts`         | Zonas Z1–Z6 contadas en 10″: buscar una zona, clasificar un valor, dentro/encima/debajo, validar; nombres antiguos (L1…VO2).                                                                     |
-| `legacy.ts`        | Renombra L1…VO2 a Z1…Z6 en cualquier dato guardado (migración de la base, copias, archivo de atleta).                                                                                            |
-| `heartRate.ts`     | Pasar de la cuenta en 10″ a ppm y al revés.                                                                                                                                                      |
-| `powerZones.ts`    | Zonas de potencia a partir del FTP.                                                                                                                                                              |
-| `athleteConfig.ts` | Esquema y validación de `config/athlete.*.json` (peso, bici, zonas).                                                                                                                             |
-| `suggest.ts`       | Sugerencias de zonas (Fase 15b): umbral del test (media de los últimos 20′), mejor 20′ del historial, pista por esfuerzo en sesiones suaves y zonas escaladas al umbral nuevo. Nunca las aplica. |
+| Archivo            | Para qué sirve                                                                                                                                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zones.ts`         | Zonas Z1–Z6 contadas en 10″: buscar una zona, clasificar un valor, dentro/encima/debajo, validar; nombres antiguos (L1…VO2).                                                                                                        |
+| `legacy.ts`        | Renombra L1…VO2 a Z1…Z6 en cualquier dato guardado (migración de la base, copias, archivo de atleta).                                                                                                                               |
+| `heartRate.ts`     | Pasar de la cuenta en 10″ a ppm y al revés.                                                                                                                                                                                         |
+| `powerZones.ts`    | Zonas de potencia a partir del FTP.                                                                                                                                                                                                 |
+| `athleteConfig.ts` | Esquema y validación de `config/athlete.*.json` (peso, bici, zonas).                                                                                                                                                                |
+| `suggest.ts`       | Sugerencias de zonas (Fase 15b): umbral del test (media de los últimos 20′) o de una sesión de test con saltos, mejor 20′ del historial, pista por esfuerzo en sesiones suaves y zonas escaladas al umbral nuevo. Nunca las aplica. |
 
 **`workout/`** · sesiones estructuradas
 

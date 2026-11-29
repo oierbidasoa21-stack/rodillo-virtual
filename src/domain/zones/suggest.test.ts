@@ -6,6 +6,7 @@ import {
   currentThreshold,
   effortHint,
   scaleZones,
+  testThreshold,
   thresholdFromTest,
   zoneSuggestion,
 } from './suggest';
@@ -44,6 +45,27 @@ describe('threshold from the guided test', () => {
     ];
     expect(thresholdFromTest(gappy, 0, 1800)).toBeNull();
     expect(thresholdFromTest(steady(0, 900, 160), 0, 900)).toBeNull();
+  });
+});
+
+describe('threshold of a ridden test session', () => {
+  const layout = { blockStartSec: 900, blockSec: 1800, totalSec: 3300 };
+  // 15′ warm-up at 120, 10′ at 150, 20′ at 165, 10′ cool-down at 110.
+  const ridden = [
+    ...steady(0, 900, 120),
+    ...steady(900, 1500, 150),
+    ...steady(1500, 2700, 165),
+    ...steady(2700, 3300, 110),
+  ];
+
+  it('uses the last 20′ of the block when it was ridden as planned', () => {
+    expect(testThreshold(ridden, 3300, layout)?.bpm).toBe(165);
+  });
+
+  it('falls back to the hardest 20′ when blocks were skipped or minutes added', () => {
+    // The warm-up was cut short: everything starts 5 minutes earlier.
+    const early = ridden.slice(300).map((s) => ({ ...s, t: s.t - 300 }));
+    expect(testThreshold(early, 3000, layout)?.bpm).toBe(165);
   });
 });
 

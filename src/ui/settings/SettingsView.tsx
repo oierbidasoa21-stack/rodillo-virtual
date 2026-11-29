@@ -13,6 +13,7 @@ import NumberInput from '../NumberInput';
 import AthleteFile from './AthleteFile';
 import BackupPanel from './BackupPanel';
 import TrainerSettings from './TrainerSettings';
+import ZoneSuggestionCard from './ZoneSuggestionCard';
 import ZonesTable from './ZonesTable';
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -160,6 +161,7 @@ export default function SettingsView() {
           }}
         />
       </div>
+      <ZoneSuggestionCard />
       <div className="card">
         <ZonesTable
           key={JSON.stringify(athlete.hrZonesPer10s)}

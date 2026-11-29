@@ -90,6 +90,20 @@ En **Ajustes → Zonas de pulso** escribe, para cada zona, desde y hasta qué va
 
 ![Ajustes: zonas de pulso](manual/03-ajustes-zonas.png)
 
+#### Revisar las zonas: test y sugerencias
+
+La app puede **proponerte** zonas nuevas, pero **nunca las cambia sola**: si tiene algo que decir, sale una tarjeta **Sugerencia de zonas** encima de la tabla, con el porqué, y tú eliges **Aplicar** o **Descartar**. Lo que apliques o descartes no vuelve a salir. Solo cuenta el pulso medido con una banda real (nunca el de los bloques ni el simulado).
+
+![Tarjeta «Sugerencia de zonas» con las zonas de ahora y las propuestas tras un test](manual/27-sugerencia-zonas.png)
+
+De dónde sale, en este orden:
+
+1. **El «Test de umbral 30′»** de la biblioteca (Sesiones): 15′ de calentamiento, 30′ a lo más fuerte que puedas mantener de forma constante y 10′ suaves. Tu umbral es el **pulso medio de los últimos 20′** del bloque de 30′. Si saltas un bloque o añades minutos, se toman los 20′ más duros de la sesión. Un test cuenta durante 90 días.
+2. **Tu historial** (si no hay test reciente): si en alguna sesión de los últimos 60 días mantuviste 20′ un pulso claramente por encima de donde empieza tu Z4, la app sugiere subir el umbral. Nunca sugiere bajarlo por el historial, porque una salida suave no dice nada de tu umbral.
+3. **Tus sensaciones**: si en 3 de tus 5 últimas sesiones suaves (sobre todo Z1–Z2) marcaste un esfuerzo de 7 o más (ver [«¿Cómo de duro ha sido?»](#cómo-de-duro-ha-sido)), te sugiere hacer el test. Aquí no propone números.
+
+**Cómo se calculan las zonas propuestas:** se mueven **tus** zonas al umbral nuevo, multiplicando cada límite por _umbral nuevo / inicio de tu Z4 actual_ y redondeando a pulsaciones enteras en 10″. Así conservan la forma que tenían (por ejemplo, las que te dio tu entrenador) y solo cambia dónde está el umbral. Ejemplo con las zonas de ejemplo: un test de 165 ppm (27,5 en 10″) mueve Z4 de 26–27 a 27–29.
+
 **Archivo del atleta:** si tienes tus datos en un archivo `athlete.json` (peso, bici, rueda y zonas), **Importar athlete.json** los carga de una vez, y **Exportar** los guarda. Si vienes de una versión anterior, la app acepta también los nombres viejos de zona (L1, L2, L3, UA, UA+, VO2).
 
 ---
@@ -170,7 +184,7 @@ Son siete (Z1…Z7, según Coggan) y **no son las mismas que las de pulso**. Sal
 
 La pestaña **Sesiones** tiene, de arriba abajo: el plan del entrenador (ver [apartado 9](#9-plan-del-entrenador)), **Mis sesiones**, **Pruebas** (ramp test) y la **Biblioteca**.
 
-La biblioteca trae 10 sesiones: 8 por pulso (Fondo Z2, Tempo 3×12′ Z3, Umbral 3×10′, Umbral 2×20′, Over-unders, VO2máx 5×3′, 30/30 y Pirámide) y 2 por potencia (Sweet spot 3×12′ y Umbral 2×20′ potencia). Cada tarjeta enseña el perfil con los colores de las zonas y tres botones:
+La biblioteca trae 11 sesiones: 8 por pulso (Fondo Z2, Tempo 3×12′ Z3, Umbral 3×10′, Umbral 2×20′, Over-unders, VO2máx 5×3′, 30/30 y Pirámide), 2 por potencia (Sweet spot 3×12′ y Umbral 2×20′ potencia) y el **Test de umbral 30′**, que sirve para revisar tus zonas (ver [«Revisar las zonas»](#revisar-las-zonas-test-y-sugerencias)). Su bloque de 30′ va marcado en Z4, pero la idea es ir a lo más fuerte que aguantes de forma constante, aunque el pulso suba por encima. Cada tarjeta enseña el perfil con los colores de las zonas y tres botones:
 
 - **Empezar**: abre el player;
 - **Duplicar y editar**: hace una copia en «Mis sesiones» para cambiarla;
@@ -400,7 +414,7 @@ Los cálculos se explican en el [apartado 11](#11-cálculos-explicados).
 
 ### ¿Cómo de duro ha sido?
 
-Debajo de los números, si la sesión se ha guardado, la app pregunta **cómo de duro ha sido**, de 1 (muy suave) a 10 (máximo). Es **opcional** y es tu sensación, no un cálculo. Se guarda con la sesión y se puede cambiar o quitar (pulsando otra vez el número marcado) en el detalle de la sesión del **Historial**. Más adelante en la Fase 15b servirá para sugerirte revisar las zonas: si en sesiones suaves marcas esfuerzos altos una y otra vez, es una pista. Ver el [`ROADMAP`](ROADMAP.md).
+Debajo de los números, si la sesión se ha guardado, la app pregunta **cómo de duro ha sido**, de 1 (muy suave) a 10 (máximo). Es **opcional** y es tu sensación, no un cálculo. Se guarda con la sesión y se puede cambiar o quitar (pulsando otra vez el número marcado) en el detalle de la sesión del **Historial**. Sirve como pista para revisar tus zonas: si en sesiones suaves marcas esfuerzos altos una y otra vez, la app te sugiere hacer el test (ver [«Revisar las zonas»](#revisar-las-zonas-test-y-sugerencias)).
 
 ![Tarjeta «¿Cómo de duro ha sido?» con el 7 marcado](manual/26-esfuerzo.png)
 
