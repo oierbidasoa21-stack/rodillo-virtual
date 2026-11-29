@@ -265,3 +265,9 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · La app rechaza una clave `service_role`** (JWT con `role: service_role` o clave `sb_secret_…`): si llegara por error a las variables, la parte de la cuenta no arranca, en vez de publicar una clave que salta el RLS.
 - **Técnica · Enlace mágico con PKCE** y vuelta a la propia app (`BASE_URL`); la sesión la guarda `supabase-js` en `localStorage` (es un token que caduca, no un dato). Cerrar sesión no borra datos locales.
 - **Técnica · Probado con el Supabase local de la CLI** (Mailpit recoge el correo), sin depender del proyecto del usuario.
+- **Técnica · El motor de sincronización no conoce Supabase** (paso 4): `cloud/sync.ts` habla con una interfaz `SyncBackend` (bajar y subir filas). Así se prueba en Node con un servidor en memoria y dos bases Dexie como dos ordenadores; `supabaseBackend.ts` es la implementación real.
+- **Técnica · Orden de una ronda**: bajar, reconciliar, escribir aquí, subir y **solo al final** mover los cursores y vaciar la cola. Si algo falla a medias, la siguiente ronda lo repite; subir o escribir otra vez lo mismo no hace daño.
+- **Técnica · Cuándo se sincroniza**: al entrar y al abrir la app, 5 s después de un cambio local (aviso del repositorio tras cada escritura confirmada), cada 5 minutos y al volver la conexión. Nunca dos rondas a la vez: si llega otra petición, se repite al terminar.
+- **Técnica · Otra cuenta empieza de cero**: los cursores guardan de qué usuario son; si entra otro, se ponen a cero y todo lo local se pone en la cola.
+- **Técnica · El usuario sale de la sesión local, no del servidor**: así, sin conexión el aviso es el de «sin conexión o proyecto en pausa», no un falso «sin sesión».
+- **Técnica · Los milisegundos del cursor**: el servidor guarda microsegundos; las filas del último milisegundo pueden volver a bajar (sin daño) y la paginación para si una página no trae nada más nuevo.

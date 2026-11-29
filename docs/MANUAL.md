@@ -506,11 +506,19 @@ Si la app está publicada con un **proyecto de Supabase** (el tuyo; lo configura
 
 2. Abre el enlace del correo **en este mismo navegador**: vuelves a la app con la sesión iniciada. La sesión se mantiene aunque cierres la pestaña.
 
-   ![Sesión iniciada](manual/29-cuenta-sesion.png)
+   ![Sesión iniciada y sincronizada](manual/29-cuenta-sesion.png)
 
-3. **Cerrar sesión** no borra nada de este navegador.
+Con la sesión iniciada, la app **sincroniza** con tu proyecto: sesiones propias, historial con sus grabaciones, rutas importadas, planes del entrenador y ajustes (con tus zonas).
 
-Por ahora solo se inicia la sesión: **la sincronización de los datos llega en el siguiente paso** de la fase «Datos en Supabase» (ver el [`ROADMAP`](ROADMAP.md)). Si sale un aviso de que no se puede contactar con Supabase, o no hay conexión, o el proyecto está **en pausa** (en el plan gratuito se pausa tras una semana sin uso: se reactiva en supabase.com). Tus datos siguen en el navegador igualmente.
+- **Cuándo:** al entrar, al abrir la app, unos segundos después de cada cambio (guardar una sesión, cambiar un ajuste…), cada 5 minutos con la app abierta y al volver la conexión. **Sincronizar ahora** lo hace en el momento.
+- **La primera vez** sube todo lo que ya tenías en este navegador.
+- **En otro ordenador**, entra con el mismo correo y te llega todo.
+- **Si cambias lo mismo en dos ordenadores**, se queda el cambio más reciente, entero. Lo borrado en uno se borra también en el otro.
+- **Sin conexión** todo sigue funcionando: la tarjeta dice cuántos cambios quedan pendientes y se suben solos al volver.
+- **Si sale el aviso de que no se puede contactar con Supabase**, o no hay conexión, o el proyecto está **en pausa** (en el plan gratuito se pausa tras una semana sin uso: se reactiva en supabase.com). **Ningún fallo borra tus datos del navegador.**
+- **No se suben** el paisaje real descargado (se puede volver a bajar) ni la sesión que estás rodando en ese momento.
+- **Cerrar sesión** no borra nada de este navegador; deja de sincronizar.
+- La **copia de seguridad** en JSON sigue igual que antes.
 
 ## 11. Cálculos explicados
 

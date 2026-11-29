@@ -16,6 +16,17 @@ import {
 } from './db';
 import { type AppSettings, normalizeSettings } from './settings';
 
+let localChangeListener: (() => void) | null = null;
+
+/**
+ * Called after every committed write to a synced table (Datos en Supabase):
+ * the cloud layer uses it to sync soon after a change. Rows written from
+ * Supabase (applyRemote) do not call it.
+ */
+export function setLocalChangeListener(fn: (() => void) | null): void {
+  localChangeListener = fn;
+}
+
 /** Data access for the app. Takes the database so tests can use a throwaway one. */
 export function createStorage(db: RodilloDb) {
   /** Primary key of each synced table, to read a row's id. */
@@ -34,8 +45,10 @@ export function createStorage(db: RodilloDb) {
     db.syncOutbox.bulkPut(ids.map((id) => ({ table, id, modifiedAtMs: Date.now(), deleted })));
 
   /** Writes to a synced table and queues the change, all or nothing. */
-  const write = (tables: SyncedTable[], fn: () => Promise<void>) =>
-    db.transaction('rw', [...tables.map(synced), db.syncOutbox], fn);
+  const write = async (tables: SyncedTable[], fn: () => Promise<void>) => {
+    await db.transaction('rw', [...tables.map(synced), db.syncOutbox], fn);
+    localChangeListener?.();
+  };
 
   return {
     /** Normalised on read too, so a half-migrated or hand-edited row can't break the app. */

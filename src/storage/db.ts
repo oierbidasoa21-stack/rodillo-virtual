@@ -50,6 +50,8 @@ export interface SyncMeta {
   cursors: Partial<Record<SyncedTable, number>>;
   /** Last successful sync (ms), or null. */
   lastSyncMs: number | null;
+  /** The Supabase user these cursors belong to (another account starts over). */
+  userId?: string;
 }
 
 /** The session in progress is a single row with a fixed key. */
