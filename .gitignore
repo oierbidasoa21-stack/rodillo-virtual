@@ -17,5 +17,7 @@ config/*.local.json
 # Test screenshots written to the repo root by the browser scripts
 /*.png
 
-# Local settings for docker compose (domain, email)
+# Local settings: docker compose (domain, email) and Vite (.env.local, .env.production…)
 .env
+.env.*
+!.env.example
