@@ -271,3 +271,15 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · Otra cuenta empieza de cero**: los cursores guardan de qué usuario son; si entra otro, se ponen a cero y todo lo local se pone en la cola.
 - **Técnica · El usuario sale de la sesión local, no del servidor**: así, sin conexión el aviso es el de «sin conexión o proyecto en pausa», no un falso «sin sesión».
 - **Técnica · Los milisegundos del cursor**: el servidor guarda microsegundos; las filas del último milisegundo pueden volver a bajar (sin daño) y la paginación para si una página no trae nada más nuevo.
+
+## 2026-11-29 — T13 · Ciclista realista (decisiones técnicas)
+
+- **Técnica · Modelo propio generado en código, no un glTF descargado**:
+  - no hay un ciclista sobre bici en CC0 que encaje, y los CC-BY de Sketchfab obligan a abrir una cuenta para bajarlos y tienen una procedencia difícil de verificar;
+  - un modelo con esqueleto obligaría a reajustar su animación a nuestra bici, y el pie acabaría resbalando sobre el pedal;
+  - el modelo propio garantiza la licencia y que no se parezca a ningún juego, no deja binarios en el repo y su geometría se prueba en `domain/`.
+
+  Si algún día aparece un CC0 que encaje, se puede cambiar el dibujo sin tocar la pose.
+
+- **Técnica · La pose vive en `domain/world/rider.ts`**: medidas de la bici y del cuerpo, cinemática inversa de dos huesos (rodilla y codo) con la ley de los cosenos, tobillo con su ángulo por la pedalada, torso según la pendiente, y la cadencia natural (80 rpm) cuando no hay sensor, que solo mueve las piernas. El radio de la rueda sale de los 2155 mm por defecto de la app (0,343 m), no de un número aparte.
+- **Técnica · En subida, manos arriba del manillar**: con el torso erguido (hasta 8° más al 10 %), las manos no llegan a las manetas sin estirar el brazo del todo, así que pasan poco a poco a la parte de arriba del manillar, como hace un ciclista al subir sentado.
