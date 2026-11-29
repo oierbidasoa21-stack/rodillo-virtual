@@ -40,7 +40,7 @@ describe('Dexie migrations', () => {
     expect((await db.workouts.get('c-1'))?.blocks).toEqual(expected);
     // Other tables untouched
     expect(await db.history.count()).toBe(1);
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(await db.routes.count()).toBe(0);
     db.close();
   });
@@ -57,7 +57,7 @@ describe('Dexie migrations', () => {
     v2.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(await createStorage(db).listWorkouts()).toEqual([
       { id: 'c-2', name: 'Ya migrada', description: '', blocks: [makeBlock(300, 'Z2')] },
     ]);
@@ -82,7 +82,7 @@ describe('Dexie migrations', () => {
     v3.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(await db.routes.count()).toBe(1);
     expect(await db.recordings.count()).toBe(0);
     expect(await db.inProgress.count()).toBe(0);
@@ -105,7 +105,7 @@ describe('Dexie migrations', () => {
 
     const db = new RodilloDb(name);
     const storage = createStorage(db);
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(await db.history.count()).toBe(1);
     expect(await db.recordings.count()).toBe(1);
     expect(await storage.listPlans()).toEqual([]);
@@ -162,7 +162,7 @@ describe('Dexie migrations', () => {
     v5.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect((await db.workouts.get('c-5'))?.blocks).toEqual([makeBlock(600, 'Z4', 'work')]);
     const h = await db.history.get('h-5');
     expect(h?.plannedSecByZone).toEqual({ Z1: 1, Z2: 2, Z3: 3, Z4: 4, Z5: 5, Z6: 6 });
@@ -198,7 +198,7 @@ describe('Dexie migrations', () => {
     v6.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect((await db.routes.get('gpx-6'))?.name).toBe('Puerto');
     expect((await db.history.get('h-6'))?.workoutName).toBe('X');
     // Nothing downloaded yet: the table starts empty.
@@ -237,7 +237,7 @@ describe('Dexie migrations', () => {
 
     const db = new RodilloDb(name);
     const storage = createStorage(db);
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     // An old landscape is still there, with no OpenStreetMap summary yet.
     const [old] = await storage.listLandscapes();
     expect(old).toEqual({
@@ -256,6 +256,35 @@ describe('Dexie migrations', () => {
     await storage.deleteLandscape('gpx-7');
     expect(await db.landscapes.count()).toBe(0);
     expect(await db.osm.count()).toBe(0);
+    db.close();
+  });
+
+  it('v8 → v9 adds the sync queue and state, empty, and keeps everything', async () => {
+    const v8 = new Dexie(name);
+    v8.version(8).stores({
+      workouts: 'id',
+      history: 'id, dateMs',
+      settings: 'key',
+      routes: 'id',
+      recordings: 'sessionId',
+      inProgress: 'key',
+      plans: 'id',
+      landscapes: 'routeId',
+      osm: 'routeId',
+    });
+    await v8.table('history').put({ id: 'h-8', dateMs: 8, workoutName: 'X' });
+    v8.close();
+
+    const db = new RodilloDb(name);
+    expect(db.verno).toBe(9);
+    expect((await db.history.get('h-8'))?.workoutName).toBe('X');
+    // Nothing is queued by the migration: old rows go up at the first login (enqueueAll).
+    expect(await db.syncOutbox.count()).toBe(0);
+    expect(await createStorage(db).getSyncMeta()).toEqual({
+      key: 'sync',
+      cursors: {},
+      lastSyncMs: null,
+    });
     db.close();
   });
 });
