@@ -283,3 +283,9 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 
 - **Técnica · La pose vive en `domain/world/rider.ts`**: medidas de la bici y del cuerpo, cinemática inversa de dos huesos (rodilla y codo) con la ley de los cosenos, tobillo con su ángulo por la pedalada, torso según la pendiente, y la cadencia natural (80 rpm) cuando no hay sensor, que solo mueve las piernas. El radio de la rueda sale de los 2155 mm por defecto de la app (0,343 m), no de un número aparte.
 - **Técnica · En subida, manos arriba del manillar**: con el torso erguido (hasta 8° más al 10 %), las manos no llegan a las manetas sin estirar el brazo del todo, así que pasan poco a poco a la parte de arriba del manillar, como hace un ciclista al subir sentado.
+
+## 2026-11-29 — T19 · Seguridad complementaria (decisiones técnicas)
+
+- **Técnica · Las filas de Supabase pasan las comprobaciones de una copia de seguridad**: si no las cumplen, se saltan y no se guardan. La sincronización sigue (el cursor avanza) y lo local se queda como estaba. Es la misma regla que al importar: nada entra sin validar.
+- **Técnica · Prohibido pintar HTML desde texto**, con reglas de ESLint (`dangerouslySetInnerHTML`, `innerHTML`/`outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` y similares). Hoy no se usa nada de eso; la regla impide que entre sin querer.
+- **Técnica · Riesgos aceptados en la revisión**: sin `frame-ancestors` en Pages (no admite cabeceras), la sesión de Supabase en `localStorage` y avisos moderados de `glob`/`minimatch`, que solo se usan al compilar. Detalle en `estudios/2026-11-29-revision-seguridad.md`.
