@@ -82,7 +82,7 @@ export const BODY = {
   /** …and on the tops of the bar on a climb, where the torso sits up. */
   handClimb: { halfWidthM: 0.15, y: 1.02, z: -0.49 },
   /** From the point between the shoulders to the centre of the head. */
-  head: { y: 0.18, z: -0.14 },
+  head: { y: 0.13, z: -0.12 },
   /** Torso angle over the horizontal on the flat, and how much it rises on a climb. */
   torsoDeg: 45,
   climbExtraDeg: 8,
