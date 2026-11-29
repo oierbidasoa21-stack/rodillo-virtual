@@ -71,3 +71,25 @@ Un PR cada vez, **desde `main` actualizado y sin encadenar**. #62 va primero por
 - Comprobado en el navegador con sensores simulados y el atleta de ejemplo (nunca los datos reales de `config/athlete.local.json`).
 - Manual y capturas al día en cada PR que cambie lo que se ve.
 - Contexto en el **PR de cierre de fase**.
+
+## Hecho
+
+Cerrada el 2026-11-29. Plan en #127 y un PR por paso, todos desde `main` y fusionados con _squash_ por el coordinador:
+
+| Issue   | PR   | Qué                                                                                                                                                                                                                                                                                  |
+| ------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #62 (a) | #129 | «¿Cómo de duro ha sido?» 1–10 al terminar y en el detalle; `rpe` opcional sin subir Dexie; copia de seguridad que lo valida                                                                                                                                                          |
+| #61     | #130 | FIT con un **codificador propio** en `domain/fit/` (decisión del coordinador por la licencia del SDK de Garmin, 2.c y 4); FIT por defecto al guardar, TCX a petición; el SDK solo como dependencia de desarrollo para validar en los tests, y un test impide importarlo desde la app |
+| #62 (b) | #131 | `domain/zones/suggest.ts`: umbral del test, mejor 20′ del historial, zonas escaladas, pista por esfuerzo y orden de las fuentes                                                                                                                                                      |
+| #62 (c) | #132 | Test de umbral 30′ en la biblioteca y tarjeta «Sugerencia de zonas» en Ajustes con «Aplicar» y «Descartar»; se recuerda la sugerencia ya resuelta                                                                                                                                    |
+
+**Cómo se comprobó:**
+
+- Lint, tests (475 al final) y build en cada PR; casos a mano: CRC «123456789» = 0xBB3D, cabecera FIT byte a byte, 10′ a 150 + 20′ a 165 → 27,5 en 10″, escalado de las zonas de ejemplo.
+- Cada FIT de los tests se decodifica con el SDK oficial (integridad correcta) y sus totales coinciden con los del TCX.
+- **Contra GitHub Pages** (2026-11-29, tras el Deploy de #132): `fase15b-esfuerzo.mjs` (marca 7, persiste, se quita), `fase15b-fit.mjs` (el `.fit` descargado decodifica, 180 registros = 180 _trackpoints_, mismo tiempo y kcal), `fase15b-zonas.mjs` (test inventado → propuesta → «Aplicar» cambia la tabla y la tarjeta no vuelve; pista por esfuerzo → «Descartar» → no vuelve) y `fase14-csp.mjs` (sin violaciones), sin errores.
+
+**Desviaciones:**
+
+- #61 no usa el FIT SDK de Garmin como decía el issue (texto del issue actualizado con el motivo).
+- Falta que el usuario haga un **test de umbral con su banda real** para ver una sugerencia con sus datos (las pruebas usan sesiones inventadas).

@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: 12 (paisaje real, nivel 3: Google 3D, opcional).** Solo se hace si el usuario crea una clave de Google Maps Platform; si no, se pasa a la 15b. Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28), y la 11 el 2026-11-29; de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
+**Fase actual: Datos en Supabase (#63).** La Fase 12 (paisaje real, nivel 3: Google 3D, opcional) espera a que el usuario cree una clave de Google Maps Platform; si la crea, se hace después. Las fases 9, 13, 14, 15a y 10 y la tarea T14 están cerradas (2026-11-28), y la 11 y la 15b el 2026-11-29; de la 13 quedan los ajustes de GitHub que hace el usuario después de la Fase 12 (issue #82).
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -220,8 +220,8 @@ Cerrada el 2026-11-28.
 
 Issues #61–#62 (etiqueta `fase-15b`).
 
-- [ ] Exportar FIT junto al TCX (para el entrenador)
-- [ ] Zonas desde un test guiado y sugerencias de zonas con sensaciones al terminar (T20)
+- [x] Exportar FIT junto al TCX (para el entrenador)
+- [x] Zonas desde un test guiado y sugerencias de zonas con sensaciones al terminar (T20)
 
 ## Datos en Supabase
 
