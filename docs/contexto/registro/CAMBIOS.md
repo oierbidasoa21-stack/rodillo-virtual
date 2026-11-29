@@ -282,6 +282,20 @@ Del coordinador: `583ce75` cierre de la Fase 11 ([#126](https://github.com/oierb
 
 - _(y el PR de cierre de la fase, con este registro)_
 
+## Datos en Supabase
+
+Con _squash_ (un commit por PR):
+
+- `7bd9034` · 2026-11-29 · docs(contexto): plan for «Datos en Supabase» and the user's steps ([#134](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/134))
+- `a4f8be7` · 2026-11-29 · feat(supabase): synced tables with Row Level Security and their tests ([#136](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/136))
+- `c678f30` · 2026-11-29 · feat(sync): reconcile local and remote changes, and queue every synced write ([#138](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/138))
+- `18ab054` · 2026-11-29 · feat(cloud): sign in to an optional Supabase project with a magic link ([#139](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/139))
+- `efde1db` · 2026-11-29 · feat(cloud): sync the user's data with their Supabase project ([#140](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/140), closes #63)
+
+Del coordinador: `5f15db4` cierre de la Fase 15b ([#133](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/133), mío, fusionado por él), `1aa3cb6` página de seguimiento ([#135](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/135)) y `2e36171` guía paso a paso para Supabase y la clave de Google ([#137](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/137)).
+
+- _(y el PR de cierre de la fase, con este registro)_
+
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
 Commits de Claude en la nube (tareas, decisiones, estudios y página de seguimiento) y del agente de VS Code (estado y registro), que no estaban en ninguna fase:
