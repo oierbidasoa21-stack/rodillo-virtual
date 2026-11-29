@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { type RefObject, useLayoutEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   CanvasTexture,
   type Group,
@@ -12,6 +12,7 @@ import {
 import { type WorldPath, chaseCamera, poseAt } from '../../domain/world/path';
 import { BIKE, WHEEL_RADIUS_M, pedalRpm, riderPose } from '../../domain/world/rider';
 import { spanRod } from './geometry';
+import { bikeGeometries, buildBike } from './rider/bike';
 
 /** What the rider is doing, updated by the race view on every tick. */
 export interface RiderMotion {
@@ -25,16 +26,11 @@ export interface RiderMotion {
 
 const WHEEL_R = WHEEL_RADIUS_M;
 const v3 = (p: { x: number; y: number; z: number }) => new Vector3(p.x, p.y, p.z);
-/** Fixed points of the bike (model space: bike facing -z, wheels on y = 0). */
+/** Pivots of the moving parts of the bike (model space: bike facing -z, tyres on y = 0). */
 const P = {
   rearHub: v3(BIKE.rearHub),
   frontHub: v3(BIKE.frontHub),
   bb: v3(BIKE.bottomBracket),
-  seat: v3(BIKE.seat),
-  headTop: v3(BIKE.headTop),
-  bar: v3(BIKE.bar),
-  barL: v3({ ...BIKE.bar, x: -BIKE.barHalfWidthM }),
-  barR: v3({ ...BIKE.bar, x: BIKE.barHalfWidthM }),
 };
 /** Moving body segments: [radius, colour], drawn from one pose point to another each frame. */
 const BODY_RODS = {
@@ -95,9 +91,12 @@ export default function WorldRider({
   motion,
   ghost = false,
   label,
+  segments = 10,
 }: {
   path: WorldPath;
   motion: RefObject<RiderMotion>;
+  /** Sides of each round tube of the bike: the graphics quality. */
+  segments?: number;
   /** A translucent rival a little to the left that does not drive the camera. */
   ghost?: boolean;
   /** Text floating over the rider (the ghost: "Tú · 22 nov"). */
@@ -111,22 +110,12 @@ export default function WorldRider({
     wheels: (Group | null)[];
     rods: Partial<Record<BodyRod, Mesh | null>>;
     feet: (Mesh | null)[];
+    pedals: (Mesh | null)[];
     head: Group | null;
-  }>({ wheels: [], rods: {}, feet: [], head: null });
-  const staticRods = useMemo(
-    () =>
-      [
-        [P.rearHub, P.bb, 0.022, FRAME],
-        [P.rearHub, P.seat, 0.02, FRAME],
-        [P.bb, P.seat, 0.026, FRAME],
-        [P.bb, P.headTop, 0.03, FRAME],
-        [P.seat, P.headTop, 0.026, FRAME],
-        [P.headTop, P.frontHub, 0.022, '#333'],
-        [P.headTop, P.bar, 0.02, '#333'],
-        [P.barL, P.barR, 0.016, '#222'],
-      ] as const,
-    [],
-  );
+  }>({ wheels: [], rods: {}, feet: [], pedals: [], head: null });
+  // The bike, merged by material: a handful of draw calls instead of one per part.
+  const geo = useMemo(() => buildBike(segments), [segments]);
+  useEffect(() => () => bikeGeometries(geo).forEach((g) => g.dispose()), [geo]);
   // Every part of the rider and bike casts a shadow on the road.
   useLayoutEffect(() => {
     bike.current?.traverse((o) => {
@@ -207,6 +196,9 @@ export default function WorldRider({
     span('shinL', legL.knee, legL.ankle);
     span('shinR', legR.knee, legR.ankle);
     body.legs.forEach((leg, i) => {
+      // The pedal is clipped to the shoe, so it tilts with the foot.
+      parts.current.pedals[i]?.position.set(leg.pedal.x * 1.05, leg.pedal.y, leg.pedal.z);
+      parts.current.pedals[i]?.rotation.set(-leg.footRad, 0, 0);
       const foot = parts.current.feet[i];
       if (!foot) return;
       // The shoe runs from the heel, behind the ankle, to the toe, tilted with the foot.
@@ -257,40 +249,47 @@ export default function WorldRider({
           />
         </sprite>
       )}
-      {[P.rearHub, P.frontHub].map((hub, i) => (
-        <group
-          key={i}
-          ref={(el) => {
-            parts.current.wheels[i] = el;
-          }}
-          position={hub}
-        >
-          {/* Tyre, rim, hub and spokes, all in the wheel's plane (y–z). */}
-          <mesh rotation={[0, Math.PI / 2, 0]}>
-            <torusGeometry args={[WHEEL_R - 0.016, 0.018, 8, 32]} />
-            <meshStandardMaterial color="#1a1a1a" roughness={0.9} />
-          </mesh>
-          <mesh rotation={[0, Math.PI / 2, 0]}>
-            <torusGeometry args={[WHEEL_R - 0.045, 0.012, 6, 32]} />
-            <meshStandardMaterial color="#2b2b2e" metalness={0.6} roughness={0.35} />
-          </mesh>
-          <mesh rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.03, 0.03, 0.1, 10]} />
-            <meshStandardMaterial color="#9a9a9a" metalness={0.7} roughness={0.3} />
-          </mesh>
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
-            <mesh key={k} rotation={[(k * Math.PI) / 8, 0, 0]}>
-              <cylinderGeometry args={[0.003, 0.003, (WHEEL_R - 0.05) * 2, 3]} />
-              <meshStandardMaterial color="#c8c8c8" metalness={0.8} roughness={0.3} />
+      {[P.rearHub, P.frontHub].map((hub, i) => {
+        const wheel = i === 0 ? geo.rearWheel : geo.frontWheel;
+        return (
+          <group
+            key={i}
+            ref={(el) => {
+              parts.current.wheels[i] = el;
+            }}
+            position={hub}
+          >
+            {/* 32 mm tyre; rim, spokes, hub, rotor (and cassette) in one piece. */}
+            <mesh geometry={wheel.rubber}>
+              <meshStandardMaterial color="#1a1a1a" roughness={0.9} />
             </mesh>
-          ))}
-        </group>
-      ))}
-      {/* Saddle */}
-      <mesh position={[0, P.seat.y + 0.04, P.seat.z - 0.03]}>
-        <boxGeometry args={[0.13, 0.04, 0.27]} />
-        <meshStandardMaterial color="#111" roughness={0.6} />
+            <mesh geometry={wheel.metal}>
+              <meshStandardMaterial color="#3a3d42" metalness={0.4} roughness={0.45} />
+            </mesh>
+          </group>
+        );
+      })}
+      {/* Frame and fork; saddle, bar and contact points; chain and derailleurs. */}
+      <mesh geometry={geo.paint}>
+        <meshStandardMaterial color={FRAME} metalness={0.3} roughness={0.42} />
       </mesh>
+      <mesh geometry={geo.black}>
+        <meshStandardMaterial color="#1b1b1d" roughness={0.7} />
+      </mesh>
+      <mesh geometry={geo.metal}>
+        <meshStandardMaterial color="#8d939a" metalness={0.5} roughness={0.4} />
+      </mesh>
+      {[0, 1].map((i) => (
+        <mesh
+          key={i}
+          geometry={geo.pedal}
+          ref={(el) => {
+            parts.current.pedals[i] = el;
+          }}
+        >
+          <meshStandardMaterial color="#2a2c30" metalness={0.5} roughness={0.5} />
+        </mesh>
+      ))}
       {/* Shoes, moved with the pedals */}
       {[0, 1].map((i) => (
         <mesh
@@ -303,21 +302,9 @@ export default function WorldRider({
           <meshStandardMaterial color="#f2f2f2" roughness={0.5} />
         </mesh>
       ))}
-      {staticRods.map(([a, b, r, color], i) => (
-        <mesh
-          key={i}
-          ref={(el) => {
-            if (el) spanRod(el, a, b);
-          }}
-        >
-          <cylinderGeometry args={[r, r, 1, 8]} />
-          <meshLambertMaterial color={color} />
-        </mesh>
-      ))}
       <group ref={crank} position={P.bb}>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.09, 0.09, 0.02, 12]} />
-          <meshLambertMaterial color="#888" />
+        <mesh geometry={geo.crank}>
+          <meshStandardMaterial color="#a7adb3" metalness={0.45} roughness={0.35} />
         </mesh>
       </group>
       {(Object.keys(BODY_RODS) as BodyRod[]).map((name) => {

@@ -321,13 +321,13 @@ Siempre se ve con qué modo estás rodando, arriba a la derecha:
 Al rodar, la ruta se ve en 3D si el navegador tiene WebGL (Chrome lo tiene):
 
 - la carretera sale de la altimetría y sigue las curvas de forma suave;
-- hay paisaje (bosque, montañas, cielo con nubes), público que anima, quitamiedos y un ciclista que se inclina en las curvas, seguido por la cámara;
+- hay paisaje (bosque, montañas, cielo con nubes), público que anima, quitamiedos y un ciclista seguido por la cámara, sobre una bici de carretera detallada (cuadro, manillar de carretera con manetas, transmisión y ruedas de 700×32). Pedalea con tu cadencia (sin sensor de cadencia, las piernas giran a un ritmo natural, solo en el dibujo), se inclina en las curvas y en las subidas se yergue y pone las manos arriba del manillar;
 - encima va el **HUD** con pendiente, velocidad, potencia, pulso, cadencia, distancia, lo que queda, desnivel y tiempo;
 - debajo, el **perfil** con los próximos 500 m resaltados y el **recorrido** (minimapa sin mapa de fondo, funciona sin conexión).
 
 El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **Vista 2D** vuelve a la vista plana. **Pantalla completa** (o **F**) funciona igual que en el player. La parte 3D se descarga la primera vez y después funciona sin conexión.
 
-**Calidad del 3D** (Ajustes → Tus datos): **Alta** (la de siempre), **Media** o **Baja**. En baja no hay sombras, se dibujan algo más de un tercio de los árboles, matorrales y rocas y menos de un tercio del público, y el horizonte queda más cerca. Úsala si el 3D va a tirones en tu portátil; la carretera, el ciclista y los datos son los mismos.
+**Calidad del 3D** (Ajustes → Tus datos): **Alta** (la de siempre), **Media** o **Baja**. En baja no hay sombras, se dibujan algo más de un tercio de los árboles, matorrales y rocas y menos de un tercio del público, y el horizonte queda más cerca. La bici se dibuja con menos detalle en media y en baja. Úsala si el 3D va a tirones en tu portátil; la carretera, el ciclista y los datos son los mismos.
 
 ![Vista 3D al rodar una ruta](manual/11-ruta-3d.png)
 

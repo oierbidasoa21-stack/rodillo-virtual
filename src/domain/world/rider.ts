@@ -15,17 +15,51 @@ export function wheelRadiusM(circumferenceMm: number = DEFAULT_WHEEL_CIRCUMFEREN
 
 export const WHEEL_RADIUS_M = wheelRadiusM();
 
-/** Fixed points of the bike: hubs, bottom bracket, saddle, head tube and bar. */
+/**
+ * Fixed points of an endurance road bike (about a 56 cm frame): hubs, bottom bracket,
+ * saddle, the two ends of the head tube, where the top tube meets the seat tube, and
+ * the stem clamp on the bar.
+ */
 export const BIKE = {
   rearHub: { x: 0, y: WHEEL_RADIUS_M, z: 0.5 },
   frontHub: { x: 0, y: WHEEL_RADIUS_M, z: -0.52 },
   bottomBracket: { x: 0, y: 0.3, z: 0.06 },
   seat: { x: 0, y: 0.95, z: 0.2 },
+  /** Top of the seat tube, where the top tube and the seat stays meet it. */
+  seatCluster: { x: 0, y: 0.8, z: 0.168 },
   headTop: { x: 0, y: 0.92, z: -0.4 },
-  bar: { x: 0, y: 1.0, z: -0.47 },
-  barHalfWidthM: 0.22,
+  /** Bottom of the head tube, where the fork crown sits (head angle about 72°). */
+  headBottom: { x: 0, y: 0.76, z: -0.452 },
+  /** Stem clamp: the middle of the bar tops. */
+  bar: { x: 0, y: 1.0, z: -0.49 },
+  barHalfWidthM: 0.215,
   crankM: 0.17,
+  /** Big chainring and the cog in use: radii in metres (about 50 and 17 teeth). */
+  chainringM: 0.1,
+  cogM: 0.036,
+  /** The drivetrain is on the right (x > 0). */
+  chainlineM: 0.044,
+  /** Tyre section: 32 mm. */
+  tyreM: 0.032,
 } as const;
+
+/**
+ * Right half of a drop bar, from the stem clamp: the tops, the bend forward to the
+ * hoods, the drop and the end. The left half is the mirror image (x → -x).
+ */
+export const HANDLEBAR_RIGHT: readonly Vec3[] = [
+  { x: 0, y: 1.0, z: -0.49 },
+  { x: 0.15, y: 1.0, z: -0.49 },
+  { x: 0.205, y: 1.0, z: -0.51 },
+  { x: 0.21, y: 0.99, z: -0.56 },
+  { x: 0.212, y: 0.95, z: -0.6 },
+  { x: 0.215, y: 0.89, z: -0.6 },
+  { x: 0.215, y: 0.86, z: -0.56 },
+  { x: 0.215, y: 0.87, z: -0.5 },
+];
+
+/** Top of the right brake hood, where the hand rests on the flat. */
+export const HOOD_RIGHT: Vec3 = { x: 0.21, y: 1.005, z: -0.58 };
 
 /** Body sizes, in metres, and angles of the riding position. */
 export const BODY = {
@@ -41,12 +75,12 @@ export const BODY = {
   /** Hip to the point between the shoulders. */
   torsoM: 0.56,
   shoulderHalfWidthM: 0.19,
-  upperArmM: 0.28,
-  forearmM: 0.26,
-  /** Hands on the hoods on the flat, a little inside the bar ends… */
-  hand: { halfWidthM: 0.2, y: 1.02, z: -0.5 },
+  upperArmM: 0.29,
+  forearmM: 0.27,
+  /** Hands on the brake hoods on the flat (the palm just above the hood)… */
+  hand: { halfWidthM: HOOD_RIGHT.x, y: HOOD_RIGHT.y + 0.02, z: HOOD_RIGHT.z },
   /** …and on the tops of the bar on a climb, where the torso sits up. */
-  handClimb: { halfWidthM: 0.15, y: 1.0, z: -0.42 },
+  handClimb: { halfWidthM: 0.15, y: 1.02, z: -0.49 },
   /** From the point between the shoulders to the centre of the head. */
   head: { y: 0.18, z: -0.14 },
   /** Torso angle over the horizontal on the flat, and how much it rises on a climb. */

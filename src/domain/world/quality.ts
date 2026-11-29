@@ -37,6 +37,8 @@ export interface QualityPreset {
   maxBuildings: number;
   /** With OpenStreetMap data: most trees drawn inside mapped woods, nearest to the road first. */
   maxTrees: number;
+  /** Sides of each round tube of the rider's bike (T13): fewer on slower laptops. */
+  riderSegments: number;
 }
 
 /** "Alta" is what the 3D view drew before there was a choice. */
@@ -56,6 +58,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     imageryMaxPx: 2048,
     maxBuildings: 1_500,
     maxTrees: 6_000,
+    riderSegments: 6,
   },
   medium: {
     shadows: true,
@@ -72,6 +75,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     imageryMaxPx: 4096,
     maxBuildings: 4_000,
     maxTrees: 15_000,
+    riderSegments: 10,
   },
   high: {
     shadows: true,
@@ -88,6 +92,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     imageryMaxPx: 8192,
     maxBuildings: 10_000,
     maxTrees: 30_000,
+    riderSegments: 16,
   },
 };
 
