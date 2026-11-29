@@ -11,6 +11,18 @@ Antes de cada commit tienen que pasar `npm run lint`, `npm run test` y `npm run 
 
 > ⚠️ En Windows, lanza los comandos desde la ruta con la unidad en **mayúscula** (`C:\Users\…`). Si la carpeta se abre como `c:\…`, Vitest carga dos veces sus módulos y falla con `Cannot read properties of undefined (reading 'config')` sin ejecutar ningún test. Ver [`entorno/ENTORNO.md`](../entorno/ENTORNO.md).
 
+### Base de datos de Supabase (desde «Datos en Supabase»)
+
+Las migraciones de `supabase/migrations/` y las políticas RLS se prueban con **pgTAP** contra un PostgreSQL local de la CLI de Supabase (Docker), sin proyecto ni claves:
+
+```
+npx -y supabase@3.4.0 db start      # levanta la base y aplica las migraciones
+npx -y supabase@3.4.0 test db       # tests de supabase/tests/database
+npx -y supabase@3.4.0 stop --no-backup
+```
+
+En CI lo hace el workflow `Supabase`, aparte del obligatorio y solo si cambia `supabase/`. Los tests incluyen uno que falla si alguna tabla de `public` queda sin RLS.
+
 ## 2. Pruebas en navegador headless
 
 Claude usa la skill `browser-automation` (un Chrome sin ventana, con patchright) contra `npm run preview` (build de producción) y, al cerrar cada fase, contra la web publicada.
