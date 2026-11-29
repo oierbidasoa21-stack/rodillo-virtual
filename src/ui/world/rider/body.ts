@@ -3,9 +3,9 @@ import {
   CapsuleGeometry,
   LatheGeometry,
   SphereGeometry,
-  TorusGeometry,
   Vector2,
 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * Body parts of the rider. Limbs and torso are unit-length shapes along y, from
@@ -20,7 +20,7 @@ export interface BodyGeometry {
   upperArm: BufferGeometry;
   forearm: BufferGeometry;
   neck: BufferGeometry;
-  /** Round joints (knee, shoulder), radius 1: scaled per joint. */
+  /** Round joints (knee, shoulder) and the pelvis, radius 1: scaled per part. */
   joint: BufferGeometry;
   shoe: BufferGeometry;
   glove: BufferGeometry;
@@ -128,11 +128,13 @@ export function buildBody(seg: number): BodyGeometry {
   helmet.translate(0, 0.02, 0.012);
 
   // Sunglasses: a band round the front of the face, at eye level.
-  const glasses = new TorusGeometry(0.098, 0.014, 4, Math.max(12, s), Math.PI * 0.62);
-  glasses.rotateX(Math.PI / 2);
-  // Centre the arc on the front of the face (-z): turn it by a quarter turn plus half the arc.
-  glasses.rotateY(Math.PI / 2 + Math.PI * 0.31);
-  glasses.scale(1, 0.75, 1.12);
+  // Wraparound sunglasses: two lenses cut from a sphere round the front of the face
+  // (phi = 1.5π is straight ahead, -z), about 4 cm tall, with a gap for the nose.
+  const lens = (phiStart: number) =>
+    new SphereGeometry(0.112, Math.max(8, s), 4, phiStart, Math.PI * 0.3, Math.PI / 2 - 0.17, 0.34);
+  const glasses = mergeGeometries([lens(Math.PI * 1.18), lens(Math.PI * 1.52)], false);
+  if (!glasses) throw new Error('glasses could not be merged');
+  glasses.scale(0.92, 1, 1.02);
   glasses.translate(0, -0.03, 0);
 
   return {

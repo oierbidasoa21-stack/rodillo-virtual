@@ -15,7 +15,7 @@ export const KIT = {
   glove: '#24272c',
   helmet: '#f4f4f4',
   helmetVent: '#30343a',
-  glasses: '#15171a',
+  glasses: '#1c2733',
 } as const;
 
 function canvasTexture(

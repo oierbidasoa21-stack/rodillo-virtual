@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   CanvasTexture,
+  DoubleSide,
   type Group,
   type Mesh,
   type PerspectiveCamera,
@@ -64,6 +65,8 @@ const JOINTS = {
   elbowL: [0.036, KIT.skin],
   elbowR: [0.036, KIT.skin],
 } as const;
+/** The pelvis in bib shorts, sitting on the saddle: half sizes across, up and front to back. */
+const PELVIS_SIZE = [0.15, 0.068, 0.13] as const;
 type Joint = keyof typeof JOINTS;
 const G = 9.81;
 const GHOST_OFFSET_M = 1.3;
@@ -132,7 +135,17 @@ export default function WorldRider({
     gloves: (Mesh | null)[];
     pedals: (Mesh | null)[];
     head: Group | null;
-  }>({ wheels: [], rods: {}, joints: {}, feet: [], gloves: [], pedals: [], head: null });
+    pelvis: Mesh | null;
+  }>({
+    wheels: [],
+    rods: {},
+    joints: {},
+    feet: [],
+    gloves: [],
+    pedals: [],
+    head: null,
+    pelvis: null,
+  });
   // The bike, merged by material: a handful of draw calls instead of one per part.
   const geo = useMemo(() => buildBike(segments), [segments]);
   useEffect(() => () => bikeGeometries(geo).forEach((g) => g.dispose()), [geo]);
@@ -237,6 +250,12 @@ export default function WorldRider({
     const joints = parts.current.joints;
     const place = (name: Joint, p: { x: number; y: number; z: number }) =>
       joints[name]?.position.set(p.x, p.y, p.z);
+    // The pelvis hangs a little below and behind the hip joints, onto the saddle.
+    parts.current.pelvis?.position.set(
+      rider.pelvis.x,
+      rider.pelvis.y - 0.008,
+      rider.pelvis.z + 0.012,
+    );
     place('kneeL', legL.knee);
     place('kneeR', legR.knee);
     place('shoulderL', armL.shoulder);
@@ -376,6 +395,15 @@ export default function WorldRider({
           </mesh>
         );
       })}
+      <mesh
+        geometry={body.joint}
+        scale={PELVIS_SIZE}
+        ref={(el) => {
+          parts.current.pelvis = el;
+        }}
+      >
+        <meshStandardMaterial color={KIT.shorts} roughness={0.7} />
+      </mesh>
       {(Object.keys(JOINTS) as Joint[]).map((name) => {
         const [r, color] = JOINTS[name];
         return (
@@ -415,7 +443,12 @@ export default function WorldRider({
           <meshStandardMaterial map={kit.helmet} roughness={0.4} />
         </mesh>
         <mesh geometry={body.glasses}>
-          <meshStandardMaterial color={KIT.glasses} metalness={0.3} roughness={0.2} />
+          <meshStandardMaterial
+            color={KIT.glasses}
+            metalness={0.6}
+            roughness={0.15}
+            side={DoubleSide}
+          />
         </mesh>
       </group>
     </group>

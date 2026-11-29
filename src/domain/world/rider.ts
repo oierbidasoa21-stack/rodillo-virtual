@@ -24,7 +24,8 @@ export const BIKE = {
   rearHub: { x: 0, y: WHEEL_RADIUS_M, z: 0.5 },
   frontHub: { x: 0, y: WHEEL_RADIUS_M, z: -0.52 },
   bottomBracket: { x: 0, y: 0.3, z: 0.06 },
-  seat: { x: 0, y: 0.95, z: 0.2 },
+  /** Saddle clamp: the saddle top sits about 7 cm below the hip joints, as on a real bike. */
+  seat: { x: 0, y: 0.9, z: 0.19 },
   /** Top of the seat tube, where the top tube and the seat stays meet it. */
   seatCluster: { x: 0, y: 0.8, z: 0.168 },
   headTop: { x: 0, y: 0.92, z: -0.4 },
