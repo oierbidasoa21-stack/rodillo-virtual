@@ -42,7 +42,7 @@ Las sesiones con sensores simulados se suben igual (ya van marcadas como simulad
 ### Sincronización
 
 - **Lógica pura en `domain/sync/`** (con tests): a partir de las filas locales con su hora de cambio y las remotas, decide qué subir, qué bajar y qué borrar, con «gana la última escritura» y borrados como marcas.
-- **Dexie v9**: cada fila sincronizable lleva `updatedAtMs`, y una tabla `syncState` guarda lo pendiente de subir y la hora de la última bajada (migración con su test desde una base v8). Las filas que ya existen reciben su hora en la migración, para subirlas la primera vez.
+- **Dexie v9** (cambiado al construirlo, ver `DECISIONES.md`): una tabla `syncOutbox` con un apunte por fila cambiada y no subida (tabla, id, hora del cambio, borrada o no), que cada escritura deja en la misma transacción, y otra `syncMeta` con los cursores y la última sincronización. Los objetos guardados no cambian. Las filas de antes no se tocan en la migración: se ponen en la cola al iniciar sesión la primera vez (`enqueueAll`).
 - **Cuándo**: al iniciar sesión (primera subida de todo lo local), al abrir la app, al guardar una sesión y cada pocos minutos con la app abierta. Sin conexión, lo pendiente se queda en la cola y sale al volver.
 - **Proyecto pausado**: en el plan gratuito, Supabase pausa el proyecto tras unos 7 días sin uso. Si la sincronización falla por eso, la app lo dice claro en Ajustes («Tu proyecto de Supabase está en pausa: reactívalo en supabase.com») y sigue trabajando en local. **Los datos locales nunca se borran ni se sustituyen por un fallo de sincronización**: lo pendiente espera en la cola hasta que el proyecto vuelva.
 - **Estado visible**: «Sincronizado hace 2 min», «3 cambios pendientes» o el error, en Ajustes.
@@ -78,7 +78,7 @@ Un PR cada vez, **desde `main` actualizado y sin encadenar**:
 | Orden | Qué                                                                                                                                                   | Depende de                                    |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | 1     | `supabase/`: migraciones (tablas, RLS, políticas) y tests pgTAP; trabajo de CI que los pasa con la CLI de Supabase. Medir el tamaño de una grabación  | —                                             |
-| 2     | `domain/sync/`: la lógica de qué subir, bajar y borrar, con tests; Dexie v9 (`updatedAtMs` y `syncState`) con su migración                            | —                                             |
+| 2     | `domain/sync/`: la lógica de qué subir, bajar y borrar, con tests; Dexie v9 (`syncOutbox` y `syncMeta`) con su migración y la cola en cada escritura  | —                                             |
 | 3     | Cliente de Supabase con carga diferida y configuración por variables; Ajustes → «Cuenta y sincronización» con el enlace mágico; cambio de `CLAUDE.md` | 1 y el proyecto del usuario (URL para la CSP) |
 | 4     | Sincronización en marcha (subida inicial, cola sin conexión, estado en Ajustes); manual y capturas                                                    | 2, 3                                          |
 | 5     | Cierre: prueba contra GitHub Pages con el proyecto real del usuario, contexto y ROADMAP                                                               | 1–4 y los pasos del usuario                   |

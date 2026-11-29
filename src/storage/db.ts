@@ -2,6 +2,7 @@ import { Dexie, type EntityTable } from 'dexie';
 import type { SessionSummary } from '../domain/metrics/summary';
 import type { TrainingPlan } from '../domain/plan/plan';
 import type { OsmCounts, OsmFeature } from '../domain/osm/types';
+import type { LocalChange, SyncedTable } from '../domain/sync/reconcile';
 import type { Route } from '../domain/route/route';
 import { migrateWorkout } from '../domain/workout/migrate';
 import { migrateLegacyZoneIds } from '../domain/zones/legacy';
@@ -41,6 +42,16 @@ export interface RouteOsm {
   features: OsmFeature[];
 }
 
+/** Sync bookkeeping (Datos en Supabase): one row with a fixed key. */
+export const SYNC_META_KEY = 'sync';
+export interface SyncMeta {
+  key: typeof SYNC_META_KEY;
+  /** Newest server time pulled per table: the next pull starts after it. */
+  cursors: Partial<Record<SyncedTable, number>>;
+  /** Last successful sync (ms), or null. */
+  lastSyncMs: number | null;
+}
+
 /** The session in progress is a single row with a fixed key. */
 export const IN_PROGRESS_KEY = 'current';
 export type InProgressRow = SessionSnapshot & { key: typeof IN_PROGRESS_KEY };
@@ -67,6 +78,10 @@ export class RodilloDb extends Dexie {
   landscapes!: EntityTable<RouteLandscape, 'routeId'>;
   /** OpenStreetMap objects of each downloaded landscape. */
   osm!: EntityTable<RouteOsm, 'routeId'>;
+  /** Rows changed here and not yet uploaded to Supabase (one per table and id). */
+  syncOutbox!: Dexie.Table<LocalChange, [string, string]>;
+  /** Sync cursors and last sync time. */
+  syncMeta!: EntityTable<SyncMeta, 'key'>;
 
   constructor(name = 'rodillo-virtual') {
     super(name);
@@ -121,5 +136,14 @@ export class RodilloDb extends Dexie {
     // v8 (phase 11): OpenStreetMap objects of each landscape. Landscape rows get
     // an optional `osm` summary; old rows simply have none, so nothing is rewritten.
     this.version(8).stores({ ...STORES_V5, landscapes: 'routeId', osm: 'routeId' });
+    // v9 (Datos en Supabase): the queue of changes to upload and the sync state.
+    // Nothing is rewritten: rows from before are queued at the first login.
+    this.version(9).stores({
+      ...STORES_V5,
+      landscapes: 'routeId',
+      osm: 'routeId',
+      syncOutbox: '[table+id]',
+      syncMeta: 'key',
+    });
   }
 }
