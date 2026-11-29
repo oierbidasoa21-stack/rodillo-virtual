@@ -108,6 +108,29 @@ describe('sync queue', () => {
     db.close();
   });
 
+  it('skips rows from Supabase that fail the backup checks (T19)', async () => {
+    const db = new RodilloDb(name);
+    const s = createStorage(db);
+    const row = (table: 'workouts' | 'history', id: string, data: unknown, at: number) => ({
+      table,
+      id,
+      data,
+      modifiedAtMs: 1,
+      updatedAtMs: at,
+      deleted: false,
+    });
+    await s.applyRemote([
+      row('workouts', 'ok', workout('ok'), 1),
+      // A workout with no blocks and a session with a text duration: not stored.
+      row('workouts', 'bad', { id: 'bad', name: 'bad', blocks: 'none' }, 2),
+      row('history', 'bad', { ...summary('bad'), durationSec: 'una hora' }, 3),
+      row('history', 'h1', summary('h1'), 4),
+    ]);
+    expect((await s.listWorkouts()).map((w) => w.id)).toEqual(['ok']);
+    expect((await s.listHistory()).map((h) => h.id)).toEqual(['h1']);
+    db.close();
+  });
+
   it('restoring a backup queues what it brings and the deletion of what it removes', async () => {
     const db = new RodilloDb(name);
     const s = createStorage(db);

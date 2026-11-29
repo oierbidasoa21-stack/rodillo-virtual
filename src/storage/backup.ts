@@ -18,6 +18,7 @@ import type { Workout } from '../domain/workout/types';
 import type { ParseResult } from '../domain/zones/athleteConfig';
 import { migrateLegacyZoneIds } from '../domain/zones/legacy';
 import { ZONE_IDS, isZoneId } from '../domain/zones/zones';
+import type { SyncedTable } from '../domain/sync/reconcile';
 import type { Storage } from './repositories';
 import { type AppSettings, normalizeSettings } from './settings';
 
@@ -357,4 +358,26 @@ export function parseBackup(input: unknown): ParseResult<ParsedBackup> {
       },
     },
   };
+}
+
+/**
+ * Validates one row that comes down from Supabase with the same rules as a backup,
+ * so a malformed row (another app version, or edited by hand in the project) never
+ * lands in the local database. Returns the clean object, or null to skip it.
+ */
+export function parseSyncedRow(table: SyncedTable, data: unknown): object | null {
+  switch (table) {
+    case 'workouts':
+      return migrateWorkout(data);
+    case 'history':
+      return parseSession(data);
+    case 'recordings':
+      return parseRecording(data);
+    case 'settings':
+      return isRecord(data) ? normalizeSettings(data) : null;
+    case 'plans':
+      return parsePlanRow(data);
+    case 'routes':
+      return parseRoute(data);
+  }
 }
