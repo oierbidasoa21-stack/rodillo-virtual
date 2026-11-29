@@ -22,6 +22,12 @@ export interface AppSettings {
   graphicsQuality: GraphicsQuality;
   /** Download the session's file when it is saved, to upload it to Strava. On by default. */
   downloadOnSave: boolean;
+  /**
+   * The last zone suggestion the user applied or dismissed (phase 15b), so it is
+   * not shown again. Applied ones too: scaling the new zones again would round to
+   * a slightly different proposal from the same test.
+   */
+  handledZoneSuggestion: string | null;
 }
 
 function exampleAthlete(): AthleteConfig {
@@ -41,6 +47,7 @@ export function defaultSettings(): AppSettings {
     trainer: { ...DEFAULT_TRAINER_CHOICE },
     graphicsQuality: 'high',
     downloadOnSave: true,
+    handledZoneSuggestion: null,
   };
 }
 
@@ -87,5 +94,7 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
       : defaults.graphicsQuality,
     downloadOnSave:
       typeof stored.downloadOnSave === 'boolean' ? stored.downloadOnSave : defaults.downloadOnSave,
+    handledZoneSuggestion:
+      typeof stored.handledZoneSuggestion === 'string' ? stored.handledZoneSuggestion : null,
   };
 }

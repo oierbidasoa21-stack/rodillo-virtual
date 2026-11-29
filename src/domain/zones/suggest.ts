@@ -93,6 +93,23 @@ export function bestSustainedHr(
   return best;
 }
 
+/**
+ * Threshold from a ridden guided test: the last 20′ of its 30′ block when the
+ * session lasted exactly as planned (no skipped blocks, no added minutes);
+ * otherwise the hardest 20′ of the session, which in a test are those same
+ * minutes wherever they ended up.
+ */
+export function testThreshold(
+  samples: readonly HrSecond[],
+  durationSec: number,
+  layout: { blockStartSec: number; blockSec: number; totalSec: number },
+): ThresholdEstimate | null {
+  if (Math.abs(durationSec - layout.totalSec) <= 1) {
+    return thresholdFromTest(samples, layout.blockStartSec, layout.blockSec);
+  }
+  return bestSustainedHr(samples);
+}
+
 /** The threshold the zones say now: where Z4 (umbral) starts, in beats per 10 s. */
 export const currentThreshold = (zones: readonly HrZone[]) => findZone(zones, 'Z4').min;
 

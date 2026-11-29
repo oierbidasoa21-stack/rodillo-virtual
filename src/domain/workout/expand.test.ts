@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expandWorkout, totalDurationSec } from './expand';
-import { BUILTIN_WORKOUTS } from './library';
+import { BUILTIN_WORKOUTS, THRESHOLD_TEST, THRESHOLD_TEST_LAYOUT } from './library';
 import { hrZoneOf, makeBlock, makeRepeat } from './types';
 
 describe('expandWorkout', () => {
@@ -38,9 +38,10 @@ describe('built-in library', () => {
     'b-piramide': 15 + (4 + 2 + 4 + 2 + 3 + 2 + 2 + 2 + 3 + 2 + 4 + 2 + 4) + 8, // 59
     'b-sweetspot': 15 + 3 * (12 + 4) + 8, // 71
     'b-ftp2x20': 15 + 2 * (20 + 5) + 10, // 75
+    'b-test-umbral': 15 + 30 + 10, // 55
   };
 
-  it('has the 8 sessions from v1 plus 2 power sessions, with unique ids', () => {
+  it('has the 8 sessions from v1, 2 power sessions and the threshold test, with unique ids', () => {
     expect(BUILTIN_WORKOUTS.map((w) => w.id).sort()).toEqual(Object.keys(expectedMin).sort());
   });
 
@@ -51,6 +52,14 @@ describe('built-in library', () => {
   it('Umbral 3×10′ is 67′ = 4020 s', () => {
     const w = BUILTIN_WORKOUTS.find((x) => x.id === 'b-ua3x10');
     expect(totalDurationSec(expandWorkout(w?.blocks ?? []))).toBe(4020);
+  });
+
+  it('the threshold test block sits where its layout says', () => {
+    const steps = expandWorkout(THRESHOLD_TEST.blocks);
+    const start = steps.slice(0, 2).reduce((a, s) => a + s.durationSec, 0);
+    expect(start).toBe(THRESHOLD_TEST_LAYOUT.blockStartSec);
+    expect(steps[2]?.durationSec).toBe(THRESHOLD_TEST_LAYOUT.blockSec);
+    expect(totalDurationSec(steps)).toBe(THRESHOLD_TEST_LAYOUT.totalSec);
   });
 
   it('30/30 blocks are exactly 30 s', () => {

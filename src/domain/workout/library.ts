@@ -15,6 +15,30 @@ const WARM_UP = [B(10, 'Z1', 'warm'), B(5, 'Z2', 'warm', 'Sube cadencia poco a p
 
 const POWER_WARM_UP = [P(10, 55, 'warm'), P(5, 70, 'warm', 'Sube cadencia poco a poco')];
 
+/**
+ * Guided threshold test (phase 15b, T20): 15′ warm-up, 30′ as hard as can be
+ * held steadily, 10′ easy. The threshold is the mean heart rate of the last
+ * 20′ of the test block (domain/zones/suggest.ts). Found in the history by
+ * its name, so keep it unique.
+ */
+export const THRESHOLD_TEST: Workout = {
+  id: 'b-test-umbral',
+  name: 'Test de umbral 30′',
+  description:
+    'Para revisar tus zonas: 30′ a lo más fuerte que puedas mantener. Cuentan los últimos 20′. Necesita banda de pulso.',
+  blocks: [
+    ...WARM_UP,
+    B(30, 'Z4', 'work', 'Test: lo más fuerte que aguantes 30′, constante. Cuentan los últimos 20′'),
+    B(10, 'Z1', 'cool'),
+  ],
+};
+/** Where the test block sits in the session, if it was ridden without skipping or adding time. */
+export const THRESHOLD_TEST_LAYOUT = {
+  blockStartSec: 15 * 60,
+  blockSec: 30 * 60,
+  totalSec: 55 * 60,
+};
+
 /** Built-in sessions. Read-only: users duplicate them to edit. */
 export const BUILTIN_WORKOUTS: readonly Workout[] = [
   {
@@ -127,4 +151,5 @@ export const BUILTIN_WORKOUTS: readonly Workout[] = [
       P(10, 50, 'cool'),
     ],
   },
+  THRESHOLD_TEST,
 ];
