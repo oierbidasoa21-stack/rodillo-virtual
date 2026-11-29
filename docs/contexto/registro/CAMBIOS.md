@@ -268,6 +268,20 @@ Del coordinador: `c82b1c0` página de seguimiento ([#122](https://github.com/oie
 
 - _(y el PR de cierre de la fase, con este registro)_
 
+## Fase 15b — Mejoras aceptadas (después del paisaje real)
+
+Con _squash_ (un commit por PR):
+
+- `5d65108` · 2026-11-29 · docs(contexto): plan for phase 15b (FIT export and zone suggestions) ([#127](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/127))
+- `5013adf` · 2026-11-29 · feat(history): ask how hard a session felt, 1 to 10 ([#129](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/129), refs #62)
+- `2b98742` · 2026-11-29 · feat(history): export sessions as FIT with an own encoder ([#130](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/130), closes #61)
+- `12252e3` · 2026-11-29 · feat(zones): work out zone suggestions from a test, the history and effort ([#131](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/131), refs #62)
+- `2b2552d` · 2026-11-29 · feat(zones): guided threshold test and a zone suggestion card in Settings ([#132](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/132), closes #62)
+
+Del coordinador: `583ce75` cierre de la Fase 11 ([#126](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/126), mío, fusionado por él) y `65fc4e3` página de seguimiento ([#128](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/128)).
+
+- _(y el PR de cierre de la fase, con este registro)_
+
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
 Commits de Claude en la nube (tareas, decisiones, estudios y página de seguimiento) y del agente de VS Code (estado y registro), que no estaban en ninguna fase:
