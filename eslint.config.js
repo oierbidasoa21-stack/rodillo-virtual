@@ -20,6 +20,31 @@ export default defineConfig([
       ecmaVersion: 2022,
       globals: globals.browser,
     },
+    // T19 · Nothing is ever painted as HTML or run as code: everything from outside
+    // (imported files, services, Supabase rows) goes through React as text.
+    rules: {
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      'no-script-url': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'No HTML from strings: render text with React (T19).',
+        },
+        {
+          selector:
+            'AssignmentExpression > MemberExpression.left[property.name=/^(innerHTML|outerHTML)$/]',
+          message: 'No HTML from strings: use textContent or React (T19).',
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='insertAdjacentHTML'], CallExpression[callee.object.name='document'][callee.property.name=/^(write|writeln)$/]",
+          message: 'No HTML from strings (T19).',
+        },
+      ],
+    },
   },
   {
     // domain/ is pure logic: no React, no browser-facing layers. Must run in Node.
