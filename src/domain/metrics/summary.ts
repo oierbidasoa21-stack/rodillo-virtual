@@ -108,6 +108,11 @@ export interface SessionSummary {
    * under it: seconds under a ceiling and seconds above it.
    */
   hrCap?: { cappedSec: number; aboveSec: number };
+  /**
+   * How hard it felt, 1–10, if the user said so after riding (phase 15b).
+   * Optional and added later: older entries simply lack it.
+   */
+  rpe?: number;
 }
 
 /** How a session went on a route. */
