@@ -249,3 +249,11 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · Zonas propuestas escalando las del usuario** (#62): cada límite × umbral nuevo / inicio de Z4, redondeado a pulsaciones enteras en 10″ y con las zonas seguidas. Conserva la forma que dio el entrenador y evita inventar una tabla de porcentajes.
 - **Técnica · Fuentes de las sugerencias por orden de confianza**: el test de umbral (90 días), luego el historial solo para subir el umbral (60 días, al menos 0,5 en 10″ por encima) y por último la pista por esfuerzo, sin números. Solo cuenta el pulso de una banda real.
 - **Técnica · Se recuerda la sugerencia aplicada, no solo la descartada**: al reescalar las zonas ya aplicadas, el redondeo puede dar otra propuesta del mismo test.
+
+## 2026-11-29 — Datos en Supabase (decisiones técnicas)
+
+- **Técnica · Seis tablas con la misma forma** (`user_id`, `id`, `data jsonb`, `modified_at`, `updated_at`, `deleted`): el objeto va tal cual lo guarda Dexie, así un cambio del modelo en la app no obliga a migrar la base. `modified_at` lo pone la app (para «gana la última escritura») y `updated_at` lo pone el servidor con un trigger (cursor para bajar cambios, sin depender del reloj del ordenador).
+- **Técnica · RLS en todas las tablas y nada para `anon`**: cuatro políticas por tabla con `(select auth.uid()) = user_id` (el `select` evita reevaluarlo en cada fila) y `revoke all … from anon` además del RLS. Un test pgTAP falla si una tabla de `public` queda sin RLS; se comprobó que los tests fallan si se quita el RLS de una tabla o se abre una política.
+- **Técnica · Límite de 10 MB por fila**: una grabación de cuatro horas ocupa unos 2 MB; algo mucho mayor es un error.
+- **Técnica · Grabaciones sin comprimir de momento**: una hora ocupa unos 460 KB en JSON (55 KB comprimida). Con los 500 MB del plan gratuito caben unas mil horas, y PostgreSQL ya comprime los `jsonb` grandes (TOAST). Se revisará si el uso real se acerca al límite.
+- **Técnica · Tests de RLS en un workflow aparte** (`supabase.yml`, pedido por el coordinador): solo cuando cambia `supabase/`, para no ralentizar el obligatorio. La CLI va fijada (`supabase@3.4.0` con `npx`) en vez de como dependencia, porque el paquete descarga un binario grande en cada `npm ci`.

@@ -1,0 +1,46 @@
+name: Supabase
+
+# Database migrations and their Row Level Security tests (Datos en Supabase,
+# #63). A workflow of its own, so the required «Lint, test and build» job stays
+# fast: it only runs when something under supabase/ changes. It starts a local
+# Postgres with the Supabase CLI (Docker on the runner), applies every
+# migration and runs the pgTAP tests. No project, key or secret is involved.
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/supabase.yml']
+  pull_request:
+    paths: ['supabase/**', '.github/workflows/supabase.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned, like the actions: a new CLI could change how migrations apply.
+  SUPABASE_CLI: supabase@3.4.0
+
+jobs:
+  rls:
+    name: Supabase migrations and RLS tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Start the local database and apply the migrations
+        run: npx -y "$SUPABASE_CLI" db start
+      - name: Lint the schema
+        run: npx -y "$SUPABASE_CLI" db lint --fail-on error
+      - name: Row Level Security tests (pgTAP)
+        run: npx -y "$SUPABASE_CLI" test db
+      - name: Stop
+        if: always()
+        run: npx -y "$SUPABASE_CLI" stop --no-backup
