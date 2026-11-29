@@ -943,3 +943,11 @@ a.btn {
 .zone-suggestion .actions {
   margin-top: 10px;
 }
+
+/* Account of the optional Supabase project (Datos en Supabase). */
+.account input[type='email'] {
+  min-width: 320px;
+}
+.account .msg {
+  margin-top: 10px;
+}

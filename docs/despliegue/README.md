@@ -44,7 +44,7 @@ Las dos imágenes base están **fijadas por digest** (`@sha256:…`): nadie pued
 - Cualquier ruta desconocida devuelve `index.html`.
 - `server_tokens off`: no dice qué versión de nginx es.
 - **Cabeceras de seguridad**, en `security-headers.conf`, incluido en el `server` y **en cada `location`**. En nginx, un `add_header` dentro de un `location` borra los heredados; si se añade un `location` nuevo, hay que incluir ahí el archivo.
-  - **Content-Security-Policy**: la app solo puede cargar código, estilos y fuentes de su propio origen (`'self'`). Las imágenes pueden ser también `data:` y `blob:` (texturas y descargas). Para datos (`connect-src`), además del propio origen, solo los dos servidores de teselas del paisaje real (Fase 10): `https://elevation-tiles-prod.s3.amazonaws.com` (relieve) y `https://tiles.maps.eox.at` (satélite y mapa), el de rutas, `https://brouter.de` (T14), y el de datos de OpenStreetMap, `https://overpass-api.de` (Fase 11). Nada de `unsafe-inline` ni `unsafe-eval`. `frame-ancestors 'none'`: nadie puede meterla en un iframe.
+  - **Content-Security-Policy**: la app solo puede cargar código, estilos y fuentes de su propio origen (`'self'`). Las imágenes pueden ser también `data:` y `blob:` (texturas y descargas). Para datos (`connect-src`), además del propio origen, solo los dos servidores de teselas del paisaje real (Fase 10): `https://elevation-tiles-prod.s3.amazonaws.com` (relieve) y `https://tiles.maps.eox.at` (satélite y mapa), el de rutas, `https://brouter.de` (T14), el de datos de OpenStreetMap, `https://overpass-api.de` (Fase 11) y, si la build tiene proyecto de Supabase, su origen (`https://<proyecto>.supabase.co`), que el build añade a partir de `VITE_SUPABASE_URL`. Nada de `unsafe-inline` ni `unsafe-eval`. `frame-ancestors 'none'`: nadie puede meterla en un iframe.
   - `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin` y `X-Frame-Options: DENY`.
   - **Permissions-Policy**: solo Bluetooth, mantener la pantalla encendida y pantalla completa, y solo en el propio sitio. Cámara, micrófono, ubicación, pagos, USB, puerto serie y HID desactivados.
 
@@ -123,6 +123,24 @@ Para usar una versión publicada en lugar de construirla, cambia en `compose.yam
 - **Docker con GHCR**: pon en `compose.yaml` la etiqueta de la versión anterior (`:x.y.z`) y `docker compose up -d`. Por eso se publica cada versión con su número.
 - **Docker construido en local**: `git checkout vx.y.z` y `docker compose up -d --build`.
 - Los datos del usuario no se tocan al volver atrás: están en su navegador. Si una versión nueva cambió el formato de los datos (migración de Dexie), una versión anterior puede no leerlos. Antes de un cambio así, conviene **Exportar copia**.
+
+## Proyecto de Supabase (opcional)
+
+La cuenta y la sincronización («Datos en Supabase», #63) solo existen si el build recibe dos variables, las dos **públicas**:
+
+- `VITE_SUPABASE_URL`: la URL del proyecto (`https://<proyecto>.supabase.co`);
+- `VITE_SUPABASE_ANON_KEY`: su clave pública (_anon_ o _publishable_). **Nunca** la `service_role`: la app la rechaza.
+
+**GitHub Pages:** son **variables** del repositorio (Settings → Secrets and variables → Actions → **Variables**), que `deploy.yml` pasa al `npm run build`. Sin ellas, la app es la de siempre (solo en el navegador).
+
+**Docker:** argumentos del build:
+
+```
+docker build --build-arg VITE_SUPABASE_URL=https://<proyecto>.supabase.co \
+             --build-arg VITE_SUPABASE_ANON_KEY=<clave pública> -t rodillo-virtual .
+```
+
+En los dos casos el build añade el origen del proyecto a `connect-src`, en la `<meta>` y en la copia de `security-headers.conf` que usa la imagen (`dist-nginx/`), y solo entonces precachea la librería de Supabase.
 
 ## Abrir la CSP a un servicio nuevo
 

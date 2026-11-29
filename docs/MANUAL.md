@@ -479,7 +479,7 @@ El detalle está en [`docs/agente-entrenador.md`](agente-entrenador.md). El info
 
 ## 10. Datos y copia de seguridad
 
-**Todo se guarda en el navegador** de ese ordenador (IndexedDB): sesiones, historial con grabaciones, rutas importadas y ajustes. El paisaje real descargado va aparte, en la caché del navegador. No hay servidor ni cuentas. Cada navegador y cada dirección (la web publicada, `localhost:5173`, `localhost:8080`) tiene **su propia base**: lo que guardas en una no aparece en otra.
+**Todo se guarda en el navegador** de ese ordenador (IndexedDB): sesiones, historial con grabaciones, rutas importadas y ajustes. El paisaje real descargado va aparte, en la caché del navegador. No hay servidor propio; la cuenta de Supabase es opcional y solo existe si la app se publica con un proyecto (ver [«Cuenta y sincronización»](#cuenta-y-sincronización-supabase)). Cada navegador y cada dirección (la web publicada, `localhost:5173`, `localhost:8080`) tiene **su propia base**: lo que guardas en una no aparece en otra.
 
 La app pide al navegador **almacenamiento persistente** para que no borre tus datos si le falta espacio. En **Ajustes → Datos en este dispositivo** ves si lo ha concedido; con la app instalada suele concederlo.
 
@@ -495,6 +495,22 @@ Sirve para pasar tus datos a otro ordenador o recuperarlos. **El paisaje real no
 Si borras los datos del sitio («Borrar datos de navegación» con «Cookies y otros datos de sitios», o desinstalas la app y marcas borrar datos), **se pierde todo**: sesiones propias, historial, rutas, ajustes y el paisaje real descargado. Haz una copia antes.
 
 ---
+
+### Cuenta y sincronización (Supabase)
+
+Si la app está publicada con un **proyecto de Supabase** (el tuyo; lo configura quien la despliega, ver [`docs/contexto/pendientes/pasos-usuario-supabase.md`](contexto/pendientes/pasos-usuario-supabase.md)), en **Ajustes** aparece **Cuenta y sincronización**. Sin proyecto no sale nada y la app funciona como siempre, solo en el navegador.
+
+1. Escribe tu correo y pulsa **Enviar enlace**.
+
+   ![«Cuenta y sincronización» con el aviso de enlace enviado](manual/28-cuenta-enlace.png)
+
+2. Abre el enlace del correo **en este mismo navegador**: vuelves a la app con la sesión iniciada. La sesión se mantiene aunque cierres la pestaña.
+
+   ![Sesión iniciada](manual/29-cuenta-sesion.png)
+
+3. **Cerrar sesión** no borra nada de este navegador.
+
+Por ahora solo se inicia la sesión: **la sincronización de los datos llega en el siguiente paso** de la fase «Datos en Supabase» (ver el [`ROADMAP`](ROADMAP.md)). Si sale un aviso de que no se puede contactar con Supabase, o no hay conexión, o el proyecto está **en pausa** (en el plan gratuito se pausa tras una semana sin uso: se reactiva en supabase.com). Tus datos siguen en el navegador igualmente.
 
 ## 11. Cálculos explicados
 

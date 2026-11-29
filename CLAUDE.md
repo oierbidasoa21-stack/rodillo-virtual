@@ -6,8 +6,8 @@ Instrucciones para Claude Code. Léelas al empezar cada sesión, junto con `docs
 
 Aplicación web de entrenamiento en rodillo para **uso personal**, inspirada en el funcionamiento de Zwift: workouts estructurados, rutas virtuales con pendiente, métricas en directo y, más adelante, un mundo 3D.
 
-- Un único usuario (yo). Sin backend, sin cuentas, sin multijugador.
-- Todo corre en el navegador y los datos se quedan en el dispositivo.
+- Un único usuario (yo). **Sin backend propio** y sin multijugador.
+- Todo corre en el navegador y los datos se guardan en el dispositivo. Desde «Datos en Supabase» (#63), si el usuario inicia sesión, se sincronizan además con **su** proyecto de Supabase (RLS en todas las tablas, clave pública en la web, nunca la `service_role`). Sin proyecto configurado o sin sesión, todo sigue solo en el navegador, como antes.
 - No uses el nombre, logos, mundos, rutas ni assets de Zwift. Se replican **funcionalidades**, no su contenido.
 
 ## Referencia
@@ -39,6 +39,7 @@ Aplicación web de entrenamiento en rodillo para **uso personal**, inspirada en 
 - 3D (solo a partir de la Fase 7): **Three.js** con **@react-three/fiber**.
 - Despliegue: **GitHub Pages** mediante GitHub Actions (da HTTPS, que necesitan Web Bluetooth y la PWA fuera de `localhost`).
 - PWA con **vite-plugin-pwa**: instalable y funciona sin conexión una vez cargada.
+- Datos en la nube (opcional): **Supabase** con `@supabase/supabase-js` (carga diferida), migraciones y tests de RLS en `supabase/`.
 
 Puedes añadir dependencias cuando hagan falta, sin pedir confirmación: elige la opción más ligera y mantenida, y explica para qué sirve en el commit y en `docs/contexto/decisiones/`.
 
@@ -57,7 +58,8 @@ src/
   sensors/           # Web Bluetooth: HR (0x180D), CSC (0x1816), Cycling Power (0x1818), FTMS (0x1826)
     simulated/       # Sensores simulados para desarrollar sin hardware (Ajustes → Desarrollo)
   recording/         # Grabación a 1 Hz y exportación TCX y FIT
-  storage/           # Dexie: sesiones, historial, ajustes, rutas
+  storage/           # Dexie: sesiones, historial, ajustes, rutas y la cola de sincronización
+  cloud/             # Supabase: configuración por variables, cliente con carga diferida
   audio/             # Pitidos y voz
   store/             # Stores de Zustand
   ui/                # Componentes y pantallas
@@ -120,7 +122,7 @@ Cada fórmula vive en `domain/` con tests que incluyan al menos un caso calculad
 - Si un PR se queda atrás porque `main` cambió, se pone al día con **Update branch** en GitHub o trayendo `main` a la rama con un merge normal, nunca con `--force`.
 - Las versiones las hace **release-please**: cada `feat` o `fix` que llega a `main` actualiza un PR de release con la versión y el `CHANGELOG`; al fusionarlo se crean la etiqueta y la release.
 - Nunca subas datos personales: exportaciones de entrenamientos y archivos `.tcx`/`.fit`/`.gpx` propios van en `data/`, que está en `.gitignore`.
-- Sin secretos en el repo (no hacen falta: no hay backend).
+- Sin secretos en el repo. La URL del proyecto de Supabase y su clave pública van como **variables** de GitHub Actions (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`), no en el código; la clave `service_role` no se usa nunca.
 - El repo es **público** y se queda así (decidido el 2026-11-28; el modo local con repo privado, T3, queda descartado). Licencia: **todos los derechos reservados**, sin licencia libre.
 
 ## Comandos
