@@ -164,8 +164,16 @@ export default function World3D({
         {/* With real landscape nothing is made up: trees only where OpenStreetMap has a wood. */}
         {!real && <WorldTrees path={path} index={index} density={preset.propDensity} />}
         {!real && <WorldScenery path={path} index={index} density={preset.propDensity} />}
-        <WorldRider path={path} motion={motion} />
-        {ghost && <WorldRider path={path} motion={ghostMotion} ghost label={ghost.label} />}
+        <WorldRider path={path} motion={motion} segments={preset.riderSegments} />
+        {ghost && (
+          <WorldRider
+            path={path}
+            motion={ghostMotion}
+            ghost
+            label={ghost.label}
+            segments={preset.riderSegments}
+          />
+        )}
       </Canvas>
       {/* The tile licences require visible credit while their data is on screen. */}
       {real && (

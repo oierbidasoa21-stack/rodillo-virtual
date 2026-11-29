@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   BIKE,
   BODY,
+  HANDLEBAR_RIGHT,
+  HOOD_RIGHT,
   NATURAL_CADENCE_RPM,
   distance,
   pedalRpm,
@@ -19,6 +21,46 @@ describe('wheel radius', () => {
     expect(wheelRadiusM(2155)).toBeCloseTo(0.342979, 5);
     expect(wheelRadiusM()).toBeCloseTo(0.342979, 5);
     expect(BIKE.rearHub.y).toBeCloseTo(0.342979, 5);
+  });
+});
+
+describe('bike geometry (an endurance road bike, about a 56 cm frame)', () => {
+  it('has a head angle of about 72° and a fork that reaches the front hub', () => {
+    const dy = BIKE.headTop.y - BIKE.headBottom.y;
+    const dz = BIKE.headBottom.z - BIKE.headTop.z;
+    const deg = Math.atan2(dy, -dz) / DEG;
+    expect(Math.abs(deg)).toBeGreaterThan(70);
+    expect(Math.abs(deg)).toBeLessThan(74);
+    expect(BIKE.headBottom.y).toBeGreaterThan(BIKE.frontHub.y);
+  });
+
+  it('puts the seat cluster on the seat tube, below the saddle', () => {
+    const t = (BIKE.seatCluster.y - BIKE.bottomBracket.y) / (BIKE.seat.y - BIKE.bottomBracket.y);
+    const zOnTube = BIKE.bottomBracket.z + t * (BIKE.seat.z - BIKE.bottomBracket.z);
+    expect(BIKE.seatCluster.z).toBeCloseTo(zOnTube, 3);
+    expect(BIKE.seatCluster.y).toBeLessThan(BIKE.seat.y);
+  });
+
+  it('has a road wheelbase and chainstays (about 1.02 m and 0.44 m)', () => {
+    expect(BIKE.rearHub.z - BIKE.frontHub.z).toBeCloseTo(1.02, 2);
+    expect(distance(BIKE.rearHub, BIKE.bottomBracket)).toBeCloseTo(0.442, 2);
+  });
+
+  it('keeps the chainring well clear of the road', () => {
+    expect(BIKE.bottomBracket.y - BIKE.chainringM).toBeGreaterThan(0.15);
+  });
+
+  it('starts the bar at the stem clamp and ends it at the bar width', () => {
+    expect(HANDLEBAR_RIGHT[0]).toEqual(BIKE.bar);
+    const widest = Math.max(...HANDLEBAR_RIGHT.map((p) => p.x));
+    expect(widest).toBeCloseTo(BIKE.barHalfWidthM, 2);
+  });
+
+  it('rests the hands on the hoods on the flat, 2 cm above them', () => {
+    const hand = riderPose(0, 0).arms[1].hand;
+    expect(hand.x).toBeCloseTo(HOOD_RIGHT.x, 9);
+    expect(hand.y - HOOD_RIGHT.y).toBeCloseTo(0.02, 9);
+    expect(hand.z).toBeCloseTo(HOOD_RIGHT.z, 9);
   });
 });
 
