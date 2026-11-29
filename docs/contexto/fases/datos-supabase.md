@@ -90,3 +90,28 @@ Un PR cada vez, **desde `main` actualizado y sin encadenar**:
 - Ninguna clave secreta en el repo, en la web ni en los registros de CI; `npm run build` sin variables da la app de siempre.
 - Sin conexión, la app hace todo lo de ahora; al volver, lo pendiente se sube.
 - Comprobado en el navegador con el proyecto real del usuario y datos de prueba (atleta de ejemplo); manual al día.
+
+## Hecho
+
+Cerrada el 2026-11-29. Plan en #134 y un PR por paso, todos desde `main` y fusionados con _squash_ por el coordinador:
+
+| Paso | PR   | Qué                                                                                                                                                                                                        |
+| ---- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | #136 | `supabase/`: seis tablas con RLS, cuatro políticas por tabla, nada para `anon`, límite de 10 MB por fila; 19 tests pgTAP (uno falla si alguna tabla queda sin RLS) y workflow `Supabase` en CI             |
+| 2    | #138 | `domain/sync/reconcile.ts` (gana el cambio más reciente, empate para lo local, borrados como marcas); Dexie v9 con `syncOutbox` y `syncMeta`, y la cola en la misma transacción que cada escritura         |
+| 3    | #139 | Cliente con carga diferida y configuración por variables (rechaza una clave `service_role`); Ajustes → «Cuenta y sincronización» con enlace mágico (PKCE); la CSP añade el origen del proyecto al compilar |
+| 4    | #140 | Sincronización en marcha: subida inicial, cada cambio a los 5 s, cada 5 min y al volver la conexión; estado y errores claros (sin conexión, proyecto en pausa, límite de enlaces); manual y capturas 26–29 |
+
+Además, #137 (del coordinador) con la guía paso a paso del usuario.
+
+**Cómo se comprobó:**
+
+- Lint, tests (499 al final) y build en cada PR; los tests de RLS en CI con la CLI de Supabase.
+- Con el Supabase **local** de la CLI y correos en Mailpit: `supabase-login.mjs` (enlace, sesión que sobrevive a recargar, cerrar sesión sin tocar los datos) y `supabase-sync.mjs` (dos «ordenadores» con el mismo correo inventado: la sesión de A llega a B, el peso cambiado en B llega a A, y sin conexión el cambio espera y sale solo al volver).
+- **Proyecto real del usuario**, sin crear usuarios ni gastar correos: la salud de la autenticación responde y las seis tablas devuelven «permission denied» a `anon`.
+- **Contra GitHub Pages** (2026-11-29, tras el Deploy con las variables): `supabase-pages.mjs` (el origen del proyecto está en la CSP, la tarjeta sale, la librería carga y desde la página se llega al proyecto sin violaciones de CSP) y `fase14-csp.mjs` (sin violaciones, _service worker_ activo), sin errores.
+
+**Desviaciones y lo que falta:**
+
+- Dexie v9 en lugar de añadir campos a los objetos guardados (anotado en `DECISIONES.md`).
+- Falta que el usuario **entre con su correo** en su Chrome, compruebe que se sube su historial y, después, **desactive el registro de cuentas nuevas** (paso 6 de `pendientes/pasos-usuario-supabase.md`). Los agentes no piden enlaces al proyecto real.

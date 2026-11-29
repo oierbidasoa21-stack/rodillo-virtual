@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-_Última actualización: 2026-11-29._
+_Última actualización: 2026-11-29 (cierre de «Datos en Supabase»)._
 
 **Forma de trabajar:** en automático, sin pedir aprobación. El coordinador (Claude en la nube) reparte las tareas al agente de cambios, que trabaja con una rama y un PR por issue; el coordinador revisa y fusiona con _squash_. Desde la Fase 13 nadie sube directo a `main`. **Solo ordenador**: no hay móvil.
 
 ## En una frase
 
-Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.github.io/rodillo-virtual/, más las mejoras de después (realismo 3D, forma y fatiga, fantasma, voz, plan del entrenador, Docker y pantalla completa). **Las fases 9 (mantenimiento), 13 (GitHub profesional), 14 (Docker de producción y seguridad), 15a (mejoras aceptadas), 10 y 11 (paisaje real, niveles 1 y 2), 15b (FIT y sugerencias de zonas) y la tarea T14 (crear una ruta en un mapa) están cerradas; siguiente: Datos en Supabase (#63). La Fase 12 (Google 3D, opcional) espera la clave de Google del usuario.** Orden de ejecución: 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19; la 8 queda en espera hasta que llegue el rodillo FTMS que el usuario va a comprar. El repo se queda público (T3 descartada) y la licencia es «todos los derechos reservados» (decisiones del 2026-11-28). Las fases 3 a 7 están comprobadas con **sensores simulados**; falta probarlas con hardware real.
+Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.github.io/rodillo-virtual/, más las mejoras de después (realismo 3D, forma y fatiga, fantasma, voz, plan del entrenador, Docker y pantalla completa). **Las fases 9 (mantenimiento), 13 (GitHub profesional), 14 (Docker de producción y seguridad), 15a (mejoras aceptadas), 10 y 11 (paisaje real, niveles 1 y 2), 15b (FIT y sugerencias de zonas), «Datos en Supabase» y la tarea T14 (crear una ruta en un mapa) están cerradas; siguiente: la Fase 12 (Google 3D), con la clave que está creando el usuario.** Orden de ejecución: 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19; la 8 queda en espera hasta que llegue el rodillo FTMS que el usuario va a comprar. El repo se queda público (T3 descartada) y la licencia es «todos los derechos reservados» (decisiones del 2026-11-28). Las fases 3 a 7 están comprobadas con **sensores simulados**; falta probarlas con hardware real.
 
 ## Fases
 
@@ -28,6 +28,7 @@ Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.gi
 | 10              | Paisaje real, nivel 1: relieve y foto de satélite de la zona en las rutas GPX, descargados a petición y guardados sin conexión, con aviso de privacidad y atribución | ✅ Cerrada (2026-11-28) · comprobada en GitHub Pages; falta verla con un GPX del usuario |
 | 11              | Paisaje real, nivel 2: edificios, bosques, agua y carreteras de OpenStreetMap sobre el relieve real, con una consulta a Overpass por descarga y atribución ODbL      | ✅ Cerrada (2026-11-29) · falta verla con un GPX del usuario y Overpass real (ver fase)  |
 | 15b             | Mejoras aceptadas: exportar FIT (codificador propio), esfuerzo percibido 1–10, test de umbral 30′ y sugerencias de zonas que el usuario aplica o descarta            | ✅ Cerrada (2026-11-29) · falta probar un test con banda real                            |
+| Supabase        | Datos en Supabase: copia sincronizada en el proyecto del usuario (RLS en todas las tablas), enlace mágico, cola sin conexión                                         | ✅ Cerrada (2026-11-29) · falta que el usuario entre con su correo y cierre el registro  |
 | ~~9 (antigua)~~ | ~~Pruebas en móvil~~                                                                                                                                                 | ❌ Descartada (solo ordenador)                                                           |
 
 GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**, con las pruebas que faltan. Los milestones de las fases 9, 13, 14, 15a, 15b, Datos en Supabase y Tareas sueltas los crea el workflow `Milestones`, que coloca cada issue según su etiqueta `fase-*`. Las tareas pendientes están como **issues** dentro de su milestone.
@@ -46,6 +47,7 @@ GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**
 - **Paisaje real** en rutas GPX: relieve y foto de satélite de la zona en la vista 3D, a petición (aviso de privacidad), sin conexión una vez bajado y con atribución. Encima, lo que tiene **OpenStreetMap**: edificios con su altura (o aproximada), árboles solo en los bosques del mapa, lagos, ríos y carreteras de alrededor.
 - Pestaña **Inicio**: próxima sesión del plan, semana y forma. Pulso máximo por sesión o bloque con aviso inmediato. Descarga del TCX al guardar y botón para subirlo a Strava. Calidad del 3D en Ajustes.
 - **FIT** (por defecto) o TCX de cada sesión, para Strava, Garmin Connect o el entrenador. **¿Cómo de duro ha sido?** (1–10) al terminar. **Test de umbral 30′** y **sugerencias de zonas** en Ajustes, que nunca se aplican solas.
+- **Cuenta y sincronización** (Ajustes): con el enlace mágico al correo, los datos se copian en el proyecto de Supabase del usuario y se recuperan en otro ordenador; sin sesión o sin conexión, todo sigue en el navegador.
 - Grabación segundo a segundo de cada sesión; «Sesión sin terminar» para retomar o guardar lo que se cerró a medias; detalle en el historial con gráficas, exportar TCX y borrar; importar y exportar `.zwo`.
 
 ## Próximos pasos

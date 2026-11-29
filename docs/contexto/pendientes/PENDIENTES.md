@@ -194,6 +194,8 @@ Pedido por el usuario el 2026-11-27. Detalle y porqué en el punto 7 del estudio
 
 ### T8 · Base de datos centralizada (en estudio)
 
+**Estado (2026-11-29): hecha en la fase «Datos en Supabase»** (PR #136, #138, #139 y #140; issue #63), comprobada contra GitHub Pages con el proyecto del usuario. Falta que el usuario entre con su correo y cierre el registro de cuentas nuevas. Ver `fases/datos-supabase.md`.
+
 **Decisión (2026-11-28): los datos se centralizan en Supabase** (opción C). El usuario lo confirma: «para los datos, ¿no íbamos a usar Supabase?». Strava no lo necesita (va con la opción b).
 
 - **Ubicación propuesta en el orden:** una fase propia, **«Datos en Supabase»**, después de la 15b y antes del ciclista realista (T13), y siempre antes de la seguridad complementaria (T19), que la necesita para las trampas. **[POR CONFIRMAR]**

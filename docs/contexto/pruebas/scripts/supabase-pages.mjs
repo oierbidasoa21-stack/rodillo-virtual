@@ -32,7 +32,8 @@ export default async function run(page) {
   await card.scrollIntoViewIfNeeded();
   await card.screenshot({ path: `${OUT}/supabase-pages.png` });
 
-  // From the page, under its CSP: the project's auth health (no key needed beyond the public one).
+  // From the page, under its CSP: the project's auth health. Without the public key the project
+  // answers 401: any HTTP answer proves the CSP lets the page reach it (a block throws instead).
   const health = origin
     ? await page.evaluate(async (o) => {
         try {
@@ -44,5 +45,16 @@ export default async function run(page) {
       }, origin)
     : null;
 
-  return { originInCsp: !!origin, cardText, supabaseChunkLoaded, health, csp, errors };
+  const reachable = typeof health === 'number';
+  // That expected 401 also shows up in the console: it is not an app error.
+  const appErrors = errors.filter((e) => !/status of 401/.test(e));
+  return {
+    originInCsp: !!origin,
+    cardText,
+    supabaseChunkLoaded,
+    health,
+    reachable,
+    csp,
+    errors: appErrors,
+  };
 }
