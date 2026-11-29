@@ -48,4 +48,25 @@ describe('stores persist through IndexedDB', () => {
     await reload();
     expect(useWorkoutsStore.getState().custom).toEqual([]);
   });
+
+  it('keeps how hard a saved session felt after a reload, and can clear it', async () => {
+    const entry = {
+      id: 'h-rpe',
+      dateMs: 1,
+      workoutName: 'Rodaje',
+      durationSec: 3600,
+      load: 120,
+      kcalEstimated: 500,
+      plannedSecByZone: { Z1: 0, Z2: 3600, Z3: 0, Z4: 0, Z5: 0, Z6: 0 },
+      actualSecByZone: { Z1: 0, Z2: 3600, Z3: 0, Z4: 0, Z5: 0, Z6: 0 },
+      counts: [],
+    };
+    await useHistoryStore.getState().add(entry);
+    await useHistoryStore.getState().setRpe('h-rpe', 7);
+    await reload();
+    expect(useHistoryStore.getState().sessions[0]?.rpe).toBe(7);
+    await useHistoryStore.getState().setRpe('h-rpe', null);
+    await reload();
+    expect(useHistoryStore.getState().sessions[0]).toEqual(entry);
+  });
 });

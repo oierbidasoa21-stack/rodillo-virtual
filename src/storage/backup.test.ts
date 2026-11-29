@@ -347,6 +347,24 @@ describe('backup', () => {
     expect(parsed.ok && parsed.value.backup.history[0]).toEqual(older);
   });
 
+  it('keeps how hard a session felt, and drops a value outside 1–10', () => {
+    const parse = (rpe: unknown) => {
+      const parsed = parseBackup({
+        app: BACKUP_APP,
+        format: BACKUP_FORMAT,
+        workouts: [],
+        history: [{ ...session, rpe }],
+      });
+      if (!parsed.ok) throw new Error(parsed.errors.join(' '));
+      return parsed.value.backup.history[0];
+    };
+    expect(parse(7)?.rpe).toBe(7);
+    expect(parse(11)?.rpe).toBeUndefined();
+    expect(parse(6.5)?.rpe).toBeUndefined();
+    expect(parse('8')?.rpe).toBeUndefined();
+    expect(parse(11)?.id).toBe('h-1');
+  });
+
   it('drops a time above the heart rate ceiling that does not add up', () => {
     const broken = { ...session, hrCap: { cappedSec: 100, aboveSec: 500 } };
     const parsed = parseBackup({

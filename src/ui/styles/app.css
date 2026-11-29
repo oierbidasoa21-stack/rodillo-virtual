@@ -910,3 +910,24 @@ a.btn {
 .map-result {
   margin-top: 12px;
 }
+
+/* Perceived effort 1–10 after a session (phase 15b). */
+.effort {
+  margin-top: 14px;
+}
+.effort-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.effort-row {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+.effort-row .btn {
+  padding-inline: 0;
+  font-variant-numeric: tabular-nums;
+}

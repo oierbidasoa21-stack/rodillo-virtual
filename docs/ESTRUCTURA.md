@@ -102,15 +102,16 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 **`metrics/`** · métricas de cada sesión y de la forma
 
-| Archivo         | Para qué sirve                                                                  |
-| --------------- | ------------------------------------------------------------------------------- |
-| `summary.ts`    | Resumen de una sesión terminada (duración, carga, kcal, pulso, potencia, ruta). |
-| `hrTime.ts`     | Tiempo en cada zona a partir del pulso medido.                                  |
-| `timeInZone.ts` | Tiempo por zona planificado y realizado según los bloques.                      |
-| `load.ts`       | Carga por pulso: minutos en zona × peso de la zona.                             |
-| `power.ts`      | NP, IF, TSS, kJ, potencia media y máxima.                                       |
-| `kcal.ts`       | kcal estimadas (por MET y zona, o a partir de kJ).                              |
-| `fitness.ts`    | Condición (42 días), fatiga (7 días) y frescura, y totales por semana.          |
+| Archivo         | Para qué sirve                                                                                |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| `rpe.ts`        | Esfuerzo percibido de 1 a 10 tras la sesión (Fase 15b): validación y su nombre («Muy duro»…). |
+| `summary.ts`    | Resumen de una sesión terminada (duración, carga, kcal, pulso, potencia, ruta).               |
+| `hrTime.ts`     | Tiempo en cada zona a partir del pulso medido.                                                |
+| `timeInZone.ts` | Tiempo por zona planificado y realizado según los bloques.                                    |
+| `load.ts`       | Carga por pulso: minutos en zona × peso de la zona.                                           |
+| `power.ts`      | NP, IF, TSS, kJ, potencia media y máxima.                                                     |
+| `kcal.ts`       | kcal estimadas (por MET y zona, o a partir de kJ).                                            |
+| `fitness.ts`    | Condición (42 días), fatiga (7 días) y frescura, y totales por semana.                        |
 
 **`physics/`**
 

@@ -1,3 +1,4 @@
+import EffortPicker from './EffortPicker';
 import ZoneDonut from './ZoneDonut';
 import type { ReactNode } from 'react';
 import { KCAL_MET_UNCERTAINTY } from '../../domain/metrics/kcal';
@@ -98,6 +99,7 @@ export default function Summary({
           La sesión ha durado menos de 1 minuto y no se guarda en el historial.
         </p>
       )}
+      {saved && <EffortPicker sessionId={summary.id} />}
 
       {summary.ride && <RideSummaryCard ride={summary.ride} />}
 

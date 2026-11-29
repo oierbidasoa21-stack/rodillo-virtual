@@ -1,6 +1,6 @@
 # Pendientes
 
-_Última actualización: 2026-11-27._
+_Última actualización: 2026-11-29._
 
 ## Tareas apuntadas el 2026-11-27 (para el agente de VS Code)
 
@@ -373,6 +373,8 @@ El usuario quiere ayuda para darse de alta. **No es Google Earth, sino Google Ma
 
 Comprobar en ese momento el precio y las condiciones (atribución, caché).
 
+**Estado (2026-11-29):** las fases 10 y 11 están hechas. Se ha preguntado al usuario si quiere crear la clave; mientras decide, el agente hace la 15b, y si la crea, la Fase 12 va después.
+
 ### T16 · Arco o cámara de llegada («FINISH»)
 
 **DESCARTADA por el usuario (2026-11-28).** Issue #57 cerrado como no planificado. No se hace.
@@ -467,6 +469,7 @@ Milestones e issues: existen los de las fases 8 y 10–12; los de 9, 13, 14 y 15
 - [ ] Fase 3: banda de pulso y sensor de velocidad/cadencia reales (pulso, velocidad y cadencia en directo, reconexión).
 - [ ] Fase 4: rodillo real (elegir su modelo o meter su curva) y ramp test de verdad.
 - [ ] Fase 5: una ruta completa con sensores reales.
+- [ ] Fase 11: paisaje con OpenStreetMap real en el Chrome del usuario. Desde la nube Overpass no responde (el proxy corta), así que la prueba contra Pages se hizo con respuestas inventadas. En una ruta suya: «Descargar paisaje real» → la tarjeta debe decir «OpenStreetMap: N edificios…» y en 3D salir edificios y bosques. Si dice «Sin datos…», apuntar el texto del aviso.
 
 ## Limitaciones conocidas
 
