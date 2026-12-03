@@ -379,6 +379,13 @@ Comprobar en ese momento el precio y las condiciones (atribución, caché).
 
 **Estado (2026-11-29):** las fases 10 y 11 están hechas. Se ha preguntado al usuario si quiere crear la clave; mientras decide, el agente hace la 15b, y si la crea, la Fase 12 va después.
 
+**Estado (2026-12-03): bloqueada.**
+
+- Google no da las Photorealistic 3D Tiles a proyectos con la facturación en el EEE (condiciones del EEE, desde el 8-7-2025: la API responde 403). El usuario creó el proyecto `rodillo-virtual` en Google Cloud, pero no activó la facturación.
+- **Corrección de precio:** antes se dijo que el uso gratuito cubriría el uso personal. Es falso: son 1.000 teselas gratis al mes y luego 6 $ por cada 1.000. Una hora rodando son unas 2.000–10.000 teselas (estimación sin medir): unos 6–60 $ por hora.
+- Revisión de las condiciones (agente, 2026-12-03): la restricción depende solo de la dirección de facturación del cliente. Con un proyecto ajeno de fuera del EEE, el titular sería el responsable de todo y no podría revender el acceso. Además, la escena no podría mezclar las 3D Tiles con otros mapas (AWS, EOX, OSM), no se podría guardar nada ni usarlo sin conexión, ni sacar alturas de la malla.
+- Alternativa en estudio: un nivel 3 con datos públicos españoles (ortofoto PNOA, MDT de 5 m del IGN, edificios del Catastro). Decisión pendiente del usuario.
+
 ### T16 · Arco o cámara de llegada («FINISH»)
 
 **DESCARTADA por el usuario (2026-11-28).** Issue #57 cerrado como no planificado. No se hace.
