@@ -289,3 +289,13 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · Las filas de Supabase pasan las comprobaciones de una copia de seguridad**: si no las cumplen, se saltan y no se guardan. La sincronización sigue (el cursor avanza) y lo local se queda como estaba. Es la misma regla que al importar: nada entra sin validar.
 - **Técnica · Prohibido pintar HTML desde texto**, con reglas de ESLint (`dangerouslySetInnerHTML`, `innerHTML`/`outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` y similares). Hoy no se usa nada de eso; la regla impide que entre sin querer.
 - **Técnica · Riesgos aceptados en la revisión**: sin `frame-ancestors` en Pages (no admite cabeceras), la sesión de Supabase en `localStorage` y avisos moderados de `glob`/`minimatch`, que solo se usan al compilar. Detalle en `estudios/2026-11-29-revision-seguridad.md`.
+
+## 2026-12-03 — Fase 12 · Paisaje real, nivel 3 (decisión del usuario)
+
+- **Usuario · Las Photorealistic 3D Tiles de Google quedan descartadas por ahora.** Google no las da a proyectos con la facturación en el EEE (condiciones del EEE desde el 8-7-2025: la API responde 403). La vía de usar el proyecto de un amigo de fuera del EEE se estudió (revisión de condiciones del 2026-12-03 en `pendientes/PENDIENTES.md`, T15) y se descarta: coste de unos 6–60 $ por hora pasado el gratis (1.000 teselas al mes), dependencia de una cuenta ajena y la obligación de quitar de la escena el paisaje de AWS, EOX y OSM. Si Google cambia sus condiciones, se puede retomar.
+- **Usuario · El nivel 3 se hace con datos públicos de España y Francia** («opción 1»):
+  - España: ortofoto PNOA del IGN (unos 25–50 cm por píxel), modelo digital del terreno del IGN (5 m) y edificios del Catastro (planta y número de plantas).
+  - Francia: los datos abiertos del IGN francés (Géoplateforme): ortofoto de unos 20 cm, relieve detallado y edificios con altura.
+  - Cada tramo de la ruta usa los datos de su país; fuera de España y Francia se queda el paisaje de los niveles 1 y 2.
+  - Sin clave ni tarjeta. Lo descargado se guarda y vale sin conexión, como en la Fase 10.
+- **Pendiente de comprobar antes del plan**: que cada servicio (España y Francia) se pueda usar desde una web pública (CORS y límites de uso), sus licencias y atribuciones, y el tamaño de descarga por ruta. El usuario ha pedido no lanzar todavía al agente.
