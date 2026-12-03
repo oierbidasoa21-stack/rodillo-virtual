@@ -1,3 +1,4 @@
+import { checkImportSize } from '../../domain/importLimits';
 import { useRef, useState } from 'react';
 import {
   type ParsedBackup,
@@ -30,6 +31,8 @@ export default function BackupPanel() {
 
   const pick = async (file: File) => {
     setPending(null);
+    const tooBig = checkImportSize('backup', file.size);
+    if (tooBig) return setErrors([tooBig]);
     const json = await readJsonFile(file);
     if (json === null) return setErrors(['El archivo no es un JSON válido.']);
     const result = parseBackup(json);
