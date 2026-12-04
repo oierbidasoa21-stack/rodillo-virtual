@@ -28,6 +28,7 @@ export default function WorldOsmNature({
   index,
   rh,
   grid,
+  fineAt,
   maxTrees,
 }: {
   features: readonly OsmFeature[];
@@ -36,17 +37,19 @@ export default function WorldOsmNature({
   rh: RealHeights;
   /** The drawn near terrain: everything lies on it, not on the elevation model. */
   grid: RealGrid;
+  /** The fine ground (phase 12), where it can be drawn: things lie on it there. */
+  fineAt?: ((x: number, z: number) => number | null) | null;
   maxTrees: number;
 }) {
   const opts = useMemo(
     () => ({
       frame: rh.frame,
       groundAt: (x: number, z: number) =>
-        demWorldY(rh, x, z) === null ? null : gridHeight(grid, x, z),
+        demWorldY(rh, x, z) === null ? null : (fineAt?.(x, z) ?? gridHeight(grid, x, z)),
       roadDistance: (x: number, z: number) => roadNear(index, x, z).distM,
       clearanceM: VERGE_M + 2,
     }),
-    [rh, index, grid],
+    [rh, index, grid, fineAt],
   );
   const trees = useMemo(
     () =>

@@ -22,6 +22,7 @@ export default function WorldBuildings({
   index,
   rh,
   grid,
+  fineAt,
   maxBuildings,
 }: {
   features: readonly OsmFeature[];
@@ -29,18 +30,21 @@ export default function WorldBuildings({
   rh: RealHeights;
   /** The drawn near terrain: buildings stand on it, not on the elevation model. */
   grid: RealGrid;
+  /** The fine ground (phase 12), where it can be drawn: they stand on it there. */
+  fineAt?: ((x: number, z: number) => number | null) | null;
   maxBuildings: number;
 }) {
   const mesh = useMemo(
     () =>
       buildingsMesh(features, {
         frame: rh.frame,
-        groundAt: (x, z) => (demWorldY(rh, x, z) === null ? null : gridHeight(grid, x, z)),
+        groundAt: (x, z) =>
+          demWorldY(rh, x, z) === null ? null : (fineAt?.(x, z) ?? gridHeight(grid, x, z)),
         roadDistance: (x, z) => roadNear(index, x, z).distM,
         clearanceM: ROAD_HALF_WIDTH_M + 1.5,
         maxBuildings,
       }),
-    [features, index, rh, grid, maxBuildings],
+    [features, index, rh, grid, fineAt, maxBuildings],
   );
   const geometry = useMemo(() => toGeometry(mesh, mesh.colors), [mesh]);
   useEffect(() => () => geometry.dispose(), [geometry]);
