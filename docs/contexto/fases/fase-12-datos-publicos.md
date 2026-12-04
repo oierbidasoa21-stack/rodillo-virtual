@@ -72,18 +72,23 @@ Es más que el nivel 1, pero va por ruta, una vez, y queda sin conexión. La fra
 
 ### Por país y por región
 
-- **`domain/geo/regions`** (con tests): a qué región pertenece un punto o una tesela. Las regiones son **Francia**, **España sin Navarra ni el País Vasco**, **Navarra**, **Gipuzkoa**, **Bizkaia y Araba** (edificios de OSM) y **otra**.
-- Usa un **polígono simplificado** de los límites, sacado de Natural Earth (dominio público), guardado en el repo (unos pocos KB, solo la zona de España y Francia) y con su fuente anotada.
-- **El contenido de la tesela no sirve para decidir**: PNOA sobre Francia no devuelve blanco, sino una imagen borrosa de baja resolución; la Géoplateforme sobre España sí devuelve blanco. Y el relieve francés HIGHRES también da valores sobre Irún (¿relleno?).
+- **`domain/geo/regions`** (con tests; hecho en el paso 1): **qué servicios consultar** para una zona. Las regiones son **España**, **Francia**, **el área del Catastro estatal** (España sin Navarra ni el País Vasco), **Navarra**, **Gipuzkoa** y **Bizkaia y Araba** (edificios de OSM).
+- **Contornos de Natural Earth** (dominio público), generados por `tools/build-regions.py` en `domain/geo/regionData.ts` (28 KB):
+  - son **gruesos y con margen**: los países unos 5 km, los territorios forales 2 km y el área del Catastro 3 km;
+  - **la frontera de Natural Earth se desvía hasta ~2 km en el Bidasoa** (deja Irún en Francia), así que no sirve para la raya exacta.
+- **La raya exacta la deciden los datos, no el contorno** (cambio en el paso 1):
+  - **ortofoto**: la Géoplateforme devuelve blanco puro fuera de Francia, así que manda la francesa donde no es blanca y PNOA en el resto. PNOA sobre Francia es una imagen borrosa de baja resolución, no blanco: no puede marcar el límite;
+  - **relieve**: el MDT español da 0 (sin dato) sobre Francia, así que manda el español donde tiene dato y el francés en el resto. Hay que confirmar el valor de «sin dato» del GeoTIFF en el paso 3;
+  - **edificios**: cada servicio solo devuelve los de su territorio (Catastro estatal: «No records» en Navarra y Gipuzkoa).
 - **Fuera de España y Francia** (o Andorra, Portugal…), el nivel 3 no se aplica a ese tramo.
 
 ### En la frontera
 
 En una ruta que cruza de España a Francia:
 
-- **Ortofoto**: las teselas a menos de ~1 km del límite se piden a las dos fuentes y se componen con la máscara del polígono, cada mitad con la suya. El resto, solo con la de su país.
+- **Ortofoto**: las teselas donde el contorno con margen da los dos países se piden a las dos fuentes y se componen píxel a píxel (la francesa donde no es blanca). El resto, solo con la de su país.
 - **Relieve**: a cada lado, el de su país. En una franja de ~50 m junto a la raya se mezclan los dos para que no haya escalón: los dos van referidos al nivel del mar, pero con redes distintas, y pueden diferir en decímetros.
-- **Edificios**: cada uno con su fuente, y un edificio se queda con el país en el que está su centro; así no se duplica. **Los de OSM se apartan donde hay datos oficiales**, para no duplicar con el nivel 2.
+- **Edificios**: cada uno con su fuente; los servicios no se solapan, porque cada uno solo tiene su territorio. **Los de OSM se apartan donde hay datos oficiales**, para no duplicar con el nivel 2.
 - **La atribución** muestra las fuentes de los tramos descargados.
 
 ### Formatos
