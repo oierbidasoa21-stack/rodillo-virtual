@@ -2,7 +2,7 @@
 
 Cómo se usa Rodillo Virtual, de principio a fin. Está escrito para alguien que abre la app por primera vez.
 
-Las capturas están hechas con **sensores simulados** y el atleta de ejemplo (`config/athlete.example.json`): los números no son de nadie. Se rehacen con el script [`docs/contexto/pruebas/scripts/t11-capturas-manual.mjs`](contexto/pruebas/scripts/t11-capturas-manual.mjs), salvo las del paisaje real (16 a 18) y las de crear una ruta en el mapa (19 a 22), que necesitan conexión y salen de [`fase10-paisaje.mjs`](contexto/pruebas/scripts/fase10-paisaje.mjs), [`t14-mapa.mjs`](contexto/pruebas/scripts/t14-mapa.mjs) y [`t14-mapa-3d.mjs`](contexto/pruebas/scripts/t14-mapa-3d.mjs) con puntos inventados.
+Las capturas están hechas con **sensores simulados** y el atleta de ejemplo (`config/athlete.example.json`): los números no son de nadie. Se rehacen con el script [`docs/contexto/pruebas/scripts/t11-capturas-manual.mjs`](contexto/pruebas/scripts/t11-capturas-manual.mjs), salvo las del paisaje real (16 a 18, y las del nivel 3, 30 a 32) y las de crear una ruta en el mapa (19 a 22), que necesitan conexión y salen de [`fase10-paisaje.mjs`](contexto/pruebas/scripts/fase10-paisaje.mjs), [`fase12-capturas-manual.mjs`](contexto/pruebas/scripts/fase12-capturas-manual.mjs), [`t14-mapa.mjs`](contexto/pruebas/scripts/t14-mapa.mjs) y [`t14-mapa-3d.mjs`](contexto/pruebas/scripts/t14-mapa-3d.mjs) con puntos inventados.
 
 **Índice**
 
@@ -354,9 +354,17 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 
    ![Aviso antes de descargar el paisaje real](manual/17-paisaje-aviso.png)
 
+   Si la ruta pasa por España o por Francia, el aviso dice también **qué tendrá cada tramo**, por kilómetros: los datos de España, los de Francia, los dos unidos junto a la frontera, o solo los de siempre fuera de los dos. Ojo con el tamaño: en una ruta larga la ortofoto y el relieve fino suman bastante (unos 95 MB en esta ruta inventada de 29 km).
+
+   ![Aviso de una ruta inventada que cruza de España a Francia, con lo que tendrá cada tramo](manual/30-nivel3-aviso.png)
+
 3. Se ve el progreso y se puede **Cancelar**. Primero bajan las imágenes y después se hace **una sola consulta** a OpenStreetMap. Al terminar, la tarjeta dice la fecha y qué hay de OpenStreetMap en la zona (cuántos edificios, bosques, zonas de agua, ríos, carreteras y árboles sueltos).
 
    ![Tarjeta con el paisaje real descargado y el resumen de OpenStreetMap](manual/23-paisaje-osm.png)
+
+   Con edificios oficiales, la tarjeta dice cuántos hay y de qué servicios. Aquí, en la nube donde se hicieron las capturas, OpenStreetMap no respondía: por eso dice «Sin datos de OpenStreetMap todavía» y ofrece **Completar**.
+
+   ![Tarjeta de una ruta inventada en Hendaya con el paisaje descargado y sus edificios oficiales](manual/31-nivel3-tarjeta.png)
 
    Si alguna tesela no se pudo bajar, o si el servicio de OpenStreetMap estaba ocupado o no respondió, la tarjeta lo dice. **Completar** baja solo lo que falta. La app no reintenta sola: el servicio es público y compartido.
 
@@ -365,6 +373,8 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 ![Vista 3D con el paisaje real](manual/18-paisaje-3d.png)
 
 En España y Francia, cerca de la carretera la foto de satélite se cambia por la **ortofoto**: unos 0,4 m por píxel hasta 250 m de la ruta y unos 1,7 m por píxel hasta 1,5 km. Se carga por trozos a medida que avanzas, primero el que tienes debajo, así que al empezar puede tardar unos segundos en verse nítida. En la frontera, cada lado lleva la foto de su país. Fuera de España y Francia sigue la foto de satélite.
+
+![Vista 3D de una ruta inventada por el paseo de Hendaya: la playa en la ortofoto a un lado y los edificios oficiales con sus fachadas al otro](manual/32-nivel3-3d.png)
 
 Hasta 1 km de la carretera, el **relieve** también es el fino de España o de Francia (unos 3,5 m por píxel, en vez de unos 30 m), y a partir de ahí se funde poco a poco con el de siempre. Cerca de la frontera manda el modelo español, que llega varios km dentro de Francia; más allá, el francés. Cerca del ciclista el suelo se dibuja con ese detalle, en trozos de unos 450 m con celdas de 7 a 14 m según la calidad, que aparecen a medida que avanzas; más lejos, con las celdas de siempre (de 15 a 85 m según el tamaño de la ruta). Edificios, árboles y agua se apoyan en el suelo fino donde lo hay.
 
