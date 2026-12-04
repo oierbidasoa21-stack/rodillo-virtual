@@ -3,7 +3,9 @@
 Dos altas que solo puedes hacer tú, con tus cuentas. Hazlas en el ordenador, con calma: en total, unos 40 minutos. Los menús de las dos webs están en inglés, así que los nombres van tal cual salen.
 
 - **Parte A · Supabase** (datos en la nube, issue [#63](https://github.com/oierbidasoa21-stack/rodillo-virtual/issues/63)). Gratis, sin tarjeta.
-- **Parte B · Clave de Google** (paisaje real nivel 3, Fase 12, issue [#30](https://github.com/oierbidasoa21-stack/rodillo-virtual/issues/30)). Pide tarjeta, aunque hay uso gratuito cada mes.
+- **Parte B · Clave de Google** (paisaje real nivel 3, Fase 12, issue [#30](https://github.com/oierbidasoa21-stack/rodillo-virtual/issues/30)). Pide tarjeta. **No la hagas por ahora:** ver el aviso de la Parte B.
+
+> **Aviso (2026-12-03, corrección).** En una versión anterior de esta guía se decía que el uso gratuito de Google cubriría el uso personal. **No es así.** Las Photorealistic 3D Tiles tienen **1.000 teselas gratis al mes** y después cuestan **6 $ por cada 1.000** (página de precios de Google Maps Platform). Una hora rodando pide, según una estimación sin medir, entre 2.000 y 10.000 teselas: unos 6 a 60 $ por hora pasado el primer millar del mes. Además, **Google no da las 3D Tiles a proyectos con la facturación en el EEE** (desde el 8 de julio de 2025: la API responde 403). Por eso la Parte B queda en pausa; la alternativa es un nivel 3 con datos públicos españoles (en estudio).
 
 Al terminar, pásame lo que dice el apartado **«Qué me pasas»** de cada parte. Nada más.
 
@@ -93,7 +95,7 @@ No es Google Earth: es **Google Maps Platform**, el servicio de mapas para aplic
 
 ### B2. Activar la facturación
 
-Google pide una cuenta de facturación (con tarjeta) incluso para el uso gratuito. En B5 ponemos un tope para que nunca haya un cargo sorpresa.
+Google pide una cuenta de facturación (con tarjeta) incluso para el uso gratuito, que es pequeño (ver el aviso de arriba). En B5 ponemos un tope para que nunca haya un cargo sorpresa.
 
 1. Menú (☰) → **Billing** → **Link a billing account** (o **Create account**).
 2. Rellena tus datos y la tarjeta. Si te ofrece una **prueba gratuita con crédito**, puedes aceptarla.

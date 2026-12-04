@@ -379,6 +379,13 @@ Comprobar en ese momento el precio y las condiciones (atribución, caché).
 
 **Estado (2026-11-29):** las fases 10 y 11 están hechas. Se ha preguntado al usuario si quiere crear la clave; mientras decide, el agente hace la 15b, y si la crea, la Fase 12 va después.
 
+**Estado (2026-12-03): bloqueada.**
+
+- Google no da las Photorealistic 3D Tiles a proyectos con la facturación en el EEE (condiciones del EEE, desde el 8-7-2025: la API responde 403). El usuario creó el proyecto `rodillo-virtual` en Google Cloud, pero no activó la facturación.
+- **Corrección de precio:** antes se dijo que el uso gratuito cubriría el uso personal. Es falso: son 1.000 teselas gratis al mes y luego 6 $ por cada 1.000. Una hora rodando son unas 2.000–10.000 teselas (estimación sin medir): unos 6–60 $ por hora.
+- Revisión de las condiciones (agente, 2026-12-03): la restricción depende solo de la dirección de facturación del cliente. Con un proyecto ajeno de fuera del EEE, el titular sería el responsable de todo y no podría revender el acceso. Además, la escena no podría mezclar las 3D Tiles con otros mapas (AWS, EOX, OSM), no se podría guardar nada ni usarlo sin conexión, ni sacar alturas de la malla.
+- **Decidido (2026-12-03, usuario):** las 3D Tiles de Google se descartan (también la vía del proyecto de un amigo). La Fase 12 se hace con **datos públicos de España y Francia** (ver T21). Detalle en `decisiones/DECISIONES.md`.
+
 ### T16 · Arco o cámara de llegada («FINISH»)
 
 **DESCARTADA por el usuario (2026-11-28).** Issue #57 cerrado como no planificado. No se hace.
@@ -443,6 +450,21 @@ Pedido el 2026-11-27: que la app avise si las zonas configuradas no encajan con 
   - (2) el historial: mejor pulso sostenido en 20–30′ en sesiones duras y pulso máximo visto;
   - (3) sensaciones (escala de esfuerzo 1–10) que se piden al terminar cada sesión, porque el usuario entrena por pulso y sensaciones. Si en bloques de Z2 marca esfuerzo alto de forma repetida, es una pista.
 - Va en la 15b.
+
+### T21 · Nivel 3 del paisaje con datos públicos de España y Francia (Fase 12)
+
+**Estado (2026-12-03): decidido, sin empezar.** El usuario ha pedido no lanzar todavía al agente.
+
+Sustituye a las Photorealistic 3D Tiles de Google (bloqueadas en el EEE, ver T15). Sobre los niveles 1 y 2, cada tramo de la ruta usa los datos públicos de su país:
+
+- **España:** ortofoto PNOA del IGN (unos 25–50 cm por píxel), modelo digital del terreno del IGN (5 m) y edificios del Catastro (planta y número de plantas).
+- **Francia:** datos abiertos del IGN francés (Géoplateforme): ortofoto de unos 20 cm, relieve detallado y edificios con altura.
+- **Resto del mundo:** el paisaje actual (AWS, EOX y OSM).
+- Edificios con colores y fachadas según el tipo (la mejora apuntada en la Fase 11).
+
+Antes del plan, el agente comprueba para cada servicio: CORS desde Pages, límites de uso, licencia y atribución, y tamaño de descarga por ruta. Prueba de 2026-12-03 (coordinador): la ortofoto PNOA (WMTS del IGN, `GoogleMapsCompatible`) se descarga bien y se ve mucho más nítida que Sentinel-2 en la misma zona; el CORS desde una web no está comprobado.
+
+Inconvenientes frente a las 3D Tiles de Google: los edificios no llevan la foto real de su fachada, los árboles son genéricos, solo funciona en España y Francia, y las descargas por ruta serán más grandes.
 
 ### T10 · Pasar las tareas a issues de GitHub (después)
 
