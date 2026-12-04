@@ -53,12 +53,16 @@ export default function LandscapeControl({ route }: { route: Route }) {
   const showToast = useUiStore((s) => s.showToast);
   const tiles = useMemo(() => landscapeTiles(route.points), [route]);
   const estimate = useMemo(() => estimateBytes(tiles), [tiles]);
-  // Level 3 orthophoto services this route needs (phase 12): Spain, France, both or none.
-  const ortho = useMemo(() => {
+  // Level 3 services this route needs (phase 12), orthophoto and fine relief of each
+  // country's IGN: Spain, France, both or none.
+  const level3 = useMemo(() => {
     const layers = new Set(tiles.map((t) => t.layer));
-    return { pnoa: layers.has('pnoa'), geoplateforme: layers.has('geoplateforme') };
+    return {
+      spain: layers.has('pnoa') || layers.has('ign-es'),
+      france: layers.has('geoplateforme') || layers.has('ign-fr'),
+    };
   }, [tiles]);
-  const services = 3 + (ortho.pnoa ? 1 : 0) + (ortho.geoplateforme ? 1 : 0);
+  const services = 3 + (level3.spain ? 1 : 0) + (level3.france ? 1 : 0);
   const [asking, setAsking] = useState(false);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [askingOsm, setAskingOsm] = useState(false);
@@ -140,8 +144,8 @@ export default function LandscapeControl({ route }: { route: Route }) {
       <div className="landscape landscape-ask" role="group" aria-label="Descargar paisaje real">
         <p>
           Se piden a {services === 3 ? 'tres' : services === 4 ? 'cuatro' : 'cinco'} servicios
-          externos los datos de esta zona (unos <b>{toMb(estimate)}</b> de imágenes, más los datos
-          de OpenStreetMap):
+          externos los datos de esta zona (unos <b>{toMb(estimate)}</b> de imágenes y relieve, más
+          los datos de OpenStreetMap):
         </p>
         <ul>
           <li>
@@ -151,16 +155,16 @@ export default function LandscapeControl({ route }: { route: Route }) {
             <b>Foto de satélite</b>: Sentinel-2 cloudless de EOX, con licencia CC BY-NC-SA 4.0 (solo
             uso no comercial).
           </li>
-          {ortho.pnoa && (
+          {level3.spain && (
             <li>
-              <b>Ortofoto de España</b> (junto a la carretera): PNOA del Instituto Geográfico
-              Nacional.
+              <b>Ortofoto y relieve fino de España</b> (junto a la carretera): PNOA y MDT de 5 m del
+              Instituto Geográfico Nacional.
             </li>
           )}
-          {ortho.geoplateforme && (
+          {level3.france && (
             <li>
-              <b>Ortofoto de Francia</b> (junto a la carretera): BD ORTHO del IGN francés
-              (Géoplateforme), Licence Ouverte 2.0.
+              <b>Ortofoto y relieve fino de Francia</b> (junto a la carretera): BD ORTHO y RGE ALTI
+              del IGN francés (Géoplateforme), Licence Ouverte 2.0.
             </li>
           )}
           <li>
@@ -170,7 +174,7 @@ export default function LandscapeControl({ route }: { route: Route }) {
           </li>
         </ul>
         <p>
-          Los servicios de imágenes sabrán qué zona pides. A Overpass se le envía el{' '}
+          Los servicios de imágenes y relieve sabrán qué zona pides. A Overpass se le envía el{' '}
           <b>trazado simplificado</b> de la ruta (unos 100 puntos, sin alturas ni horas) para pedir
           solo lo que hay cerca. <b>Tu archivo GPX no sale nunca</b> del navegador. Lo descargado se
           guarda en este navegador y sirve sin conexión.
