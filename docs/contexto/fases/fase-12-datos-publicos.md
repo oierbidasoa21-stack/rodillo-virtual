@@ -78,7 +78,7 @@ Es más que el nivel 1, pero va por ruta, una vez, y queda sin conexión. La fra
   - **la frontera de Natural Earth se desvía hasta ~2 km en el Bidasoa** (deja Irún en Francia), así que no sirve para la raya exacta.
 - **La raya exacta la deciden los datos, no el contorno** (cambio en el paso 1):
   - **ortofoto**: la Géoplateforme devuelve blanco puro fuera de Francia, así que manda la francesa donde no es blanca y PNOA en el resto. PNOA sobre Francia es una imagen borrosa de baja resolución, no blanco: no puede marcar el límite;
-  - **relieve**: el MDT español da 0 (sin dato) sobre Francia, así que manda el español donde tiene dato y el francés en el resto. Hay que confirmar el valor de «sin dato» del GeoTIFF en el paso 3;
+  - **relieve** (comprobado en el paso 3a): el MDT español llega varios km dentro de Francia con detalle (hasta ~1,69° O frente a Urrugne) y coincide allí con el francés; fuera de su cobertura y en el mar da 0. El francés sobre España es solo un relleno suave (en Irún difiere hasta 25 m). Así que **manda el español donde tiene dato, y el francés solo donde el español no tiene** (ver «Relieve fino», abajo);
   - **edificios**: cada servicio solo devuelve los de su territorio (Catastro estatal: «No records» en Navarra y Gipuzkoa).
 - **Fuera de España y Francia** (o Andorra, Portugal…), el nivel 3 no se aplica a ese tramo.
 
@@ -87,7 +87,7 @@ Es más que el nivel 1, pero va por ruta, una vez, y queda sin conexión. La fra
 En una ruta que cruza de España a Francia:
 
 - **Ortofoto**: las teselas donde el contorno con margen da los dos países se piden a las dos fuentes y se componen píxel a píxel (la francesa donde no es blanca). El resto, solo con la de su país.
-- **Relieve**: a cada lado, el de su país. En una franja de ~50 m junto a la raya se mezclan los dos para que no haya escalón: los dos van referidos al nivel del mar, pero con redes distintas, y pueden diferir en decímetros.
+- **Relieve**: el español donde tiene dato, también en el lado francés que cubre, y el francés más allá. No hace falta mezclarlos junto a la raya: el cambio de uno a otro no cae en la raya, sino en el borde de la cobertura española, ya dentro de Francia, donde los dos coinciden.
 - **Edificios**: cada uno con su fuente; los servicios no se solapan, porque cada uno solo tiene su territorio. **Los de OSM se apartan donde hay datos oficiales**, para no duplicar con el nivel 2.
 - **La atribución** muestra las fuentes de los tramos descargados.
 
@@ -96,6 +96,14 @@ En una ruta que cruza de España a Francia:
 - **GeoTIFF Int16 del IGN**: un lector mínimo propio en `domain/` para TIFF sin comprimir (cabecera, tiras e `int16`), con tests. Sin dependencias.
 - **BIL del IGN francés**: `Float32Array` directa, sobre una rejilla geográfica distinta de la de Mercator.
 - **Los dos relieves** se pasan al mismo mosaico de alturas que ya usa la Fase 10, para que el terreno no cambie.
+
+### Relieve fino (paso 3a, comprobado el 2026-12-04)
+
+- **MDT español**: WCS por caja (la tesela Mercator más dos píxeles), `GEOTIFFINT16` sin comprimir, en tiras, **metros enteros con signo**, rejilla de 0,000045° (unos 5 m). Sin etiqueta de «sin dato»: **0 m es a la vez el mar, la falta de cobertura y alturas reales** (marismas y orillas a 0 o −1 m en Irún). Por eso un 0 cuenta como «sin dato» solo si forma parte de una zona amplia a 0 m (al menos 7 × 7 píxeles, unos 35 m), con su borde; un 0 suelto es una altura. El formato ASCII (`application/asc`) da decimales pero tampoco marca «sin dato», y pesa más.
+- **RGE ALTI francés**: teselas BIL float32 de 256 × 256 en la rejilla geográfica WGS84G nivel 14 (360° / 32 768 = 0,010986° de lado). «Sin dato» = −21 474 840. Sobre España, relleno suave.
+- **La regla**, en `domain/geo/fineRelief.ts`: el español donde tiene dato (interpolando solo entre píxeles con dato, para que la costa o el borde de la cobertura no hundan la tierra); donde no tiene, el francés si pasa de 1,5 m (tierra fuera de la cobertura española) y si no, 0 (el mar); NaN donde ninguno tiene dato, y ahí se queda el relieve de la Fase 10.
+- **Resultado**: zoom 15 (unos 3,5 m por píxel a 43°) hasta 1 km de la carretera, en el mismo mosaico de alturas que la Fase 10. Una tesela española pesa unos 95 KB; una francesa, unos 220 KB comprimida, y cada una sirve a varias teselas Mercator.
+- **Pendiente para 3b**: los metros enteros del MDT dejan escalones de 1 m en lo llano; se verá en 3D si conviene suavizarlos.
 - **GML de los catastros**: un lector de lo justo (planta, plantas, altura y uso) con `DOMParser` en el navegador, y la lógica de extracción pura en `domain/`.
 - **GeoJSON de Navarra y de la BD TOPO**: directo.
 - **Proyecciones**: EPSG:25830 (UTM 30N) a longitud y latitud en `domain/geo`, con un caso calculado a mano.
@@ -119,7 +127,8 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
 | 1     | `domain/geo/regions` con el polígono simplificado y su fuente, y la elección de fuente por tesela y por punto. Proyección EPSG:25830. Tests                                                                                                                                                          |
 | 2a    | Ortofoto, sin cambios visibles: `domain/geo/ortho.ts` (franjas z18 a ±250 m y z16 a ±1,5 km siguiendo la carretera, bloques de 4 × 4 teselas, tamaño estimado, composición en la frontera píxel a píxel), URL y atribución de PNOA y la Géoplateforme, CSP con `www.ign.es` y `data.geopf.fr`. Tests |
 | 2b    | Ortofoto visible: descarga con el paisaje (en la caché de teselas de la Fase 10), bloques dibujados sobre el terreno solo cerca del ciclista y soltados al alejarse, atribución en la vista 3D, prueba real desde aquí                                                                               |
-| 3     | Relieve fino: lector de GeoTIFF Int16, BIL float32, paso al mosaico de alturas, unión en la frontera y relieve de la Fase 10 fuera de la franja                                                                                                                                                      |
+| 3a    | Relieve fino, sin cambios visibles: lector de GeoTIFF Int16, BIL float32, plan de teselas z15 a ±1 km, unión de los dos modelos, URL y atribución, CSP con `servicios.idee.es`. Tests y prueba con datos reales desde aquí                                                                           |
+| 3b    | Relieve fino visible: descarga con el paisaje, mosaico fino en la vista 3D (el terreno cercano y la ortofoto sobre él) y relieve de la Fase 10 fuera de la franja, sin escalón en su borde                                                                                                           |
 | 4     | Edificios: BD TOPO, Navarra, Gipuzkoa y Catastro (lectores en `domain/` con respuestas inventadas), OSM de reserva, sin duplicados y con altura según el orden de arriba                                                                                                                             |
 | 5     | Colores y fachadas según el uso (texturas propias en canvas), con el preset de calidad                                                                                                                                                                                                               |
 | 6     | Interfaz: «Descargar paisaje real» dice qué niveles hay en cada tramo y el tamaño estimado; aviso de privacidad con los servicios; manual y capturas con rutas inventadas, una de ellas cruzando la frontera                                                                                         |
@@ -129,7 +138,8 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
 
 - **1** (#155): regiones y EPSG:25830.
 - **2a** (#156): plan de la ortofoto, unión en la frontera, fuentes y CSP.
-- **2b**: la ortofoto se baja con el paisaje y se ve en 3D cerca del ciclista. Prueba real desde aquí con una ruta inventada de unos 3 km por la orilla del Bidasoa, de Irún hacia Hendaya (`pruebas/scripts/fase12-ortofoto.mjs`): aviso con cinco servicios y unos 12,7 MB, descarga en unos 20 s, 341 teselas de cada servicio, atribución con PNOA y BD ORTHO, caché vacía tras borrar, sin errores. Vista desde arriba (cámara alzada solo para la prueba): rotonda y campo de fútbol de Irún nítidos. A ras de suelo, el navegador sin GPU de la nube no tiene filtrado anisótropo y la foto se ve más borrosa que en Chrome con tarjeta gráfica.
+- **2b** (#157): la ortofoto se baja con el paisaje y se ve en 3D cerca del ciclista. Prueba real desde aquí con una ruta inventada de unos 3 km por la orilla del Bidasoa, de Irún hacia Hendaya (`pruebas/scripts/fase12-ortofoto.mjs`): aviso con cinco servicios y unos 12,7 MB, descarga en unos 20 s, 341 teselas de cada servicio, atribución con PNOA y BD ORTHO, caché vacía tras borrar, sin errores. Vista desde arriba (cámara alzada solo para la prueba): rotonda y campo de fútbol de Irún nítidos. A ras de suelo, el navegador sin GPU de la nube no tiene filtrado anisótropo y la foto se ve más borrosa que en Chrome con tarjeta gráfica.
+- **3a**: lectores del GeoTIFF y del BIL, plan, unión y fuentes. Prueba con datos reales: tres teselas z15 (Behobia, Irún y Urrugne) compuestas con el código de la app, sin NaN y sin picos (una primera versión ponía el relleno francés, de hasta 25 m, en las marismas de Irún, que el MDT da a 0 m: de ahí la regla de la zona amplia).
 
 ## Criterios
 
@@ -145,4 +155,4 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
 
 - **Bizkaia y Araba**: sus WFS de edificios no se han comprobado; de momento, OSM.
 - **Licencia completa del IGN** (el PDF de condiciones): se leyó el aviso legal, que da la atribución y dice que es compatible con CC BY 4.0, pero no el PDF.
-- **El relieve francés HIGHRES sobre España** da valores, pero su origen fuera de Francia no está documentado. En España se usa siempre el MDT del IGN.
+- **El relieve francés HIGHRES sobre España** da valores, pero es un relleno suave (comprobado en 3a): en España se usa siempre el MDT del IGN.
