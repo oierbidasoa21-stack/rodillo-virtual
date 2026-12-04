@@ -2,16 +2,30 @@ import earcut from 'earcut';
 import { type LocalFrame, toLocal } from '../geo/localFrame';
 import { buildingHeight } from '../osm/buildingHeight';
 import type { OsmFeature } from '../osm/types';
+import { BAY_M, type FacadePattern, buildingStyle, floorHeightM } from './buildingStyle';
 import type { MeshData } from './road';
 
 /**
- * OpenStreetMap buildings as one mesh (phase 11): each footprint extruded from
- * the lowest ground under it to its height, walls and a flat roof. Flat roofs
- * because OSM rarely says the roof shape; the footprint and height are data.
+ * OpenStreetMap and official buildings as one mesh (phases 11 and 12): each footprint
+ * extruded from the lowest ground under it to its height, walls and a flat roof. Flat
+ * roofs because OSM rarely says the roof shape; the footprint and height are data, the
+ * colours and façades by use only their look.
  */
+/** Parts of the mesh drawn with their own material (phase 12): roofs, then each façade pattern. */
+export const BUILDING_GROUPS = ['roof', 'windows', 'panels', 'plain'] as const;
+export type BuildingGroup = (typeof BUILDING_GROUPS)[number];
+
 export interface BuildingsMesh extends MeshData {
-  /** r, g, b per vertex. */
+  /** r, g, b per vertex: the building's colour by its use (phase 12). */
   colors: Float32Array;
+  /**
+   * u, v per vertex, in façade units: u along the wall in window bays (`BAY_M`), v up
+   * the wall in floors from the ground, so a texture repeated once per unit puts a window
+   * per bay and floor. Roofs have 0, 0.
+   */
+  uvs: Float32Array;
+  /** Index ranges of each group, in `BUILDING_GROUPS` order (material index = position). */
+  groups: { start: number; count: number; materialIndex: number }[];
   stats: {
     drawn: number;
     /** Height estimated from the kind of building (no height or levels mapped). */
@@ -74,6 +88,7 @@ function hash(s: string): number {
 
 interface Candidate {
   id: string;
+  tags: Readonly<Record<string, string>>;
   outer: Ring;
   holes: Ring[];
   baseY: number;
@@ -130,6 +145,7 @@ export function buildingsMesh(features: readonly OsmFeature[], o: BuildingOption
       }
       candidates.push({
         id: `${f.id}:${k}`,
+        tags: f.tags,
         outer: oriented(outer, true),
         holes: holes.map((r) => oriented(r, false)),
         baseY,
@@ -146,34 +162,42 @@ export function buildingsMesh(features: readonly OsmFeature[], o: BuildingOption
 
   const pos: number[] = [];
   const col: number[] = [];
-  const idx: number[] = [];
-  const vertex = (x: number, y: number, z: number, c: readonly number[]) => {
+  const uv: number[] = [];
+  const idx: Record<BuildingGroup, number[]> = { roof: [], windows: [], panels: [], plain: [] };
+  const vertex = (x: number, y: number, z: number, c: readonly number[], u = 0, v = 0) => {
     pos.push(x, y, z);
     col.push(c[0]!, c[1]!, c[2]!);
+    uv.push(u, v);
     return pos.length / 3 - 1;
   };
 
   for (const b of kept) {
     stats.drawn++;
     if (b.approximate) stats.approximate++;
-    const v = hash(b.id);
-    const wall = [0.78 + v * 0.1, 0.75 + v * 0.08, 0.7 + v * 0.06];
-    const roof = [0.42 + v * 0.08, 0.4 + v * 0.06, 0.38 + v * 0.05];
+    const style = buildingStyle(b.tags, hash(b.id));
+    const floorM = floorHeightM(b.tags, b.topM);
+    const walls: number[] = idx[style.pattern satisfies FacadePattern];
     const y0 = b.baseY + (b.bottomM > 0 ? b.bottomM : -SINK_M);
     const y1 = b.baseY + b.topM;
+    const v0 = (y0 - b.baseY) / floorM;
+    const v1 = (y1 - b.baseY) / floorM;
     for (const ring of [b.outer, ...b.holes]) {
       const n = ring.length / 2;
+      let along = 0;
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
         const px = ring[2 * i]!;
         const pz = ring[2 * i + 1]!;
         const qx = ring[2 * j]!;
         const qz = ring[2 * j + 1]!;
-        const a = vertex(px, y0, pz, wall);
-        const c = vertex(qx, y0, qz, wall);
-        const d = vertex(qx, y1, qz, wall);
-        const e = vertex(px, y1, pz, wall);
-        idx.push(a, c, d, a, d, e);
+        const u0 = along / BAY_M;
+        along += Math.hypot(qx - px, qz - pz);
+        const u1 = along / BAY_M;
+        const a = vertex(px, y0, pz, style.wall, u0, v0);
+        const c = vertex(qx, y0, qz, style.wall, u1, v0);
+        const d = vertex(qx, y1, qz, style.wall, u1, v1);
+        const e = vertex(px, y1, pz, style.wall, u0, v1);
+        walls.push(a, c, d, a, d, e);
       }
     }
     // Flat roof (and an underside for raised parts), triangulated with its holes.
@@ -188,23 +212,32 @@ export function buildingsMesh(features: readonly OsmFeature[], o: BuildingOption
     if (b.bottomM > 0) faces.push([y0, -1]);
     for (const [y, up] of faces) {
       const base = pos.length / 3;
-      for (let i = 0; i < flat.length; i += 2) vertex(flat[i]!, y, flat[i + 1]!, roof);
+      for (let i = 0; i < flat.length; i += 2) vertex(flat[i]!, y, flat[i + 1]!, style.roof);
       for (let t = 0; t < tris.length; t += 3) {
         const [a, c, d] = [tris[t]!, tris[t + 1]!, tris[t + 2]!];
         // Normal's y = (c−a) × (d−a) in (x, z); flip so the face looks up (or down).
         const ny =
           (flat[2 * c + 1]! - flat[2 * a + 1]!) * (flat[2 * d]! - flat[2 * a]!) -
           (flat[2 * c]! - flat[2 * a]!) * (flat[2 * d + 1]! - flat[2 * a + 1]!);
-        if (ny * up >= 0) idx.push(base + a, base + c, base + d);
-        else idx.push(base + a, base + d, base + c);
+        if (ny * up >= 0) idx.roof.push(base + a, base + c, base + d);
+        else idx.roof.push(base + a, base + d, base + c);
       }
     }
   }
 
+  const all: number[] = [];
+  const groups: BuildingsMesh['groups'] = [];
+  BUILDING_GROUPS.forEach((g, materialIndex) => {
+    if (idx[g].length) groups.push({ start: all.length, count: idx[g].length, materialIndex });
+    for (const i of idx[g]) all.push(i);
+  });
+
   return {
     positions: new Float32Array(pos),
-    indices: new Uint32Array(idx),
+    indices: new Uint32Array(all),
     colors: new Float32Array(col),
+    uvs: new Float32Array(uv),
+    groups,
     stats,
   };
 }
