@@ -344,13 +344,13 @@ Al repetir una ruta, rueda contigo tu **salida más rápida en ella** (sale de s
 
 ### Paisaje real
 
-En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real** y la **foto de satélite** de la zona. La misma descarga trae también los **datos de OpenStreetMap** de alrededor (edificios, bosques, agua y carreteras). La vista 3D los dibuja encima del relieve. Las rutas de ejemplo son inventadas y no tienen paisaje real.
+En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real**, la **foto de satélite** de la zona y, en España y Francia, la **ortofoto** junto a la carretera (foto aérea mucho más nítida). La misma descarga trae también los **datos de OpenStreetMap** de alrededor (edificios, bosques, agua y carreteras). La vista 3D los dibuja encima del relieve. Las rutas de ejemplo son inventadas y no tienen paisaje real.
 
 1. En **Rutas → Mis rutas**, la tarjeta de la ruta dice cuánto ocupa (unos pocos MB en una subida corta). Pulsa **Descargar paisaje real**.
 
    ![Tarjeta de una ruta GPX con el paisaje real por descargar](manual/16-paisaje-ruta.png)
 
-2. Sale un aviso antes de descargar nada. Los datos se piden a **tres servicios externos**: AWS Terrain Tiles (relieve), EOX (foto de satélite Sentinel-2 cloudless) y Overpass API (datos de OpenStreetMap). Los de imágenes **sabrán qué zona pides**. A Overpass se le envía el **trazado simplificado** de la ruta (unos 100 puntos, sin alturas ni horas) para pedir solo lo que hay cerca. **Tu archivo GPX no sale nunca del navegador.** Pulsa **Descargar** o **Cancelar**.
+2. Sale un aviso antes de descargar nada. Los datos se piden a **tres servicios externos**: AWS Terrain Tiles (relieve), EOX (foto de satélite Sentinel-2 cloudless) y Overpass API (datos de OpenStreetMap). Si la ruta pasa por España o por Francia se suman sus ortofotos: el PNOA del Instituto Geográfico Nacional y la BD ORTHO del IGN francés (Géoplateforme); cerca de la frontera, las dos. El aviso dice cuántos servicios son y cuánto ocupa. Los de imágenes **sabrán qué zona pides**. A Overpass se le envía el **trazado simplificado** de la ruta (unos 100 puntos, sin alturas ni horas) para pedir solo lo que hay cerca. **Tu archivo GPX no sale nunca del navegador.** Pulsa **Descargar** o **Cancelar**.
 
    ![Aviso antes de descargar el paisaje real](manual/17-paisaje-aviso.png)
 
@@ -363,6 +363,8 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 4. Al **Rodar** o en la **Demo 3D** de esa ruta, el mundo usa el paisaje real sin que hagas nada más: la carretera sigue al GPX, el terreno de alrededor es el de verdad (hasta unos 4 km, y el horizonte hasta unos 25 km) y encima va la foto de satélite.
 
 ![Vista 3D con el paisaje real](manual/18-paisaje-3d.png)
+
+En España y Francia, cerca de la carretera la foto de satélite se cambia por la **ortofoto**: unos 0,4 m por píxel hasta 250 m de la ruta y unos 1,7 m por píxel hasta 1,5 km. Se carga por trozos a medida que avanzas, primero el que tienes debajo, así que al empezar puede tardar unos segundos en verse nítida. En la frontera, cada lado lleva la foto de su país. Fuera de España y Francia sigue la foto de satélite.
 
 5. Si la zona tiene **edificios** en OpenStreetMap, salen en 3D sobre el relieve: su planta real, con paredes y tejado plano.
 
@@ -385,14 +387,17 @@ Lo que conviene saber:
 
 - **No se inventa nada.** Con paisaje real no hay árboles, rocas ni montañas inventados: lo que ves es la foto y, encima, lo que tiene OpenStreetMap (edificios, bosques, agua y carreteras). Donde falta una tesela, ese trozo usa el suelo de siempre (sin relieve) o un color neutro (sin foto).
 - **Sin conexión.** Lo descargado se guarda en este navegador y sirve sin conexión.
-- **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto, hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta) y cuántos edificios y árboles se dibujan.
+- **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto, hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta), cuántos edificios y árboles se dibujan y hasta dónde se ve la ortofoto (la más fina hasta 500, 800 o 1200 m del ciclista; la otra hasta 2, 3 o 4 km).
 - **Borrar paisaje** quita lo descargado de esa ruta, también los datos de OpenStreetMap. Al borrar la ruta también se borra su paisaje. Las teselas que comparte con otra ruta que también tiene paisaje se quedan.
 - **Atribución.** Mientras se ve el paisaje real, abajo a la derecha sale de dónde vienen los datos, como piden sus licencias:
   - Relieve: AWS Terrain Tiles (Mapzen), con datos de SRTM, NED, ETOPO1 y otras fuentes públicas.
   - Imagen: Sentinel-2 cloudless 2024 de EOX IT Services GmbH (s2maps.eu), con datos modificados de Copernicus Sentinel (2024). Licencia **CC BY-NC-SA 4.0: solo uso no comercial**. Para uso personal vale; para cualquier uso comercial habría que cambiar de fuente.
+  - Ortofoto de España: **PNOA © Instituto Geográfico Nacional de España** (licencia compatible con CC BY 4.0).
+  - Ortofoto de Francia: **BD ORTHO © IGN (Géoplateforme)**, Licence Ouverte Etalab 2.0, con la fecha en que se descargó.
+  - Las dos ortofotos solo salen en la atribución cuando se ha dibujado alguna de sus imágenes.
   - Edificios, bosques, agua y carreteras: **© colaboradores de OpenStreetMap**, con licencia ODbL ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)), consultados con Overpass API. Sale en la tarjeta de la ruta y, en la vista 3D, al final de la atribución, con enlace.
 
-Google 3D con clave propia está planificado en la Fase 12 del [`ROADMAP`](ROADMAP.md).
+El relieve fino y los edificios oficiales de España y Francia están planificados en la Fase 12 del [`ROADMAP`](ROADMAP.md).
 
 ---
 

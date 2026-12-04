@@ -38,10 +38,27 @@ describe('landscape tiles', () => {
 
   it('estimates the download from the tile counts', () => {
     const terrain = tiles.filter((t) => t.layer === 'terrain').length;
-    const imagery = tiles.length - terrain;
-    expect(estimateBytes(tiles)).toBe(terrain * TILE_BYTES.terrain + imagery * TILE_BYTES.imagery);
-    // A short climb stays well under 10 MB: a size worth asking about, not a surprise.
-    expect(estimateBytes(tiles)).toBeLessThan(10_000_000);
+    const imagery = tiles.filter((t) => t.layer === 'imagery').length;
+    const ortho = tiles.filter((t) => t.layer === 'pnoa' || t.layer === 'geoplateforme');
+    const orthoBytes = ortho.reduce((s, t) => s + (t.tile.z === 18 ? 13_000 : 18_000), 0);
+    expect(estimateBytes(tiles)).toBe(
+      terrain * TILE_BYTES.terrain + imagery * TILE_BYTES.imagery + orthoBytes,
+    );
+    // A short climb stays well under 15 MB with the orthophoto: worth asking about, not a surprise.
+    expect(estimateBytes(tiles)).toBeLessThan(15_000_000);
+  });
+
+  it('adds the level 3 orthophoto in the Pyrenees (Spain and France), at zooms 18 and 16', () => {
+    // This invented climb sits on the border between Aragón and France: both services.
+    expect(count('pnoa', 18) + count('geoplateforme', 18)).toBeGreaterThan(0);
+    expect(count('pnoa', 16) + count('geoplateforme', 16)).toBeGreaterThan(0);
+  });
+
+  it('adds no orthophoto outside Spain and France (an invented climb in the Alps, Italy)', () => {
+    const alps = route.map((p) => ({ lat: p.lat + 3.9, lon: p.lon + 11 }));
+    expect(
+      landscapeTiles(alps).some((t) => t.layer === 'pnoa' || t.layer === 'geoplateforme'),
+    ).toBe(false);
   });
 
   it('keeps tiles another landscape still uses when deleting one', () => {

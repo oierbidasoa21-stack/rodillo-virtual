@@ -1,0 +1,68 @@
+import { type OrthoBlock, ORTHO, composeBorder } from '../domain/geo/ortho';
+import { TILE_SIZE } from '../domain/geo/mercator';
+import { cachedTile } from './cache';
+
+/**
+ * One block of level 3 orthophoto (phase 12) from the tile cache, as one picture of
+ * `ORTHO.blockTiles` × `ORTHO.blockTiles` tiles. A tile asked to both countries'
+ * services is joined pixel by pixel (`composeBorder`). Tiles not in the cache stay
+ * transparent, so the level 1 photo under them shows through: nothing is made up.
+ * The picture has a transparent border of `ORTHO_PAD_PX`: the mesh under a block takes
+ * whole terrain cells, a little past the block, and that border hides the overhang.
+ * Null when the block has no tile in the cache at all.
+ */
+/** Transparent border around a block's picture, in pixels. */
+export const ORTHO_PAD_PX = 1;
+
+export async function loadOrthoBlock(block: OrthoBlock): Promise<OffscreenCanvas | null> {
+  if (typeof caches === 'undefined') return null;
+  const side = ORTHO.blockTiles * TILE_SIZE + 2 * ORTHO_PAD_PX;
+  const canvas = new OffscreenCanvas(side, side);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  let drawn = 0;
+  await Promise.all(
+    block.tiles.map(async (t) => {
+      const ox = (t.tile.x - block.bx * ORTHO.blockTiles) * TILE_SIZE + ORTHO_PAD_PX;
+      const oy = (t.tile.y - block.by * ORTHO.blockTiles) * TILE_SIZE + ORTHO_PAD_PX;
+      try {
+        const bitmaps = await Promise.all(
+          t.sources.map(async (layer) => {
+            const blob = await cachedTile({ layer, tile: t.tile });
+            return blob ? createImageBitmap(blob) : null;
+          }),
+        );
+        const [first, second] = bitmaps;
+        if (t.sources.length === 2 && first && second) {
+          // Sources come Spain first, France second (see level3Sources).
+          const spain = pixels(first);
+          const france = pixels(second);
+          if (spain && france) {
+            const joined = composeBorder(france, spain, TILE_SIZE, TILE_SIZE);
+            ctx.putImageData(new ImageData(joined, TILE_SIZE, TILE_SIZE), ox, oy);
+            drawn++;
+          }
+        } else {
+          const one = first ?? second;
+          if (one) {
+            ctx.drawImage(one, ox, oy, TILE_SIZE, TILE_SIZE);
+            drawn++;
+          }
+        }
+        for (const b of bitmaps) b?.close();
+      } catch {
+        // A broken tile stays transparent.
+      }
+    }),
+  );
+  return drawn ? canvas : null;
+}
+
+/** RGBA pixels of a tile image. */
+function pixels(bitmap: ImageBitmap): Uint8ClampedArray | null {
+  const c = new OffscreenCanvas(TILE_SIZE, TILE_SIZE);
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(bitmap, 0, 0, TILE_SIZE, TILE_SIZE);
+  return ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE).data;
+}

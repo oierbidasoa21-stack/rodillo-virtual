@@ -1,4 +1,5 @@
 import { type TileId, boxAround, tilesCovering } from './mercator';
+import { ORTHO_TILE_BYTES, orthoPlan } from './ortho';
 
 /**
  * What a real landscape covers: a detailed area near the route and a coarse
@@ -21,7 +22,17 @@ export const LANDSCAPE = {
  */
 export const TILE_BYTES = { terrain: 150_000, imagery: 20_000 } as const;
 
-export type TileLayer = keyof typeof TILE_BYTES;
+/**
+ * Layers of a landscape: level 1 heights and satellite photo, and the level 3
+ * orthophoto of Spain (PNOA) and France (Géoplateforme) along the road (phase 12).
+ */
+export type TileLayer = keyof typeof TILE_BYTES | 'pnoa' | 'geoplateforme';
+
+/** Rough size of one tile of a layer at a zoom. */
+export function tileBytes(layer: TileLayer, z: number): number {
+  if (layer === 'terrain' || layer === 'imagery') return TILE_BYTES[layer];
+  return ORTHO_TILE_BYTES[z] ?? 15_000;
+}
 
 export interface LandscapeTile {
   layer: TileLayer;
@@ -46,12 +57,16 @@ export function landscapeTiles(points: readonly { lat: number; lon: number }[]):
   add('imagery', tilesCovering(near, LANDSCAPE.imageryNearZ));
   add('terrain', tilesCovering(far, LANDSCAPE.terrainFarZ));
   add('imagery', tilesCovering(far, LANDSCAPE.imageryFarZ));
+  // Level 3 (phase 12): the orthophoto bands along the road, only in Spain and France.
+  for (const o of orthoPlan(points)) {
+    for (const source of o.sources) add(source, [o.tile]);
+  }
   return out;
 }
 
 /** Rough download size of some tiles, in bytes. */
 export function estimateBytes(tiles: readonly LandscapeTile[]): number {
-  return tiles.reduce((sum, t) => sum + TILE_BYTES[t.layer], 0);
+  return tiles.reduce((sum, t) => sum + tileBytes(t.layer, t.tile.z), 0);
 }
 
 const tileKeyOf = (t: LandscapeTile) => `${t.layer}/${t.tile.z}/${t.tile.x}/${t.tile.y}`;
