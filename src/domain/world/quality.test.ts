@@ -16,6 +16,8 @@ describe('graphics quality presets', () => {
       'maxBuildings',
       'maxTrees',
       'riderSegments',
+      'orthoNearM',
+      'orthoMidM',
     ] as const) {
       expect(low[key]).toBeLessThan(medium[key]);
       expect(medium[key]).toBeLessThan(high[key]);

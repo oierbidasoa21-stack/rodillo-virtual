@@ -14,9 +14,13 @@ const directive = (name: string) =>
 
 describe('CSP and external servers', () => {
   it('lets the app talk to its own origin, the tile servers, BRouter and Overpass, nobody else', () => {
-    const origins = [...Object.values(TILE_SOURCES), ...Object.values(ORTHO_SOURCES)].map(
-      (s) => new URL(s.url({ z: 0, x: 0, y: 0 })).origin,
-    );
+    const origins = [
+      ...new Set(
+        [...Object.values(TILE_SOURCES), ...Object.values(ORTHO_SOURCES)].map(
+          (s) => new URL(s.url({ z: 0, x: 0, y: 0 })).origin,
+        ),
+      ),
+    ];
     const routing = new URL(BROUTER_URL).origin;
     const osm = new URL(OVERPASS_URL).origin;
     expect(directive('connect-src').sort()).toEqual(["'self'", ...origins, routing, osm].sort());

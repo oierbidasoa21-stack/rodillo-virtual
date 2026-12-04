@@ -172,7 +172,7 @@ export function composeBorder(
   spain: ArrayLike<number>,
   width: number,
   height: number,
-): Uint8ClampedArray {
+): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(width * height * 4);
   const white = (x: number, y: number) =>
     x < 0 || y < 0 || x >= width || y >= height || isWhite(france, (y * width + x) * 4);

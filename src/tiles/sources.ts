@@ -3,6 +3,26 @@ import type { TileId } from '../domain/geo/mercator';
 import type { OrthoSource } from '../domain/geo/regions';
 
 /**
+ * Level 3 orthophoto services (phase 12), checked on 2026-12-04: both answer with
+ * `Access-Control-Allow-Origin: *`, and both use Web Mercator tiles like level 1.
+ * Their origins are in the CSP's connect-src (docker/security-headers.conf).
+ */
+export const ORTHO_SOURCES: Record<OrthoSource, { url: (t: TileId) => string }> = {
+  // PNOA, IGN (Spain): WMTS, GoogleMapsCompatible. Outside Spain it returns a blurry
+  // low-resolution image, never white: the French photo decides the border.
+  pnoa: {
+    url: ({ z, x, y }) =>
+      `https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=${z}&TileRow=${y}&TileCol=${x}`,
+  },
+  // BD ORTHO, IGN (France), Géoplateforme: WMTS, Pseudo-Mercator (PM). Pure white
+  // outside France. WMTS has no rate limit (Géoplateforme terms).
+  geoplateforme: {
+    url: ({ z, x, y }) =>
+      `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`,
+  },
+};
+
+/**
  * Where each layer comes from. Only these two origins are allowed by the CSP
  * (connect-src in docker/security-headers.conf): changing a host here means
  * changing the policy too.
@@ -20,6 +40,8 @@ export const TILE_SOURCES: Record<TileLayer, { url: (t: LandscapeTile['tile']) =
     url: ({ z, x, y }) =>
       `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`,
   },
+  // Level 3 orthophoto (phase 12).
+  ...ORTHO_SOURCES,
 };
 
 export const tileUrl = (t: LandscapeTile) => TILE_SOURCES[t.layer].url(t.tile);
@@ -47,26 +69,6 @@ export const MAP_ATTRIBUTION = {
     href: 'https://www.openstreetmap.org/copyright',
   },
   rendering: { text: 'estilo © EOX::Maps', href: 'https://maps.eox.at/' },
-};
-
-/**
- * Level 3 orthophoto services (phase 12), checked on 2026-12-04: both answer with
- * `Access-Control-Allow-Origin: *`, and both use Web Mercator tiles like level 1.
- * Their origins are in the CSP's connect-src (docker/security-headers.conf).
- */
-export const ORTHO_SOURCES: Record<OrthoSource, { url: (t: TileId) => string }> = {
-  // PNOA, IGN (Spain): WMTS, GoogleMapsCompatible. Outside Spain it returns a blurry
-  // low-resolution image, never white: the French photo decides the border.
-  pnoa: {
-    url: ({ z, x, y }) =>
-      `https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=${z}&TileRow=${y}&TileCol=${x}`,
-  },
-  // BD ORTHO, IGN (France), Géoplateforme: WMTS, Pseudo-Mercator (PM). Pure white
-  // outside France. WMTS has no rate limit (Géoplateforme terms).
-  geoplateforme: {
-    url: ({ z, x, y }) =>
-      `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`,
-  },
 };
 
 /**

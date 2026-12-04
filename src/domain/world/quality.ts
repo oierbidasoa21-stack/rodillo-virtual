@@ -39,6 +39,10 @@ export interface QualityPreset {
   maxTrees: number;
   /** Sides of each round tube of the rider's bike (T13): fewer on slower laptops. */
   riderSegments: number;
+  /** Level 3 orthophoto (phase 12): how far from the rider the zoom 18 blocks are drawn. */
+  orthoNearM: number;
+  /** …and the zoom 16 blocks. Each block is a 1024 px texture (4 MB on the graphics card). */
+  orthoMidM: number;
 }
 
 /** "Alta" is what the 3D view drew before there was a choice. */
@@ -59,6 +63,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     maxBuildings: 1_500,
     maxTrees: 6_000,
     riderSegments: 6,
+    orthoNearM: 500,
+    orthoMidM: 2_000,
   },
   medium: {
     shadows: true,
@@ -76,6 +82,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     maxBuildings: 4_000,
     maxTrees: 15_000,
     riderSegments: 10,
+    orthoNearM: 800,
+    orthoMidM: 3_000,
   },
   high: {
     shadows: true,
@@ -93,6 +101,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     maxBuildings: 10_000,
     maxTrees: 30_000,
     riderSegments: 16,
+    orthoNearM: 1200,
+    orthoMidM: 4_000,
   },
 };
 
