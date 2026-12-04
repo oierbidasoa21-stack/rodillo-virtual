@@ -1,0 +1,136 @@
+# Fase 12 — Paisaje real · nivel 3 con datos públicos de España y Francia (T21)
+
+Issue #30 (reescrita el 2026-12-03). Sustituye a las Photorealistic 3D Tiles de Google, que Google no da en el EEE (decisión del 2026-12-03 en `DECISIONES.md`). Sobre los niveles 1 y 2, cada tramo de la ruta usa los datos públicos de su país: España (IGN, Catastro y catastros forales) y Francia (IGN, Géoplateforme). Fuera de los dos, el paisaje sigue como hasta ahora: AWS, EOX y OSM.
+
+Este documento recoge la **comprobación de servicios** (2026-12-04) y el **plan**. No hay código todavía.
+
+## Comprobación de servicios (2026-12-04)
+
+Cómo se comprobó:
+
+- **Desde el contenedor**, con `curl` y una cabecera `Origin` como la de GitHub Pages: respuesta, tamaño y cabeceras CORS.
+- **Desde Chrome headless**: una página en blanco servida en `localhost` lee con `fetch` una muestra de cada servicio. **Los 8 servicios se leen desde otro origen**, y el proxy del contenedor no cortó ninguno.
+- **Licencias y límites**, leídos en las páginas oficiales.
+- **Lugares de prueba**: Irún, Bera, Urrugne y Hendaya, como coordenadas sueltas, más Madrid para el Catastro. No se usó ninguna ruta del usuario.
+
+### España
+
+| Fuente                                    | Servicio                                                                                                                                      | Formato y teselado                                                                                                                                                                                                                  | CORS | Muestra                                                                                                                                                                             |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ortofoto PNOA** (IGN)                   | WMTS `https://www.ign.es/wmts/pnoa-ma`, capa `OI.OrthoimageCoverage`                                                                          | JPEG 256 px, `GoogleMapsCompatible` (mismo esquema que la Fase 10). Responde hasta z20                                                                                                                                              | `*`  | z18: **13 KB** de media por tesela (15 teselas entre Irún y Bera)                                                                                                                   |
+| **MDT 5 m** (IGN)                         | WCS 2.0.1 `https://servicios.idee.es/wcs-inspire/mdt`, cobertura `Elevacion4258_5` (también `_25`, `_200`…)                                   | Recorte por latitud y longitud (`SUBSET=Lat(…)&SUBSET=Long(…)`). `GEOTIFFINT16`: GeoTIFF **sin comprimir**, metros enteros, 266 × 200 px para unos 0,97 km² (unos 5 m). También `application/asc`, que llega en `multipart/related` | `*`  | **~110 KB por km²**                                                                                                                                                                 |
+| **Edificios del Catastro** (DGC, INSPIRE) | WFS `https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx`, consulta directa con `typenames=bu:Building` o `bu:BuildingPart` y `bbox` en EPSG:25830 | Solo GML 3.2. El número de plantas va en `BuildingPart` (`numberOfFloorsAboveGround`)                                                                                                                                               | `*`  | Madrid centro, 300 × 300 m: `Building` 0,7 MB en 19 s; `BuildingPart` **2,6 MB en 10 s**. Sin cabecera `User-Agent` de navegador el servidor responde 400; el navegador ya la manda |
+| **Edificios de Navarra** (IDENA / RRTN)   | WFS `https://inspire.navarra.es/services/BU/wfs`, `BU:Building`                                                                               | **GeoJSON** (`outputFormat=application/json`), EPSG:25830. Lleva `heightAboveGround` (m), `numberOfFloorsAboveGround`, `currentUse` y año                                                                                           | `*`  | Bera, 0,5 km²: **249 edificios, 41 KB, 1 s**                                                                                                                                        |
+| **Edificios de Gipuzkoa** (DFG, b5m)      | WFS `https://b5m.gipuzkoa.eus/inspire/wfs/gipuzkoa_wfs_bu`, `bu-ext2d:Building`                                                               | Solo GML 3.2, EPSG:25830. **`heightAboveGround` viene a 0**; `numberOfFloorsAboveGround` sí (569 de 678)                                                                                                                            | `*`  | Irún centro, 0,5 km²: **678 edificios, 1,55 MB comprimido (6,8 MB GML), 16 s**                                                                                                      |
+
+**Hallazgo importante: el Catastro estatal no cubre Navarra ni el País Vasco.** En Irún (Gipuzkoa) y en Bera (Navarra) responde «No records founded». Esos territorios tienen catastro foral propio, y por eso se añaden los WFS de Navarra y Gipuzkoa. **Bizkaia y Araba no se han comprobado**: allí, de momento, edificios de OSM.
+
+### Francia (Géoplateforme, `data.geopf.fr`)
+
+| Fuente                     | Servicio                                                                                                        | Formato y teselado                                                                                                                                                      | CORS | Muestra                                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------- |
+| **Ortofoto** (BD ORTHO)    | WMTS `https://data.geopf.fr/wmts`, capa `ORTHOIMAGERY.ORTHOPHOTOS`, `TILEMATRIXSET=PM`                          | JPEG 256 px, Pseudo-Mercator (equivalente a `GoogleMapsCompatible`), hasta z19                                                                                          | `*`  | z18: **13 KB** de media (15 teselas entre Hendaya y Urrugne)                                                     |
+| **Relieve** (RGE ALTI)     | WMTS, capa `ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, `TILEMATRIXSET=WGS84G_6_14`, `FORMAT=image/x-bil;bits=32` | **No es Mercator**: rejilla geográfica (EPSG:4326). En el nivel 14, una tesela mide 0,011° × 0,011° (unos 0,9 × 1,2 km); 256 × 256 float32 (unos 4,8 × 3,5 m por píxel) | `*`  | **229 KB** por tesela con `deflate` (262 KB sin comprimir). Valores coherentes: −1 a 47 m en la costa de Urrugne |
+| **Edificios** (BD TOPO v3) | WFS `https://data.geopf.fr/wfs/ows`, `BDTOPO_V3:batiment`                                                       | **GeoJSON**. Recuadro en `CRS:84` (longitud, latitud); con `EPSG:4326` y latitud primero devuelve 0. Lleva `hauteur` (m), `nombre_d_etages`, `usage_1` y `nature`       | `*`  | Hendaya centro, 0,5 km²: **982 edificios (941 con altura), 112 KB, 1 s**                                         |
+| Altimetría puntual         | REST `https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json`                                     | JSON, hasta 5.000 puntos por petición                                                                                                                                   | `*`  | No hace falta si se usan las teselas BIL                                                                         |
+
+### Licencias, atribución y límites
+
+| Fuente                      | Licencia                                                                                                                                                                                                                                                                                                                                                           | Atribución exacta                                                                             | Límites                                                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| IGN España (PNOA, MDT)      | «compatible con CC-BY 4.0» ([aviso legal del IGN](https://www.ign.es/web/ign/portal/info-aviso-legal))                                                                                                                                                                                                                                                             | «© Instituto Geográfico Nacional de España»                                                   | Ninguno publicado. Se pedirá con poca concurrencia, como en la Fase 10                                                                                                         |
+| Catastro (DGC)              | [Licencia INSPIRE de la DGC (2016)](https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf): acceso «para uso propio del usuario titular de la licencia» o para productos de valor añadido transformados; **«no se autoriza la difusión, distribución o comercialización de la información original»**; no puede llamarse «cartografía catastral» | No fija texto; se citará «Dirección General del Catastro»                                     | «Se podrá suspender el servicio a cualquier usuario … cuando se detecte que su intensidad, frecuencia … vayan en detrimento» del resto                                         |
+| Navarra (SITNA)             | CC BY 4.0 ([aviso legal](https://geoportal.navarra.es/es/aviso-legal))                                                                                                                                                                                                                                                                                             | «Fuente de los datos: SITNA – Gobierno de Navarra», con la fecha de actualización             | Ninguno publicado                                                                                                                                                              |
+| Gipuzkoa (b5m)              | CC BY 4.0 ([lege-informazioa](https://b5m.gipuzkoa.eus/web5000/eu/lege-informazioa))                                                                                                                                                                                                                                                                               | Autoría con enlace a `https://b5m.gipuzkoa.eus` (texto de ejemplo: «b5m Gipuzkoa»)            | Ninguno publicado                                                                                                                                                              |
+| IGN Francia (Géoplateforme) | Licence Ouverte Etalab 2.0 por defecto ([CGU](https://cartes.gouv.fr/cgu/))                                                                                                                                                                                                                                                                                        | La fuente («IGN», como mínimo el nombre del concedente) y la fecha de la última actualización | WMTS: «Non soumis à limite d'usage». **WFS: 30 peticiones por segundo y por IP**; altimetría: 5 por segundo. Al pasarse, error 429 y bloqueo de 5 s (`retry-after`). Sin clave |
+
+Notas:
+
+- **Lo descargado vive solo en el navegador del usuario**, como en las fases 10 y 11. Así se cumple la licencia del Catastro: uso propio, sin redistribuir. **Nada de estos datos va al repo**: los tests usan respuestas inventadas.
+- **La CSP** abrirá `connect-src` a `https://www.ign.es`, `https://servicios.idee.es`, `https://ovc.catastro.meh.es`, `https://inspire.navarra.es`, `https://b5m.gipuzkoa.eus` y `https://data.geopf.fr`.
+- **El aviso de privacidad** listará estos servicios: sabrán qué zona se descarga, nunca la ruta.
+
+### Tamaño estimado por 40 km de ruta
+
+Supuestos:
+
+- ortofoto a z18 en una franja de ±250 m de la carretera y a z16 hasta ±1,5 km;
+- relieve fino hasta ±1 km; más allá, el relieve de la Fase 10 (hasta 25 km);
+- edificios hasta ±300 m.
+
+| Parte                                             | España                                                                                                                    | Francia                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Ortofoto z18 (±250 m, unas 1.800 teselas × 13 KB) | ~23 MB                                                                                                                    | ~23 MB                                                           |
+| Ortofoto z16 (±1,5 km, unas 600 teselas)          | ~11 MB                                                                                                                    | ~11 MB                                                           |
+| Relieve fino (±1 km, unos 80 km²)                 | ~9 MB (GeoTIFF Int16)                                                                                                     | ~17 MB transferidos; ~10 MB guardados como enteros en decímetros |
+| Edificios (±300 m, unos 24 km²)                   | Navarra y resto de España en zona rural: 1–3 MB. **Gipuzkoa o una ciudad grande con el Catastro: 10–30 MB y lento** (GML) | 1–3 MB                                                           |
+| **Total**                                         | **~45–75 MB**                                                                                                             | **~45–55 MB**                                                    |
+
+Es más que el nivel 1, pero va por ruta, una vez, y queda sin conexión. La franja de z18 se podrá ajustar con la calidad gráfica.
+
+## Diseño
+
+### Por país y por región
+
+- **`domain/geo/regions`** (con tests): a qué región pertenece un punto o una tesela. Las regiones son **Francia**, **España sin Navarra ni el País Vasco**, **Navarra**, **Gipuzkoa**, **Bizkaia y Araba** (edificios de OSM) y **otra**.
+- Usa un **polígono simplificado** de los límites, sacado de Natural Earth (dominio público), guardado en el repo (unos pocos KB, solo la zona de España y Francia) y con su fuente anotada.
+- **El contenido de la tesela no sirve para decidir**: PNOA sobre Francia no devuelve blanco, sino una imagen borrosa de baja resolución; la Géoplateforme sobre España sí devuelve blanco. Y el relieve francés HIGHRES también da valores sobre Irún (¿relleno?).
+- **Fuera de España y Francia** (o Andorra, Portugal…), el nivel 3 no se aplica a ese tramo.
+
+### En la frontera
+
+En una ruta que cruza de España a Francia:
+
+- **Ortofoto**: las teselas a menos de ~1 km del límite se piden a las dos fuentes y se componen con la máscara del polígono, cada mitad con la suya. El resto, solo con la de su país.
+- **Relieve**: a cada lado, el de su país. En una franja de ~50 m junto a la raya se mezclan los dos para que no haya escalón: los dos van referidos al nivel del mar, pero con redes distintas, y pueden diferir en decímetros.
+- **Edificios**: cada uno con su fuente, y un edificio se queda con el país en el que está su centro; así no se duplica. **Los de OSM se apartan donde hay datos oficiales**, para no duplicar con el nivel 2.
+- **La atribución** muestra las fuentes de los tramos descargados.
+
+### Formatos
+
+- **GeoTIFF Int16 del IGN**: un lector mínimo propio en `domain/` para TIFF sin comprimir (cabecera, tiras e `int16`), con tests. Sin dependencias.
+- **BIL del IGN francés**: `Float32Array` directa, sobre una rejilla geográfica distinta de la de Mercator.
+- **Los dos relieves** se pasan al mismo mosaico de alturas que ya usa la Fase 10, para que el terreno no cambie.
+- **GML de los catastros**: un lector de lo justo (planta, plantas, altura y uso) con `DOMParser` en el navegador, y la lógica de extracción pura en `domain/`.
+- **GeoJSON de Navarra y de la BD TOPO**: directo.
+- **Proyecciones**: EPSG:25830 (UTM 30N) a longitud y latitud en `domain/geo`, con un caso calculado a mano.
+
+### Altura de los edificios
+
+En este orden:
+
+1. la altura medida (`hauteur` en Francia, `heightAboveGround` en Navarra, si no es 0);
+2. plantas × 3 m (Gipuzkoa, Catastro);
+3. la estimación de la Fase 11.
+
+El **color y la fachada según el uso** (residencial, industrial, agrícola, religioso…) es la mejora apuntada en la Fase 11 y entra aquí.
+
+## Plan
+
+Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último `closes #30`):
+
+| Orden | Qué                                                                                                                                                                                                          |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | `domain/geo/regions` con el polígono simplificado y su fuente, y la elección de fuente por tesela y por punto. Proyección EPSG:25830. Tests                                                                  |
+| 2     | Ortofoto PNOA y Géoplateforme: franjas z18 y z16, composición en la frontera, caché como en la Fase 10, CSP, atribución y aviso. Respuestas inventadas en los tests y prueba real desde aquí                 |
+| 3     | Relieve fino: lector de GeoTIFF Int16, BIL float32, paso al mosaico de alturas, unión en la frontera y relieve de la Fase 10 fuera de la franja                                                              |
+| 4     | Edificios: BD TOPO, Navarra, Gipuzkoa y Catastro (lectores en `domain/` con respuestas inventadas), OSM de reserva, sin duplicados y con altura según el orden de arriba                                     |
+| 5     | Colores y fachadas según el uso (texturas propias en canvas), con el preset de calidad                                                                                                                       |
+| 6     | Interfaz: «Descargar paisaje real» dice qué niveles hay en cada tramo y el tamaño estimado; aviso de privacidad con los servicios; manual y capturas con rutas inventadas, una de ellas cruzando la frontera |
+| 7     | Cierre: prueba contra GitHub Pages; el coordinador prueba con la ruta real del usuario, que nunca va al repo                                                                                                 |
+
+## Criterios
+
+- Lint, tests y build en verde en cada PR. Lectores y proyecciones con casos calculados a mano.
+- **Ningún dato descargado ni ninguna ruta del usuario en el repo**: los tests usan respuestas inventadas.
+- La CSP solo abre los orígenes de la lista, y `fase14-csp.mjs` sin violaciones.
+- En una ruta inventada que cruza la frontera, cada lado con su fuente, sin escalones visibles en el relieve ni huecos en la ortofoto.
+- Fuera de España y Francia, el paisaje es el de los niveles 1 y 2, como ahora.
+- Se respetan los límites: el WFS francés por debajo de 30 peticiones por segundo, y poca concurrencia con los servidores españoles.
+- La atribución de cada fuente se ve en la vista 3D y en el manual.
+
+## Pendiente o por confirmar
+
+- **Bizkaia y Araba**: sus WFS de edificios no se han comprobado; de momento, OSM.
+- **Licencia completa del IGN** (el PDF de condiciones): se leyó el aviso legal, que da la atribución y dice que es compatible con CC BY 4.0, pero no el PDF.
+- **El relieve francés HIGHRES sobre España** da valores, pero su origen fuera de Francia no está documentado. En España se usa siempre el MDT del IGN.
