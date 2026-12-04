@@ -92,8 +92,9 @@ describe('level 3 sources for a box', () => {
     expect(s.buildings).toEqual(expect.arrayContaining(['catastro', 'navarra']));
   });
 
-  it('Bilbao: OpenStreetMap buildings until Bizkaia is checked', () => {
-    expect(level3Sources(around(-2.935, 43.263)).buildings).toEqual(['osm']);
+  it('Bilbao and Vitoria: their foral cadastres', () => {
+    expect(level3Sources(around(-2.935, 43.263)).buildings).toEqual(['bizkaia']);
+    expect(level3Sources(around(-2.672, 42.847)).buildings).toEqual(['araba']);
   });
 
   it('Lisbon: nothing, the landscape stays as levels 1 and 2', () => {
