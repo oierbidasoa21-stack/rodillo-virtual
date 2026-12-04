@@ -53,6 +53,12 @@ export default function LandscapeControl({ route }: { route: Route }) {
   const showToast = useUiStore((s) => s.showToast);
   const tiles = useMemo(() => landscapeTiles(route.points), [route]);
   const estimate = useMemo(() => estimateBytes(tiles), [tiles]);
+  // Level 3 orthophoto services this route needs (phase 12): Spain, France, both or none.
+  const ortho = useMemo(() => {
+    const layers = new Set(tiles.map((t) => t.layer));
+    return { pnoa: layers.has('pnoa'), geoplateforme: layers.has('geoplateforme') };
+  }, [tiles]);
+  const services = 3 + (ortho.pnoa ? 1 : 0) + (ortho.geoplateforme ? 1 : 0);
   const [asking, setAsking] = useState(false);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [askingOsm, setAskingOsm] = useState(false);
@@ -133,8 +139,9 @@ export default function LandscapeControl({ route }: { route: Route }) {
     return (
       <div className="landscape landscape-ask" role="group" aria-label="Descargar paisaje real">
         <p>
-          Se piden a tres servicios externos los datos de esta zona (unos <b>{toMb(estimate)}</b> de
-          imágenes, más los datos de OpenStreetMap):
+          Se piden a {services === 3 ? 'tres' : services === 4 ? 'cuatro' : 'cinco'} servicios
+          externos los datos de esta zona (unos <b>{toMb(estimate)}</b> de imágenes, más los datos
+          de OpenStreetMap):
         </p>
         <ul>
           <li>
@@ -144,6 +151,18 @@ export default function LandscapeControl({ route }: { route: Route }) {
             <b>Foto de satélite</b>: Sentinel-2 cloudless de EOX, con licencia CC BY-NC-SA 4.0 (solo
             uso no comercial).
           </li>
+          {ortho.pnoa && (
+            <li>
+              <b>Ortofoto de España</b> (junto a la carretera): PNOA del Instituto Geográfico
+              Nacional.
+            </li>
+          )}
+          {ortho.geoplateforme && (
+            <li>
+              <b>Ortofoto de Francia</b> (junto a la carretera): BD ORTHO del IGN francés
+              (Géoplateforme), Licence Ouverte 2.0.
+            </li>
+          )}
           <li>
             <b>Edificios, bosques, agua y carreteras</b>: OpenStreetMap, a través de Overpass API (
             <OsmCredit />
