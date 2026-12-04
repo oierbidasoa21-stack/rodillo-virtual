@@ -152,6 +152,7 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `realTerrain.ts` | Paisaje real (Fase 10): corrección de altura del GPX (mediana), suelo real fundido con la carretera, rejilla cercana y horizonte lejano; altura de la malla dibujada, sobre la que se apoyan los objetos de OpenStreetMap.                          |
 | `buildings.ts`   | Edificios de OpenStreetMap en una malla (Fase 11): planta extruida desde el suelo real más bajo, paredes y tejado plano; fuera los que no tienen relieve debajo o pisan la carretera.                                                               |
 | `osmNature.ts`   | Naturaleza y carreteras de OpenStreetMap (Fase 11): árboles solo dentro de los bosques (y los sueltos del mapa), agua plana o siguiendo la pendiente, carreteras y ríos como franjas sobre el terreno; sin túneles, puentes ni el tramo de la ruta. |
+| `orthoBlock.ts`  | Ortofoto del nivel 3 (Fase 12): bloque de 4 × 4 teselas sobre las mismas celdas del terreno real, un poco más alto, con su foto de 0 a 1; bloques cercanos al ciclista, el más cercano primero.                                                     |
 | `quality.ts`     | Niveles de calidad del 3D (baja, media y alta), también para el terreno real y su alcance.                                                                                                                                                          |
 
 **`plan/`** · puente con el agente entrenador
@@ -205,18 +206,19 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 ### `src/tiles/` — descarga y caché de teselas (Fase 10)
 
-| Archivo          | Para qué sirve                                                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `sources.ts`     | Direcciones de los servidores de teselas (relieve, satélite y mapa de calles, los únicos que admite la CSP) y su atribución. |
-| `download.ts`    | Descarga con pocas peticiones a la vez, progreso, cancelación y fallos sin inventar nada.                                    |
-| `cache.ts`       | Guardar, leer y borrar teselas en Cache Storage (`rodillo-virtual-tiles`), para usarlas sin conexión.                        |
-| `decode.ts`      | Pasar una tesela de relieve a alturas en el navegador.                                                                       |
-| `heights.ts`     | Leer de la caché las teselas de relieve de una ruta GPX ya descargadas; sin ninguna, la vista 3D es la de siempre.           |
-| `imagery.ts`     | Componer las fotos de satélite guardadas de una ruta en una imagen; donde falta una tesela, color neutro.                    |
-| `landscape.ts`   | Descargar el paisaje de una ruta (relieve y foto) y borrar sus teselas sin tocar las que usa otra ruta.                      |
-| `lineHeights.ts` | Alturas de un recorrido (ruta creada en el mapa) desde las teselas de relieve, que baja a la misma caché.                    |
-| `mapTiles.ts`    | Teselas del mapa de calles (capa OSM de EOX) en memoria, con pocas peticiones a la vez.                                      |
-| `csp.test.ts`    | Comprueba que `connect-src` de la CSP coincide con los servidores de teselas y el de rutas.                                  |
+| Archivo          | Para qué sirve                                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sources.ts`     | Direcciones de los servidores de teselas (relieve, satélite, ortofoto de España y Francia y mapa de calles, los únicos que admite la CSP) y su atribución. |
+| `download.ts`    | Descarga con pocas peticiones a la vez, progreso, cancelación y fallos sin inventar nada.                                                                  |
+| `cache.ts`       | Guardar, leer y borrar teselas en Cache Storage (`rodillo-virtual-tiles`), para usarlas sin conexión.                                                      |
+| `decode.ts`      | Pasar una tesela de relieve a alturas en el navegador.                                                                                                     |
+| `heights.ts`     | Leer de la caché las teselas de relieve de una ruta GPX ya descargadas; sin ninguna, la vista 3D es la de siempre.                                         |
+| `ortho.ts`       | Componer un bloque de ortofoto (Fase 12) desde la caché, con un borde transparente; en la frontera, la foto francesa y la española unidas píxel a píxel.   |
+| `imagery.ts`     | Componer las fotos de satélite guardadas de una ruta en una imagen; donde falta una tesela, color neutro.                                                  |
+| `landscape.ts`   | Descargar el paisaje de una ruta (relieve, foto y ortofoto) y borrar sus teselas sin tocar las que usa otra ruta.                                          |
+| `lineHeights.ts` | Alturas de un recorrido (ruta creada en el mapa) desde las teselas de relieve, que baja a la misma caché.                                                  |
+| `mapTiles.ts`    | Teselas del mapa de calles (capa OSM de EOX) en memoria, con pocas peticiones a la vez.                                                                    |
+| `csp.test.ts`    | Comprueba que `connect-src` de la CSP coincide con los servidores de teselas y el de rutas.                                                                |
 
 ### `src/sensors/` — sensores (Web Bluetooth y simulados)
 

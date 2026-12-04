@@ -125,6 +125,12 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
 | 6     | Interfaz: «Descargar paisaje real» dice qué niveles hay en cada tramo y el tamaño estimado; aviso de privacidad con los servicios; manual y capturas con rutas inventadas, una de ellas cruzando la frontera                                                                                         |
 | 7     | Cierre: prueba contra GitHub Pages; el coordinador prueba con la ruta real del usuario, que nunca va al repo                                                                                                                                                                                         |
 
+### Hecho
+
+- **1** (#155): regiones y EPSG:25830.
+- **2a** (#156): plan de la ortofoto, unión en la frontera, fuentes y CSP.
+- **2b**: la ortofoto se baja con el paisaje y se ve en 3D cerca del ciclista. Prueba real desde aquí con una ruta inventada de unos 3 km por la orilla del Bidasoa, de Irún hacia Hendaya (`pruebas/scripts/fase12-ortofoto.mjs`): aviso con cinco servicios y unos 12,7 MB, descarga en unos 20 s, 341 teselas de cada servicio, atribución con PNOA y BD ORTHO, caché vacía tras borrar, sin errores. Vista desde arriba (cámara alzada solo para la prueba): rotonda y campo de fútbol de Irún nítidos. A ras de suelo, el navegador sin GPU de la nube no tiene filtrado anisótropo y la foto se ve más borrosa que en Chrome con tarjeta gráfica.
+
 ## Criterios
 
 - Lint, tests y build en verde en cada PR. Lectores y proyecciones con casos calculados a mano.
