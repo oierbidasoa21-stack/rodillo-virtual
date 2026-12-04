@@ -1,4 +1,6 @@
 import type { LandscapeTile, TileLayer } from '../domain/geo/landscape';
+import type { TileId } from '../domain/geo/mercator';
+import type { OrthoSource } from '../domain/geo/regions';
 
 /**
  * Where each layer comes from. Only these two origins are allowed by the CSP
@@ -45,4 +47,35 @@ export const MAP_ATTRIBUTION = {
     href: 'https://www.openstreetmap.org/copyright',
   },
   rendering: { text: 'estilo © EOX::Maps', href: 'https://maps.eox.at/' },
+};
+
+/**
+ * Level 3 orthophoto services (phase 12), checked on 2026-12-04: both answer with
+ * `Access-Control-Allow-Origin: *`, and both use Web Mercator tiles like level 1.
+ * Their origins are in the CSP's connect-src (docker/security-headers.conf).
+ */
+export const ORTHO_SOURCES: Record<OrthoSource, { url: (t: TileId) => string }> = {
+  // PNOA, IGN (Spain): WMTS, GoogleMapsCompatible. Outside Spain it returns a blurry
+  // low-resolution image, never white: the French photo decides the border.
+  pnoa: {
+    url: ({ z, x, y }) =>
+      `https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=${z}&TileRow=${y}&TileCol=${x}`,
+  },
+  // BD ORTHO, IGN (France), Géoplateforme: WMTS, Pseudo-Mercator (PM). Pure white
+  // outside France. WMTS has no rate limit (Géoplateforme terms).
+  geoplateforme: {
+    url: ({ z, x, y }) =>
+      `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`,
+  },
+};
+
+/**
+ * Credit for each orthophoto service, as each licence asks (phase 12):
+ * IGN Spain wants exactly «© Instituto Geográfico Nacional de España»; the
+ * Géoplateforme's Licence Ouverte 2.0 wants the source and the date of the data's
+ * last update, which the app shows as the date it was downloaded.
+ */
+export const ORTHO_ATTRIBUTION: Record<OrthoSource, string> = {
+  pnoa: 'Ortofoto PNOA © Instituto Geográfico Nacional de España',
+  geoplateforme: 'Orthophotographie BD ORTHO © IGN (Géoplateforme), Licence Ouverte Etalab 2.0',
 };
