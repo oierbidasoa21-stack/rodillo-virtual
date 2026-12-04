@@ -57,8 +57,9 @@ src/
     fit/             # Codificador FIT propio (el SDK de Garmin, solo en los tests)
   sensors/           # Web Bluetooth: HR (0x180D), CSC (0x1816), Cycling Power (0x1818), FTMS (0x1826)
     simulated/       # Sensores simulados para desarrollar sin hardware (Ajustes → Desarrollo)
+  buildings/         # Descarga de los edificios oficiales (Fase 12)
   recording/         # Grabación a 1 Hz y exportación TCX y FIT
-  storage/           # Dexie: sesiones, historial, ajustes, rutas y la cola de sincronización
+  storage/           # Dexie: sesiones, historial, ajustes, rutas, paisajes y la cola de sincronización
   cloud/             # Supabase: configuración por variables, cliente con carga diferida
   audio/             # Pitidos y voz
   store/             # Stores de Zustand

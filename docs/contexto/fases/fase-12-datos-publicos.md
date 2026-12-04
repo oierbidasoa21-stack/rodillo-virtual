@@ -165,6 +165,13 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
   - El Catastro es lento en una ciudad grande porque da cada parte del edificio (con sus plantas). Se mantiene así: con el edificio entero no habría alturas. El aviso de la descarga lo dirá en el 4b.
   - Gipuzkoa ya da altura (estimada) además de plantas; en el estudio de servicios venía a 0.
   - Con el User-Agent «Mozilla/5.0» a secas, Araba no responde (el de un navegador sí).
+- **4b**: los edificios oficiales se bajan con el paisaje, se guardan en el navegador (Dexie v10, tabla `buildings`) y se dibujan con los de OSM sin duplicados. Prueba desde aquí con la ruta inventada del Bidasoa (`pruebas/scripts/fase12-edificios.mjs`):
+  - aviso con seis servicios y los edificios oficiales nombrados;
+  - **5.613 edificios** del Catastro de Gipuzkoa y la BD TOPO;
+  - en 3D en 6,6 s, con su atribución;
+  - al borrar, la tabla de edificios queda vacía, sin errores.
+  - Overpass no responde desde la nube, como ya se sabía: los edificios oficiales se dibujan igual, sin OSM.
+  - En una ciudad grande la descarga avisa, y un trozo de más de 12 MB o de más de 90 s se salta: ahí quedan los de OSM.
 
 ## Criterios
 
