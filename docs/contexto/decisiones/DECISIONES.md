@@ -299,3 +299,9 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
   - Cada tramo de la ruta usa los datos de su país; fuera de España y Francia se queda el paisaje de los niveles 1 y 2.
   - Sin clave ni tarjeta. Lo descargado se guarda y vale sin conexión, como en la Fase 10.
 - **Pendiente de comprobar antes del plan**: que cada servicio (España y Francia) se pueda usar desde una web pública (CORS y límites de uso), sus licencias y atribuciones, y el tamaño de descarga por ruta. El usuario ha pedido no lanzar todavía al agente.
+
+## 2026-12-04 — Fase 12 · Datos públicos (decisiones técnicas)
+
+- **Técnica · La raya exacta entre España y Francia la deciden los datos**: la Géoplateforme da blanco puro fuera de Francia y el MDT español da «sin dato» fuera de España. Los contornos de Natural Earth (dominio público) solo deciden a qué servicios preguntar, con margen, porque su frontera se desvía hasta ~2 km en el Bidasoa (deja Irún en Francia). Así no hace falta un polígono preciso ni datos de OSM para la frontera.
+- **Técnica · Región propia del Catastro estatal** (España sin Navarra ni el País Vasco, 3 km de margen): se le pregunta solo ahí. Cerca de los límites forales se pregunta a los dos catastros, porque una respuesta vacía cuesta poco.
+- **Técnica · EPSG:25830 con las series de Krüger** (4.º orden) en `domain/geo/utm.ts`, sin dependencias, comprobada contra PROJ al milímetro. `pyproj` y `shapely` solo se usaron fuera de la app: para los valores de referencia de los tests y en `tools/build-regions.py`.
