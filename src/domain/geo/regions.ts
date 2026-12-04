@@ -75,8 +75,12 @@ export function regionsInBox(
 
 export type OrthoSource = 'pnoa' | 'geoplateforme';
 export type ElevationSource = 'ign-es' | 'ign-fr';
-/** `osm` is the phase 11 fallback where no official building service covers the area. */
-export type BuildingSource = 'catastro' | 'navarra' | 'gipuzkoa' | 'bdtopo' | 'osm';
+/**
+ * Official building services: the state Catastro, the foral cadastres of Navarra,
+ * Gipuzkoa, Bizkaia and Araba, and the BD TOPO in France. Where none covers an area, the
+ * phase 11 OpenStreetMap buildings stay.
+ */
+export type BuildingSource = 'catastro' | 'navarra' | 'gipuzkoa' | 'bizkaia' | 'araba' | 'bdtopo';
 
 export interface Level3Sources {
   ortho: OrthoSource[];
@@ -101,8 +105,9 @@ export function level3Sources(
     if (regions.has('catastro')) out.buildings.push('catastro');
     if (regions.has('navarra')) out.buildings.push('navarra');
     if (regions.has('gipuzkoa')) out.buildings.push('gipuzkoa');
-    // Bizkaia and Araba: their services are still to be checked; OpenStreetMap meanwhile.
-    if (regions.has('bizkaia') || regions.has('araba')) out.buildings.push('osm');
+    // Bizkaia and Araba: checked in phase 12 step 4 (ArcGIS REST and GeoServer).
+    if (regions.has('bizkaia')) out.buildings.push('bizkaia');
+    if (regions.has('araba')) out.buildings.push('araba');
   }
   if (regions.has('fr')) {
     out.ortho.push('geoplateforme');
