@@ -8,6 +8,7 @@ import {
   tilesOnlyIn,
 } from './landscape';
 import { boxAround, tilesCovering } from './mercator';
+import { BIL_TILE_BYTES, MDT_CUT_BYTES } from './fineRelief';
 
 // An invented 3 km climb in a mountain area (no real route).
 const route = [
@@ -41,17 +42,28 @@ describe('landscape tiles', () => {
     const imagery = tiles.filter((t) => t.layer === 'imagery').length;
     const ortho = tiles.filter((t) => t.layer === 'pnoa' || t.layer === 'geoplateforme');
     const orthoBytes = ortho.reduce((s, t) => s + (t.tile.z === 18 ? 13_000 : 18_000), 0);
+    const fineBytes = count('ign-es', 15) * MDT_CUT_BYTES + count('ign-fr', 14) * BIL_TILE_BYTES;
     expect(estimateBytes(tiles)).toBe(
-      terrain * TILE_BYTES.terrain + imagery * TILE_BYTES.imagery + orthoBytes,
+      terrain * TILE_BYTES.terrain + imagery * TILE_BYTES.imagery + orthoBytes + fineBytes,
     );
-    // A short climb stays well under 15 MB with the orthophoto: worth asking about, not a surprise.
-    expect(estimateBytes(tiles)).toBeLessThan(15_000_000);
+    // A short climb stays under 25 MB with the orthophoto and the fine relief: worth
+    // asking about, not a surprise.
+    expect(estimateBytes(tiles)).toBeLessThan(25_000_000);
   });
 
   it('adds the level 3 orthophoto in the Pyrenees (Spain and France), at zooms 18 and 16', () => {
     // This invented climb sits on the border between Aragón and France: both services.
     expect(count('pnoa', 18) + count('geoplateforme', 18)).toBeGreaterThan(0);
     expect(count('pnoa', 16) + count('geoplateforme', 16)).toBeGreaterThan(0);
+  });
+
+  it('adds the fine relief of both countries in the Pyrenees, and none in the Alps', () => {
+    expect(count('ign-es', 15)).toBeGreaterThan(0);
+    expect(count('ign-fr', 14)).toBeGreaterThan(0);
+    const alps = route.map((p) => ({ lat: p.lat + 3.9, lon: p.lon + 11 }));
+    expect(landscapeTiles(alps).some((t) => t.layer === 'ign-es' || t.layer === 'ign-fr')).toBe(
+      false,
+    );
   });
 
   it('adds no orthophoto outside Spain and France (an invented climb in the Alps, Italy)', () => {

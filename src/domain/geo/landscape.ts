@@ -1,5 +1,7 @@
 import { type TileId, boxAround, tilesCovering } from './mercator';
+import { BIL_TILE_BYTES, MDT_CUT_BYTES, finePlan } from './fineRelief';
 import { ORTHO_TILE_BYTES, orthoPlan } from './ortho';
+import type { ElevationSource } from './regions';
 
 /**
  * What a real landscape covers: a detailed area near the route and a coarse
@@ -24,13 +26,17 @@ export const TILE_BYTES = { terrain: 150_000, imagery: 20_000 } as const;
 
 /**
  * Layers of a landscape: level 1 heights and satellite photo, and the level 3
- * orthophoto of Spain (PNOA) and France (Géoplateforme) along the road (phase 12).
+ * orthophoto of Spain (PNOA) and France (Géoplateforme) and fine relief of Spain
+ * (`ign-es`: a cut per zoom 15 Mercator tile) and France (`ign-fr`: its own
+ * geographic tiles) along the road (phase 12).
  */
-export type TileLayer = keyof typeof TILE_BYTES | 'pnoa' | 'geoplateforme';
+export type TileLayer = keyof typeof TILE_BYTES | 'pnoa' | 'geoplateforme' | ElevationSource;
 
 /** Rough size of one tile of a layer at a zoom. */
 export function tileBytes(layer: TileLayer, z: number): number {
   if (layer === 'terrain' || layer === 'imagery') return TILE_BYTES[layer];
+  if (layer === 'ign-es') return MDT_CUT_BYTES;
+  if (layer === 'ign-fr') return BIL_TILE_BYTES;
   return ORTHO_TILE_BYTES[z] ?? 15_000;
 }
 
@@ -60,6 +66,11 @@ export function landscapeTiles(points: readonly { lat: number; lon: number }[]):
   // Level 3 (phase 12): the orthophoto bands along the road, only in Spain and France.
   for (const o of orthoPlan(points)) {
     for (const source of o.sources) add(source, [o.tile]);
+  }
+  // Level 3 fine relief (phase 12): a Spanish cut per tile, and the French tiles each needs.
+  for (const f of finePlan(points)) {
+    if (f.sources.includes('ign-es')) add('ign-es', [f.tile]);
+    add('ign-fr', f.bil);
   }
   return out;
 }

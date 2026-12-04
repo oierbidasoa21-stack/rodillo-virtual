@@ -28,7 +28,7 @@ import { useRealHeights } from './useRealHeights';
 import { useRoutesStore } from '../../store/routesStore';
 import { OSM_ATTRIBUTION } from '../../osm/overpass';
 import type { OrthoSource } from '../../domain/geo/regions';
-import { ORTHO_ATTRIBUTION, TILE_ATTRIBUTION_SHORT } from '../../tiles/sources';
+import { ORTHO_ATTRIBUTION, RELIEF_ATTRIBUTION, TILE_ATTRIBUTION_SHORT } from '../../tiles/sources';
 
 interface Props {
   route: Route;
@@ -206,6 +206,13 @@ export default function World3D({
               {' · '}
               {ORTHO_ATTRIBUTION[s]}
               {s === 'geoplateforme' && landscapeDate ? `, datos de ${landscapeDate}` : ''}
+            </span>
+          ))}
+          {real.fineSources.map((s) => (
+            <span key={s}>
+              {' · '}
+              {RELIEF_ATTRIBUTION[s]}
+              {s === 'ign-fr' && landscapeDate ? `, datos de ${landscapeDate}` : ''}
             </span>
           ))}
           {osm && (

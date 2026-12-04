@@ -42,6 +42,8 @@ export const BIL_TILE_DEG = 360 / 2 ** (FINE.bilLevel + 1);
  * travels deflated, about 229 KB (262 KB once stored).
  */
 export const BIL_TILE_BYTES = 230_000;
+/** A Spanish cut for one zoom 15 tile at 43°: about 248 × 181 pixels of 2 bytes. */
+export const MDT_CUT_BYTES = 95_000;
 
 /** The French BIL tile (column x, row y) that holds a point: x from 180° W, y from 90° N. */
 export function bilTileAt(lon: number, lat: number): TileId {

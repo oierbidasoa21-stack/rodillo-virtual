@@ -66,8 +66,9 @@ export const TILE_SOURCES: Record<TileLayer, { url: (t: LandscapeTile['tile']) =
     url: ({ z, x, y }) =>
       `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`,
   },
-  // Level 3 orthophoto (phase 12).
+  // Level 3 orthophoto and fine relief (phase 12).
   ...ORTHO_SOURCES,
+  ...RELIEF_SOURCES,
 };
 
 export const tileUrl = (t: LandscapeTile) => TILE_SOURCES[t.layer].url(t.tile);
