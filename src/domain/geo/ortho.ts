@@ -135,6 +135,9 @@ export interface OrthoBlock {
   tiles: OrthoTile[];
 }
 
+/** Key of an orthophoto block: zoom, block column and row (also for sharing its texture). */
+export const orthoBlockKey = (b: Pick<OrthoBlock, 'z' | 'bx' | 'by'>) => `${b.z}/${b.bx}/${b.by}`;
+
 /** Groups tiles into square blocks of `ORTHO.blockTiles` a side, per zoom. */
 export function orthoBlocks(plan: readonly OrthoTile[]): OrthoBlock[] {
   const blocks = new Map<string, OrthoBlock>();

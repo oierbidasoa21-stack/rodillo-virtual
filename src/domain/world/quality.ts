@@ -43,6 +43,10 @@ export interface QualityPreset {
   orthoNearM: number;
   /** …and the zoom 16 blocks. Each block is a 1024 px texture (4 MB on the graphics card). */
   orthoMidM: number;
+  /** Fine ground (phase 12, 3c): how far from the rider its blocks are drawn… */
+  fineGroundM: number;
+  /** …and cells per side of each block of about 450 m (64: about 7 m). */
+  fineGroundCells: number;
 }
 
 /** "Alta" is what the 3D view drew before there was a choice. */
@@ -65,6 +69,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     riderSegments: 6,
     orthoNearM: 500,
     orthoMidM: 2_000,
+    fineGroundM: 400,
+    fineGroundCells: 32,
   },
   medium: {
     shadows: true,
@@ -84,6 +90,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     riderSegments: 10,
     orthoNearM: 800,
     orthoMidM: 3_000,
+    fineGroundM: 600,
+    fineGroundCells: 48,
   },
   high: {
     shadows: true,
@@ -103,6 +111,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     riderSegments: 16,
     orthoNearM: 1200,
     orthoMidM: 4_000,
+    fineGroundM: 900,
+    fineGroundCells: 64,
   },
 };
 
