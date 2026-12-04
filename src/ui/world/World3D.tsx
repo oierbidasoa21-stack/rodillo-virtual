@@ -10,6 +10,7 @@ import WorldHorizon from './WorldHorizon';
 import WorldOsmNature from './WorldOsmNature';
 import WorldPosts from './WorldPosts';
 import WorldRealHorizon from './WorldRealHorizon';
+import WorldOrtho from './WorldOrtho';
 import WorldRealTerrain from './WorldRealTerrain';
 import WorldRider, { type RiderMotion } from './WorldRider';
 import WorldRoad from './WorldRoad';
@@ -24,8 +25,10 @@ import { LIGHTING } from './sun';
 import type { TimeOfDay } from './timeOfDay';
 import { useOsmFeatures } from './useOsmFeatures';
 import { useRealHeights } from './useRealHeights';
+import { useRoutesStore } from '../../store/routesStore';
 import { OSM_ATTRIBUTION } from '../../osm/overpass';
-import { TILE_ATTRIBUTION_SHORT } from '../../tiles/sources';
+import type { OrthoSource } from '../../domain/geo/regions';
+import { ORTHO_ATTRIBUTION, TILE_ATTRIBUTION_SHORT } from '../../tiles/sources';
 
 interface Props {
   route: Route;
@@ -62,6 +65,13 @@ export default function World3D({
   const real = useRealHeights(route);
   // OpenStreetMap objects saved with that landscape (phase 11), if any.
   const osm = useOsmFeatures(route, !!real);
+  // Level 3 orthophoto services drawn so far (phase 12), for their credit.
+  const [orthoSources, setOrthoSources] = useState<OrthoSource[]>([]);
+  // The Géoplateforme's licence asks for the date of the data: the day it was downloaded.
+  const downloadedAtMs = useRoutesStore((s) => s.landscapes[route.id]?.downloadedAtMs);
+  const landscapeDate = downloadedAtMs
+    ? new Date(downloadedAtMs).toLocaleDateString('es-ES')
+    : null;
   const [nearGrid, setNearGrid] = useState<RealGrid | null>(null);
   const farM = real ? preset.realFarM : preset.farM;
   const fogEndM = real ? preset.realFogEndM : preset.fogEndM;
@@ -131,6 +141,18 @@ export default function World3D({
               onGrid={setNearGrid}
             />
             {nearGrid && <WorldRealHorizon route={route} path={path} rh={real} near={nearGrid} />}
+            {nearGrid && (
+              <WorldOrtho
+                route={route}
+                path={path}
+                rh={real}
+                grid={nearGrid}
+                motion={motion}
+                nearM={preset.orthoNearM}
+                midM={preset.orthoMidM}
+                onSources={setOrthoSources}
+              />
+            )}
             {osm && nearGrid && (
               <WorldBuildings
                 features={osm}
@@ -179,6 +201,13 @@ export default function World3D({
       {real && (
         <p className="world-attribution">
           {TILE_ATTRIBUTION_SHORT}
+          {orthoSources.map((s) => (
+            <span key={s}>
+              {' · '}
+              {ORTHO_ATTRIBUTION[s]}
+              {s === 'geoplateforme' && landscapeDate ? `, datos de ${landscapeDate}` : ''}
+            </span>
+          ))}
           {osm && (
             <>
               {' · '}
