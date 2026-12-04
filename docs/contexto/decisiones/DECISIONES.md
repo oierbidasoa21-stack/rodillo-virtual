@@ -325,3 +325,8 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · Objetos sobre la malla fina** donde puede dibujarse, en los mismos triángulos. Las alturas de sus vértices se guardan, porque los objetos vecinos comparten vértices.
 - **Técnica · Alcance de la malla fina: 400, 600 y 900 m** (32, 48 y 64 celdas por bloque). Con 1,2 km eran 34 bloques y unos 390.000 triángulos más; el detalle de 7 m solo se aprecia de cerca.
 - **Técnica · Sin suavizar los escalones de 1 m del MDT** por ahora: no se ven en las pruebas. Se revisa con la ruta real del usuario.
+- **Técnica · El paso 4 (edificios) se parte en 4a y 4b**, como el 2 y el 3: 4a deja lectores, plan, URL y CSP sin nada visible; 4b, la descarga, el guardado, los duplicados y el dibujo.
+- **Técnica · Los edificios oficiales se leen como si fueran de OSM** (`OsmAreaFeature` con `building`, `height` y `building:levels`): así los dibuja el mismo código de la Fase 11, con su regla de altura (medida, luego plantas × 3 m, luego la típica, marcada como aproximada). El id lleva el servicio delante.
+- **Técnica · GML leído con expresiones regulares por miembro, en `domain/`**, no con `DOMParser`: el formato de cada servicio es fijo, se prueba en Node y es rápido (21 MB en 142 ms).
+- **Técnica · Partes del Catastro (`BuildingPart`), no el edificio entero**: solo las partes llevan plantas, y un bloque con torre conserva su forma. Se dejan fuera las partes sin plantas sobre rasante (patios, sótanos). Cuesta más en ciudad grande (21 MB y 70 s por tesela en el centro de Madrid).
+- **Técnica · Bizkaia y Araba con sus servicios forales** (comprobados el 2026-12-04, CC BY), en vez de OSM.

@@ -156,6 +156,13 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `orthoBlock.ts`  | Ortofoto del nivel 3 (Fase 12): bloque de 4 × 4 teselas sobre las mismas celdas del terreno real, un poco más alto, con su foto de 0 a 1; bloques cercanos al ciclista, el más cercano primero.                                                                                 |
 | `quality.ts`     | Niveles de calidad del 3D (baja, media y alta), también para el terreno real y su alcance.                                                                                                                                                                                      |
 
+**`buildings/`** · edificios oficiales (Fase 12)
+
+| Archivo       | Para qué sirve                                                                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `official.ts` | Qué servicio pedir en cada tramo (Catastro, Navarra, Gipuzkoa, Bizkaia, Araba o BD TOPO), por teselas z15 a ±300 m, sus URL, páginas y atribución. |
+| `parse.ts`    | Leer sus respuestas (GML o GeoJSON) como edificios de OSM: planta, altura, plantas y uso.                                                          |
+
 **`plan/`** · puente con el agente entrenador
 
 | Archivo           | Para qué sirve                                                                      |
