@@ -172,6 +172,7 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
   - al borrar, la tabla de edificios queda vacía, sin errores.
   - Overpass no responde desde la nube, como ya se sabía: los edificios oficiales se dibujan igual, sin OSM.
   - En una ciudad grande la descarga avisa, y un trozo de más de 12 MB o de más de 90 s se salta: ahí quedan los de OSM.
+- **5**: colores y fachadas según el uso. Cada edificio toma de su uso (oficial o de OSM) un color de pared, uno de tejado y un dibujo de fachada: ventanas por planta, chapa o liso. Las texturas son propias, dibujadas en canvas en grises y teñidas con el color del edificio, de 128 px en calidad media y 256 px en alta; en baja, sin texturas. Las ventanas van una cada 3,5 m y por planta, y la planta mide la altura entre el número de plantas cuando las dos son datos. Comprobado en 3D con la ruta inventada del Bidasoa (`pruebas/capturas/fase12-fachadas-3d.png`).
 
 ## Criterios
 

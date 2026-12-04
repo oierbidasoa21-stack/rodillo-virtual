@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildingHeight, parseMetres } from '../osm/buildingHeight';
 import type { OsmFeature } from '../osm/types';
+import { BAY_M, FLOOR_M, buildingClass, buildingStyle, floorHeightM } from './buildingStyle';
 import { type BuildingOptions, buildingsMesh } from './buildings';
 
 describe('building height from OSM tags', () => {
@@ -143,5 +144,55 @@ describe('buildings mesh', () => {
     );
     expect(m.stats).toMatchObject({ drawn: 1, overLimit: 1 });
     expect(Math.max(...Array.from(m.positions.filter((_, i) => i % 3 === 0)))).toBeLessThan(20);
+  });
+});
+
+describe('building look by use (phase 12)', () => {
+  it('classes the uses of the official services and of OpenStreetMap', () => {
+    expect(buildingClass({ building: 'residential' })).toBe('residential');
+    expect(buildingClass({ building: 'apartments' })).toBe('residential');
+    expect(buildingClass({ building: 'farm_auxiliary' })).toBe('agricultural');
+    expect(buildingClass({ building: 'warehouse' })).toBe('industrial');
+    expect(buildingClass({ building: 'church' })).toBe('religious');
+    expect(buildingClass({ building: 'yes' })).toBe('other');
+  });
+
+  it('gives each class its façade, a terracotta roof to houses and the same look every time', () => {
+    const home = buildingStyle({ building: 'house' }, 0.3);
+    expect(home.pattern).toBe('windows');
+    // Terracotta: much more red than blue.
+    expect(home.roof[0] - home.roof[2]).toBeGreaterThan(0.25);
+    expect(buildingStyle({ building: 'industrial' }, 0.3).pattern).toBe('panels');
+    expect(buildingStyle({ building: 'shed' }, 0.3).pattern).toBe('plain');
+    expect(buildingStyle({ building: 'house' }, 0.3)).toEqual(home);
+  });
+
+  it('fits the floors to the data: 18 m over 6 floors gives 3 m; nonsense falls back to 3 m', () => {
+    expect(floorHeightM({ 'building:levels': '5' }, 17.5)).toBeCloseTo(3.5, 6);
+    expect(floorHeightM({ 'building:levels': '1' }, 40)).toBe(FLOOR_M);
+    expect(floorHeightM({}, 12)).toBe(FLOOR_M);
+  });
+
+  it('maps façades in bays and floors, and splits roofs and patterns into groups', () => {
+    // A 4-floor block of flats of 12 m: 4 floors of 3 m, walls ~11.1 m long (3.18 bays).
+    const m = buildingsMesh(
+      [house('f1', 0, 0, { building: 'apartments', height: '12', 'building:levels': '4' })],
+      opts({ groundAt: () => 100 }),
+    );
+    expect(m.uvs.length).toBe((m.positions.length / 3) * 2);
+    // Top of the first wall: v = 12 / 3 = 4 floors; its far end: u = 11.12 / 3.5 bays.
+    let maxU = 0;
+    let maxV = -Infinity;
+    for (let i = 0; i < 16; i++) {
+      maxU = Math.max(maxU, m.uvs[2 * i]!);
+      maxV = Math.max(maxV, m.uvs[2 * i + 1]!);
+    }
+    expect(maxV).toBeCloseTo(4, 4);
+    expect(maxU).toBeCloseTo((4 * SIDE_M) / BAY_M, 1);
+    // Roof first (2 triangles), then the windows (8 triangles): the groups cover every index.
+    expect(m.groups).toEqual([
+      { start: 0, count: 6, materialIndex: 0 },
+      { start: 6, count: 24, materialIndex: 1 },
+    ]);
   });
 });

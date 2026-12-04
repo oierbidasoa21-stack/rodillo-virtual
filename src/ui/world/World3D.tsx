@@ -217,6 +217,7 @@ export default function World3D({
                 grid={nearGrid}
                 fineAt={fine?.at}
                 maxBuildings={preset.maxBuildings}
+                facadeTexturePx={preset.facadeTexturePx}
               />
             )}
             {ground && nearGrid && (
