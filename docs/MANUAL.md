@@ -350,7 +350,7 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 
    ![Tarjeta de una ruta GPX con el paisaje real por descargar](manual/16-paisaje-ruta.png)
 
-2. Sale un aviso antes de descargar nada. Los datos se piden a **tres servicios externos**: AWS Terrain Tiles (relieve), EOX (foto de satélite Sentinel-2 cloudless) y Overpass API (datos de OpenStreetMap). Si la ruta pasa por España o por Francia se suman la ortofoto y el relieve fino de su instituto geográfico: el PNOA y el MDT de 5 m del Instituto Geográfico Nacional, y la BD ORTHO y el RGE ALTI del IGN francés (Géoplateforme); cerca de la frontera, los dos. El aviso dice cuántos servicios son y cuánto ocupa. Los de imágenes **sabrán qué zona pides**. A Overpass se le envía el **trazado simplificado** de la ruta (unos 100 puntos, sin alturas ni horas) para pedir solo lo que hay cerca. **Tu archivo GPX no sale nunca del navegador.** Pulsa **Descargar** o **Cancelar**.
+2. Sale un aviso antes de descargar nada. Los datos se piden a **tres servicios externos**: AWS Terrain Tiles (relieve), EOX (foto de satélite Sentinel-2 cloudless) y Overpass API (datos de OpenStreetMap). Si la ruta pasa por España o por Francia se suman la ortofoto y el relieve fino de su instituto geográfico: el PNOA y el MDT de 5 m del Instituto Geográfico Nacional, y la BD ORTHO y el RGE ALTI del IGN francés (Géoplateforme); cerca de la frontera, los dos. También los **edificios oficiales** del territorio (el Catastro o el catastro foral en España, la BD TOPO en Francia). El aviso dice cuántos servicios son y cuánto ocupa. Los de imágenes **sabrán qué zona pides**. A Overpass se le envía el **trazado simplificado** de la ruta (unos 100 puntos, sin alturas ni horas) para pedir solo lo que hay cerca. **Tu archivo GPX no sale nunca del navegador.** Pulsa **Descargar** o **Cancelar**.
 
    ![Aviso antes de descargar el paisaje real](manual/17-paisaje-aviso.png)
 
@@ -368,11 +368,12 @@ En España y Francia, cerca de la carretera la foto de satélite se cambia por l
 
 Hasta 1 km de la carretera, el **relieve** también es el fino de España o de Francia (unos 3,5 m por píxel, en vez de unos 30 m), y a partir de ahí se funde poco a poco con el de siempre. Cerca de la frontera manda el modelo español, que llega varios km dentro de Francia; más allá, el francés. Cerca del ciclista el suelo se dibuja con ese detalle, en trozos de unos 450 m con celdas de 7 a 14 m según la calidad, que aparecen a medida que avanzas; más lejos, con las celdas de siempre (de 15 a 85 m según el tamaño de la ruta). Edificios, árboles y agua se apoyan en el suelo fino donde lo hay.
 
-5. Si la zona tiene **edificios** en OpenStreetMap, salen en 3D sobre el relieve: su planta real, con paredes y tejado plano.
+5. Los **edificios** salen en 3D sobre el relieve: su planta real, con paredes y tejado plano. En España y Francia, hasta 300 m de la carretera, son los **oficiales** de cada territorio: el Catastro, los catastros forales de Navarra, Gipuzkoa, Bizkaia y Álava, o la BD TOPO del IGN francés; la tarjeta de la ruta dice cuántos son y de dónde. En el resto, y donde un servicio oficial no respondió, son los de OpenStreetMap. Un edificio que está en los dos se dibuja una sola vez, el oficial.
 
 ![Vista 3D con los edificios de OpenStreetMap a los lados de la carretera (pueblo inventado para la captura)](manual/24-edificios-3d.png)
 
-- **Altura:** la que diga OpenStreetMap (`height`); si no, el número de plantas × 3 m (`building:levels`); y si no hay ninguna de las dos, una altura típica de su tipo (casa 6 m, nave 8 m, iglesia 14 m…), que es **aproximada**. Los tejados son planos porque OpenStreetMap casi nunca dice su forma.
+- **Altura:** la medida (la BD TOPO francesa, Navarra y Álava la dan; la de Gipuzkoa es estimada) o la que diga OpenStreetMap (`height`); si no, el número de plantas × 3 m (el Catastro y Bizkaia dan las plantas de cada edificio, o de cada parte); y si no hay ninguna de las dos, una altura típica de su tipo (casa 6 m, nave 8 m, iglesia 14 m…), que es **aproximada**.
+- **Descarga de los edificios oficiales:** se piden por trozos de algo menos de 1 km², dos a la vez. En el centro de una ciudad grande el Catastro es lento (más de un minuto por trozo): la descarga avisa. Si un trozo pasa de 12 MB o tarda más de 90 s, ahí se quedan los de OpenStreetMap, y **Completar** vuelve a pedir los edificios si alguno falló. Los tejados son planos porque OpenStreetMap casi nunca dice su forma.
 - **Lo que no se dibuja:** un edificio sin relieve real debajo (no se inventa el suelo) o uno por el que pasa la carretera del GPX (suele ser un desfase del GPS o del mapa). Tampoco los de más de 600 m de la ruta.
 - **Calidad del 3D:** como mucho 1500 edificios en baja, 4000 en media y 10 000 en alta, siempre los más cercanos a la carretera.
 
@@ -390,7 +391,7 @@ Lo que conviene saber:
 - **No se inventa nada.** Con paisaje real no hay árboles, rocas ni montañas inventados: lo que ves es la foto y, encima, lo que tiene OpenStreetMap (edificios, bosques, agua y carreteras). Donde falta una tesela, ese trozo usa el suelo de siempre (sin relieve) o un color neutro (sin foto).
 - **Sin conexión.** Lo descargado se guarda en este navegador y sirve sin conexión.
 - **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto, hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta), cuántos edificios y árboles se dibujan, hasta dónde se ve la ortofoto (la más fina hasta 500, 800 o 1200 m del ciclista; la otra hasta 2, 3 o 4 km) y hasta dónde llega el suelo fino (400, 600 o 900 m, con celdas de unos 14, 9 o 7 m).
-- **Borrar paisaje** quita lo descargado de esa ruta, también los datos de OpenStreetMap. Al borrar la ruta también se borra su paisaje. Las teselas que comparte con otra ruta que también tiene paisaje se quedan.
+- **Borrar paisaje** quita lo descargado de esa ruta, también los datos de OpenStreetMap y los edificios oficiales. Al borrar la ruta también se borra su paisaje. Las teselas que comparte con otra ruta que también tiene paisaje se quedan.
 - **Atribución.** Mientras se ve el paisaje real, abajo a la derecha sale de dónde vienen los datos, como piden sus licencias:
   - Relieve: AWS Terrain Tiles (Mapzen), con datos de SRTM, NED, ETOPO1 y otras fuentes públicas.
   - Imagen: Sentinel-2 cloudless 2024 de EOX IT Services GmbH (s2maps.eu), con datos modificados de Copernicus Sentinel (2024). Licencia **CC BY-NC-SA 4.0: solo uso no comercial**. Para uso personal vale; para cualquier uso comercial habría que cambiar de fuente.
@@ -398,7 +399,8 @@ Lo que conviene saber:
   - Ortofoto de Francia: **BD ORTHO © IGN (Géoplateforme)**, Licence Ouverte Etalab 2.0, con la fecha en que se descargó.
   - Relieve fino de España: **MDT05 © Instituto Geográfico Nacional de España**.
   - Relieve fino de Francia: **RGE ALTI © IGN (Géoplateforme)**, Licence Ouverte Etalab 2.0, con la fecha en que se descargó.
-  - Las dos ortofotos solo salen en la atribución cuando se ha dibujado alguna de sus imágenes; los dos relieves, cuando hay datos suyos en la ruta.
+  - Edificios oficiales: «Dirección General del Catastro», «Fuente de los datos: SITNA – Gobierno de Navarra», «b5m Gipuzkoa» (CC BY 4.0), «Diputación Foral de Bizkaia» (CC BY), «Diputación Foral de Álava» (CC BY 4.0) y «Bâtiments BD TOPO © IGN (Géoplateforme)», Licence Ouverte Etalab 2.0, con la fecha de descarga. Los datos del Catastro son para uso propio: se quedan en tu navegador y no se comparten.
+  - Las dos ortofotos solo salen en la atribución cuando se ha dibujado alguna de sus imágenes; los dos relieves y los edificios, cuando hay datos suyos en la ruta.
   - Edificios, bosques, agua y carreteras: **© colaboradores de OpenStreetMap**, con licencia ODbL ([openstreetmap.org/copyright](https://www.openstreetmap.org/copyright)), consultados con Overpass API. Sale en la tarjeta de la ruta y, en la vista 3D, al final de la atribución, con enlace.
 
 El relieve fino y los edificios oficiales de España y Francia están planificados en la Fase 12 del [`ROADMAP`](ROADMAP.md).

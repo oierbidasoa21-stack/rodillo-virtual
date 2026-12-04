@@ -32,10 +32,13 @@ import { createFineMask } from './fineMask';
 import { LIGHTING } from './sun';
 import type { MosaicTexture } from './useMosaicTexture';
 import type { TimeOfDay } from './timeOfDay';
+import { useOfficialBuildings } from './useOfficialBuildings';
 import { useOsmFeatures } from './useOsmFeatures';
 import { useRealHeights } from './useRealHeights';
 import { useRoutesStore } from '../../store/routesStore';
 import { OSM_ATTRIBUTION } from '../../osm/overpass';
+import { BUILDING_ATTRIBUTION } from '../../domain/buildings/official';
+import { mergeBuildings } from '../../domain/buildings/merge';
 import type { OrthoSource } from '../../domain/geo/regions';
 import { ORTHO_ATTRIBUTION, RELIEF_ATTRIBUTION, TILE_ATTRIBUTION_SHORT } from '../../tiles/sources';
 
@@ -74,6 +77,14 @@ export default function World3D({
   const real = useRealHeights(route);
   // OpenStreetMap objects saved with that landscape (phase 11), if any.
   const osm = useOsmFeatures(route, !!real);
+  // Official buildings saved with it (phase 12): they replace OpenStreetMap's where both
+  // have one, so nothing is drawn twice.
+  const official = useOfficialBuildings(route, !!real);
+  const ground = useMemo(
+    () => (official ? mergeBuildings(official, osm ?? []) : osm),
+    [official, osm],
+  );
+  const buildingSources = useRoutesStore((s) => s.landscapes[route.id]?.buildings?.sources);
   // Level 3 orthophoto services drawn so far (phase 12), for their credit.
   const [orthoSources, setOrthoSources] = useState<OrthoSource[]>([]);
   // The Géoplateforme's licence asks for the date of the data: the day it was downloaded.
@@ -198,9 +209,9 @@ export default function World3D({
                 cells={preset.fineGroundCells}
               />
             )}
-            {osm && nearGrid && (
+            {ground && nearGrid && (
               <WorldBuildings
-                features={osm}
+                features={ground}
                 index={index}
                 rh={real}
                 grid={nearGrid}
@@ -208,9 +219,9 @@ export default function World3D({
                 maxBuildings={preset.maxBuildings}
               />
             )}
-            {osm && nearGrid && (
+            {ground && nearGrid && (
               <WorldOsmNature
-                features={osm}
+                features={ground}
                 path={path}
                 index={index}
                 rh={real}
@@ -262,6 +273,14 @@ export default function World3D({
               {s === 'ign-fr' && landscapeDate ? `, datos de ${landscapeDate}` : ''}
             </span>
           ))}
+          {official &&
+            buildingSources?.map((s) => (
+              <span key={s}>
+                {' · '}
+                {BUILDING_ATTRIBUTION[s]}
+                {s === 'bdtopo' && landscapeDate ? `, datos de ${landscapeDate}` : ''}
+              </span>
+            ))}
           {osm && (
             <>
               {' · '}

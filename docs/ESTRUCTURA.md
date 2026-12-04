@@ -162,6 +162,7 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `official.ts` | Qué servicio pedir en cada tramo (Catastro, Navarra, Gipuzkoa, Bizkaia, Araba o BD TOPO), por teselas z15 a ±300 m, sus URL, páginas y atribución. |
 | `parse.ts`    | Leer sus respuestas (GML o GeoJSON) como edificios de OSM: planta, altura, plantas y uso.                                                          |
+| `merge.ts`    | Juntar los oficiales con los de OSM sin duplicados.                                                                                                |
 
 **`plan/`** · puente con el agente entrenador
 
@@ -229,6 +230,12 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `lineHeights.ts` | Alturas de un recorrido (ruta creada en el mapa) desde las teselas de relieve, que baja a la misma caché.                                                                 |
 | `mapTiles.ts`    | Teselas del mapa de calles (capa OSM de EOX) en memoria, con pocas peticiones a la vez.                                                                                   |
 | `csp.test.ts`    | Comprueba que `connect-src` de la CSP coincide con los servidores de teselas y el de rutas.                                                                               |
+
+### `src/buildings/` — edificios oficiales (Fase 12)
+
+| Archivo       | Para qué sirve                                                                                                                       |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `download.ts` | Pedir los edificios oficiales de una ruta, por trozos y páginas, con límite de tamaño y de tiempo; los trozos que fallan se cuentan. |
 
 ### `src/sensors/` — sensores (Web Bluetooth y simulados)
 

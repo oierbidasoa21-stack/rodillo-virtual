@@ -10,6 +10,7 @@ import {
   pageIsFull,
   utmBox,
 } from './official';
+import { mergeBuildings } from './merge';
 import { normaliseUse, parseGeoJsonBuildings, parseGmlBuildings } from './parse';
 
 // All the buildings below are invented: a 20 × 10 m block near an invented spot.
@@ -261,5 +262,51 @@ describe('official buildings: plan and requests', () => {
     expect(pageIsFull('bdtopo', {}, 5000)).toBe(true);
     expect(pageIsFull('bdtopo', {}, 4999)).toBe(false);
     expect(pageIsFull('catastro', null, 99_999)).toBe(false);
+  });
+});
+
+describe('official and OpenStreetMap buildings together', () => {
+  /** An invented square footprint of `d` degrees from a corner, as stored. */
+  const sq = (lon: number, lat: number, d = 0.0002) => ({
+    outer: [lon, lat, lon + d, lat, lon + d, lat + d, lon, lat + d, lon, lat],
+    holes: [],
+  });
+  const b = (id: string, lon: number, lat: number, d?: number) => ({
+    id,
+    kind: 'building' as const,
+    tags: { building: 'yes' },
+    polygons: [sq(lon, lat, d)],
+  });
+  const wood = {
+    id: 'w9',
+    kind: 'wood' as const,
+    tags: { natural: 'wood' },
+    polygons: [sq(-1.79, 43.34, 0.01)],
+  };
+
+  it('drops an OpenStreetMap building where an official one stands, keeps the others and the woods', () => {
+    const official = [b('gipuzkoa:1', -1.79, 43.34)];
+    const osm = [
+      b('w1', -1.79001, 43.34001), // the same building, mapped a metre off
+      b('w2', -1.795, 43.345), // a building the cadastre does not have
+      wood,
+    ];
+    expect(mergeBuildings(official, osm).map((f) => f.id)).toEqual(['gipuzkoa:1', 'w2', 'w9']);
+  });
+
+  it('drops a small OpenStreetMap building inside an official one, and a big one round it', () => {
+    const official = [b('navarra:1', -1.79, 43.34)];
+    const inside = b('w3', -1.78995, 43.33995 + 0.0001, 0.00005);
+    const round = b('w4', -1.7901, 43.3399, 0.0004);
+    expect(mergeBuildings(official, [inside, round]).map((f) => f.id)).toEqual(['navarra:1']);
+  });
+
+  it('between two services, the first listed wins; the parts of one service all stay', () => {
+    const parts = [b('catastro:p1', -1.79, 43.34), b('catastro:p2', -1.79, 43.34, 0.0001)];
+    const other = b('bdtopo:B1', -1.79, 43.34);
+    expect(mergeBuildings([...parts, other], []).map((f) => f.id)).toEqual([
+      'catastro:p1',
+      'catastro:p2',
+    ]);
   });
 });

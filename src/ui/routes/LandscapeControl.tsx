@@ -1,5 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
+import { BUILDING_LIMITS, fetchOfficialBuildings } from '../../buildings/download';
+import { buildingsPlan } from '../../domain/buildings/official';
 import { estimateBytes, landscapeTiles } from '../../domain/geo/landscape';
+import type { BuildingSource } from '../../domain/geo/regions';
 import { type OsmCounts, countOsm } from '../../domain/osm/types';
 import type { Route } from '../../domain/route/route';
 import { useRoutesStore } from '../../store/routesStore';
@@ -31,6 +34,29 @@ function describeOsm(c: OsmCounts): string {
   return text || 'nada de lo que dibuja la vista 3D';
 }
 
+/** The services of each building source, as the notice and the card name them. */
+const BUILDING_SERVICE: Record<BuildingSource, string> = {
+  catastro: 'Catastro (Dirección General del Catastro)',
+  navarra: 'Registro de la Riqueza Territorial de Navarra (SITNA)',
+  gipuzkoa: 'Catastro de Gipuzkoa (b5m)',
+  bizkaia: 'Catastro de Bizkaia',
+  araba: 'Catastro de Álava',
+  bdtopo: 'BD TOPO del IGN francés',
+};
+
+const NUMBER_WORD = [
+  'cero',
+  'uno',
+  'dos',
+  'tres',
+  'cuatro',
+  'cinco',
+  'seis',
+  'siete',
+  'ocho',
+  'nueve',
+];
+
 function OsmCredit() {
   return (
     <a href={OSM_ATTRIBUTION.href} target="_blank" rel="noreferrer">
@@ -49,6 +75,7 @@ export default function LandscapeControl({ route }: { route: Route }) {
   const landscape = useRoutesStore((s) => s.landscapes[route.id]);
   const saveLandscape = useRoutesStore((s) => s.saveLandscape);
   const saveOsm = useRoutesStore((s) => s.saveOsm);
+  const saveBuildings = useRoutesStore((s) => s.saveBuildings);
   const removeLandscape = useRoutesStore((s) => s.removeLandscape);
   const showToast = useUiStore((s) => s.showToast);
   const tiles = useMemo(() => landscapeTiles(route.points), [route]);
@@ -62,10 +89,25 @@ export default function LandscapeControl({ route }: { route: Route }) {
       france: layers.has('geoplateforme') || layers.has('ign-fr'),
     };
   }, [tiles]);
-  const services = 3 + (level3.spain ? 1 : 0) + (level3.france ? 1 : 0);
+  // Official buildings along the road (phase 12): one request per tile and service.
+  const buildingRequests = useMemo(() => buildingsPlan(route.points), [route]);
+  const buildingSources = useMemo(
+    () => [...new Set(buildingRequests.map((r) => r.source))],
+    [buildingRequests],
+  );
+  // Each Spanish cadastre is a service of its own; the BD TOPO is the French IGN's.
+  const services =
+    3 +
+    (level3.spain ? 1 : 0) +
+    (level3.france ? 1 : 0) +
+    buildingSources.filter((s) => s !== 'bdtopo').length;
   const [asking, setAsking] = useState(false);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [askingOsm, setAskingOsm] = useState(false);
+  const [buildingsProgress, setBuildingsProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   const abort = useRef<AbortController | null>(null);
 
   const start = async () => {
@@ -95,6 +137,28 @@ export default function LandscapeControl({ route }: { route: Route }) {
           osmError = o.error;
         }
       }
+      let buildings = landscape?.buildings;
+      if (buildingRequests.length && (!buildings || buildings.failed > 0)) {
+        setAskingOsm(false);
+        setBuildingsProgress({ done: 0, total: buildingRequests.length });
+        const b = await fetchOfficialBuildings(route.points, {
+          signal: ctrl.signal,
+          onProgress: (p) => setBuildingsProgress({ done: p.done, total: p.total }),
+        });
+        if (b.aborted) {
+          showToast('Descarga cancelada: no se ha guardado nada nuevo como paisaje');
+          return;
+        }
+        await saveBuildings(route.id, b.features);
+        buildings = {
+          downloadedAtMs: Date.now(),
+          count: b.features.length,
+          sources: b.sources,
+          failed: b.failed,
+          tooBig: b.tooBig,
+          bytes: b.bytes,
+        };
+      }
       await saveLandscape({
         routeId: route.id,
         downloadedAtMs: Date.now(),
@@ -102,13 +166,18 @@ export default function LandscapeControl({ route }: { route: Route }) {
         failed: r.failed,
         bytes: r.bytes + (landscape?.bytes ?? 0),
         ...(osm ? { osm } : {}),
+        ...(buildings ? { buildings } : {}),
       });
       const tilesNote = r.failed ? `; ${r.failed} teselas no se pudieron bajar` : '';
+      const missed = buildings ? buildings.failed + buildings.tooBig : 0;
+      const buildingsNote = missed
+        ? `; en ${missed} trozos no se pudieron bajar los edificios oficiales (quedan los de OpenStreetMap)`
+        : '';
       showToast(
         osmError
-          ? `Relieve y foto descargados${tilesNote}. Sin datos de OpenStreetMap: ${osmError}`
-          : r.failed
-            ? `Paisaje descargado${tilesNote}`
+          ? `Relieve y foto descargados${tilesNote}${buildingsNote}. Sin datos de OpenStreetMap: ${osmError}`
+          : r.failed || missed
+            ? `Paisaje descargado${tilesNote}${buildingsNote}`
             : 'Paisaje real descargado',
       );
     } catch {
@@ -117,6 +186,7 @@ export default function LandscapeControl({ route }: { route: Route }) {
       abort.current = null;
       setProgress(null);
       setAskingOsm(false);
+      setBuildingsProgress(null);
     }
   };
 
@@ -126,9 +196,11 @@ export default function LandscapeControl({ route }: { route: Route }) {
       <div className="landscape">
         <div className="landscape-row">
           <span>
-            {askingOsm
-              ? 'Pidiendo los datos de OpenStreetMap de la zona…'
-              : `Descargando paisaje real… ${progress.done} de ${progress.total} (${toMb(progress.bytes)})`}
+            {buildingsProgress
+              ? `Pidiendo los edificios oficiales… ${buildingsProgress.done} de ${buildingsProgress.total} trozos`
+              : askingOsm
+                ? 'Pidiendo los datos de OpenStreetMap de la zona…'
+                : `Descargando paisaje real… ${progress.done} de ${progress.total} (${toMb(progress.bytes)})`}
           </span>
           <button type="button" className="btn" onClick={() => abort.current?.abort()}>
             Cancelar
@@ -143,9 +215,8 @@ export default function LandscapeControl({ route }: { route: Route }) {
     return (
       <div className="landscape landscape-ask" role="group" aria-label="Descargar paisaje real">
         <p>
-          Se piden a {services === 3 ? 'tres' : services === 4 ? 'cuatro' : 'cinco'} servicios
-          externos los datos de esta zona (unos <b>{toMb(estimate)}</b> de imágenes y relieve, más
-          los datos de OpenStreetMap):
+          Se piden a {NUMBER_WORD[services] ?? services} servicios externos los datos de esta zona
+          (unos <b>{toMb(estimate)}</b> de imágenes y relieve, más los datos de OpenStreetMap):
         </p>
         <ul>
           <li>
@@ -165,6 +236,21 @@ export default function LandscapeControl({ route }: { route: Route }) {
             <li>
               <b>Ortofoto y relieve fino de Francia</b> (junto a la carretera): BD ORTHO y RGE ALTI
               del IGN francés (Géoplateforme), Licence Ouverte 2.0.
+            </li>
+          )}
+          {buildingSources.length > 0 && (
+            <li>
+              <b>Edificios oficiales</b> (hasta 300 m de la carretera):{' '}
+              {buildingSources.map((b) => BUILDING_SERVICE[b]).join(', ')}.
+              {buildingSources.includes('catastro') && (
+                <>
+                  {' '}
+                  En el centro de una ciudad grande el Catastro es lento (puede tardar más de un
+                  minuto por km²).
+                </>
+              )}{' '}
+              Si un trozo pasa de {toMb(BUILDING_LIMITS.maxBytes)} o tarda más de{' '}
+              {BUILDING_LIMITS.timeoutMs / 1000} s, ahí se quedan los de OpenStreetMap.
             </li>
           )}
           <li>
@@ -212,9 +298,31 @@ export default function LandscapeControl({ route }: { route: Route }) {
             ) : (
               <>Sin datos de OpenStreetMap todavía.</>
             )}
+            {landscape.buildings && (
+              <>
+                {' '}
+                Edificios oficiales: {count.format(landscape.buildings.count)}
+                {landscape.buildings.sources.length > 0 &&
+                  ` (${landscape.buildings.sources.map((b) => BUILDING_SERVICE[b]).join(', ')})`}
+                .
+                {landscape.buildings.failed + landscape.buildings.tooBig > 0 && (
+                  <>
+                    {' '}
+                    En {landscape.buildings.failed + landscape.buildings.tooBig} trozos no se
+                    pudieron bajar
+                    {landscape.buildings.tooBig > 0 &&
+                      ` (${landscape.buildings.tooBig} por demasiado grandes)`}
+                    : ahí se quedan los de OpenStreetMap.
+                  </>
+                )}
+              </>
+            )}
           </span>
           <span className="actions">
-            {(landscape.failed > 0 || !landscape.osm) && (
+            {(landscape.failed > 0 ||
+              !landscape.osm ||
+              (buildingRequests.length > 0 &&
+                (!landscape.buildings || landscape.buildings.failed > 0))) && (
               <button type="button" className="btn" onClick={() => setAsking(true)}>
                 Completar
               </button>

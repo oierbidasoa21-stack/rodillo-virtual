@@ -9,6 +9,7 @@ import {
   IN_PROGRESS_KEY,
   RodilloDb,
   type RouteLandscape,
+  type RouteBuildings,
   type RouteOsm,
   SETTINGS_KEY,
   SYNC_META_KEY,
@@ -127,16 +128,23 @@ export function createStorage(db: RodilloDb) {
     saveLandscape: async (row: RouteLandscape): Promise<void> => {
       await db.landscapes.put(row);
     },
-    /** Deletes the landscape row and its OpenStreetMap objects. */
+    /** Deletes the landscape row, its OpenStreetMap objects and its official buildings. */
     deleteLandscape: (routeId: string): Promise<void> =>
-      db.transaction('rw', db.landscapes, db.osm, async () => {
+      db.transaction('rw', db.landscapes, db.osm, db.buildings, async () => {
         await db.landscapes.delete(routeId);
         await db.osm.delete(routeId);
+        await db.buildings.delete(routeId);
       }),
 
     getOsm: (routeId: string): Promise<RouteOsm | undefined> => db.osm.get(routeId),
     saveOsm: async (row: RouteOsm): Promise<void> => {
       await db.osm.put(row);
+    },
+
+    getBuildings: (routeId: string): Promise<RouteBuildings | undefined> =>
+      db.buildings.get(routeId),
+    saveBuildings: async (row: RouteBuildings): Promise<void> => {
+      await db.buildings.put(row);
     },
 
     listPlans: (): Promise<TrainingPlan[]> => db.plans.toArray(),
