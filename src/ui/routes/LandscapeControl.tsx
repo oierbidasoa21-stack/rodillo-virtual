@@ -3,6 +3,7 @@ import { BUILDING_LIMITS, fetchOfficialBuildings } from '../../buildings/downloa
 import { buildingsPlan } from '../../domain/buildings/official';
 import { estimateBytes, landscapeTiles } from '../../domain/geo/landscape';
 import type { BuildingSource } from '../../domain/geo/regions';
+import { type StretchKind, level3Stretches } from '../../domain/geo/stretches';
 import { type OsmCounts, countOsm } from '../../domain/osm/types';
 import type { Route } from '../../domain/route/route';
 import { useRoutesStore } from '../../store/routesStore';
@@ -43,6 +44,15 @@ const BUILDING_SERVICE: Record<BuildingSource, string> = {
   araba: 'Catastro de Álava',
   bdtopo: 'BD TOPO del IGN francés',
 };
+
+/** What each kind of stretch gets, as the notice says it (phase 12). */
+const STRETCH_TEXT: Record<StretchKind, string> = {
+  es: 'España: ortofoto, relieve fino y edificios oficiales',
+  fr: 'Francia: ortofoto, relieve fino y edificios oficiales',
+  border: 'junto a la frontera: los datos de España y de Francia, unidos',
+  none: 'fuera de España y Francia: foto de satélite, relieve de siempre y OpenStreetMap',
+};
+const km = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const NUMBER_WORD = [
   'cero',
@@ -89,6 +99,9 @@ export default function LandscapeControl({ route }: { route: Route }) {
       france: layers.has('geoplateforme') || layers.has('ign-fr'),
     };
   }, [tiles]);
+  // What each stretch of the ride gets (phase 12), for the notice.
+  const stretches = useMemo(() => level3Stretches(route.points), [route]);
+  const anyLevel3 = stretches.some((s) => s.kind !== 'none');
   // Official buildings along the road (phase 12): one request per tile and service.
   const buildingRequests = useMemo(() => buildingsPlan(route.points), [route]);
   const buildingSources = useMemo(
@@ -218,6 +231,19 @@ export default function LandscapeControl({ route }: { route: Route }) {
           Se piden a {NUMBER_WORD[services] ?? services} servicios externos los datos de esta zona
           (unos <b>{toMb(estimate)}</b> de imágenes y relieve, más los datos de OpenStreetMap):
         </p>
+        {anyLevel3 && (
+          <>
+            <p>Qué tendrá cada tramo de la ruta, junto a la carretera:</p>
+            <ul className="landscape-stretches">
+              {stretches.map((t) => (
+                <li key={t.fromM}>
+                  km {km.format(t.fromM / 1000)}–{km.format(t.toM / 1000)}: {STRETCH_TEXT[t.kind]}.
+                </li>
+              ))}
+            </ul>
+            <p>Los servicios:</p>
+          </>
+        )}
         <ul>
           <li>
             <b>Relieve</b>: AWS Terrain Tiles.
@@ -344,8 +370,10 @@ export default function LandscapeControl({ route }: { route: Route }) {
     <div className="landscape">
       <div className="landscape-row">
         <span className="note">
-          Relieve real, foto de satélite y datos de OpenStreetMap de la zona para la vista 3D (unos{' '}
-          {toMb(estimate)}).
+          Relieve real, foto de satélite y datos de OpenStreetMap de la zona para la vista 3D
+          {anyLevel3 &&
+            ', con ortofoto, relieve fino y edificios oficiales junto a la carretera'}{' '}
+          (unos {toMb(estimate)}).
         </span>
         <button type="button" className="btn" onClick={() => setAsking(true)}>
           Descargar paisaje real
