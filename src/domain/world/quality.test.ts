@@ -18,6 +18,8 @@ describe('graphics quality presets', () => {
       'riderSegments',
       'orthoNearM',
       'orthoMidM',
+      'fineGroundM',
+      'fineGroundCells',
     ] as const) {
       expect(low[key]).toBeLessThan(medium[key]);
       expect(medium[key]).toBeLessThan(high[key]);

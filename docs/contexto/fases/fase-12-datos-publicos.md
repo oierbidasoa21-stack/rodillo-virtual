@@ -147,6 +147,13 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
   - atribución con MDT05 y RGE ALTI, caché vacía tras borrar, sin errores.
   - **Tiempo hasta ver el paisaje en 3D: 6 s.** La primera versión tardaba 47 s porque leía los archivos uno tras otro y cada lectura esperaba un fotograma del 3D; ahora se leen todos a la vez. Componer una tesela cuesta unos 17 ms.
   - A la vista cambia poco: la rejilla del terreno cercano tiene celdas de 15 a 85 m según la ruta, y el detalle de 3,5 m se verá con la malla fina del 3c.
+- **3c**: malla fina por bloques cerca del ciclista. Cada bloque es una tesela z16 (unos 450 m, la misma huella que un bloque de ortofoto z18) con 32, 48 o 64 celdas por lado según la calidad (unos 14, 9 y 7 m), hasta 400, 600 o 900 m del ciclista.
+  - El terreno cercano y la ortofoto sobre él no se dibujan bajo los bloques (una máscara en su shader). Los bloques llevan la foto de nivel 1 y la ortofoto encima, compartiendo sus texturas.
+  - Donde un bloque no tiene vecino fino, su borde se funde con el terreno cercano en 4 celdas; cuentan también los vecinos en diagonal, para que dos bloques den las mismas alturas en su borde común.
+  - Edificios, árboles y agua se apoyan en la malla fina donde puede dibujarse.
+  - Prueba desde aquí con dos rutas inventadas, la del Bidasoa y una por las colinas de Biriatou con alturas del RGE ALTI (esta no va al repo). Sin huecos ni grietas en las vistas desde arriba (cámara alzada solo para la prueba).
+  - En alta, con 1,2 km de alcance, salían 34 bloques y unos 390.000 triángulos más: en el navegador sin GPU de la nube los fotogramas bajaban de 2,6 a 1,1 por segundo. Por eso el alcance quedó en 400, 600 y 900 m. En una tarjeta gráfica 400.000 triángulos son pocos, pero el detalle de 7 m solo se aprecia de cerca.
+  - **Los escalones de 1 m del MDT** no se ven en estas pruebas; no se suavizan. Se mirará con la ruta real del usuario en el cierre.
 
 ## Criterios
 

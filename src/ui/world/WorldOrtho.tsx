@@ -9,8 +9,15 @@ import {
   Mesh,
   MeshLambertMaterial,
   SRGBColorSpace,
+  type Texture,
 } from 'three';
-import { ORTHO, type OrthoBlock, orthoBlocks, orthoPlan } from '../../domain/geo/ortho';
+import {
+  ORTHO,
+  type OrthoBlock,
+  orthoBlockKey,
+  orthoBlocks,
+  orthoPlan,
+} from '../../domain/geo/ortho';
 import type { OrthoSource } from '../../domain/geo/regions';
 import type { Route } from '../../domain/route/route';
 import { type WorldPath, pointAt } from '../../domain/world/path';
@@ -18,6 +25,7 @@ import { blocksNear, orthoBlockMesh } from '../../domain/world/orthoBlock';
 import type { RealGrid, RealHeights } from '../../domain/world/realTerrain';
 import { ORTHO_PAD_PX, loadOrthoBlock } from '../../tiles/ortho';
 import type { RiderMotion } from './WorldRider';
+import { type FineMask, maskMaterial } from './fineMask';
 
 /**
  * Height over the drawn ground: zoom 18 above zoom 16 above the level 1 photo, all well
@@ -32,7 +40,7 @@ const CHECK_MS = 1000;
 const KEEP_FACTOR = 1.3;
 const MAX_LOADING = 2;
 
-const blockKey = (b: OrthoBlock) => `${b.z}/${b.bx}/${b.by}`;
+const blockKey = orthoBlockKey;
 
 /**
  * Level 3 orthophoto (phase 12) along the road: blocks of the PNOA (Spain) and BD ORTHO
@@ -49,6 +57,8 @@ export default function WorldOrtho({
   motion,
   nearM,
   midM,
+  mask,
+  textures,
   onSources,
 }: {
   route: Route;
@@ -58,6 +68,10 @@ export default function WorldOrtho({
   motion: RefObject<RiderMotion>;
   nearM: number;
   midM: number;
+  /** Where the fine ground is drawn: these blocks are not drawn there (it carries the photo). */
+  mask: FineMask;
+  /** Each drawn block's texture, by `orthoBlockKey`, for the fine ground to lay it too. */
+  textures: Map<string, Texture>;
   onSources?: (sources: OrthoSource[]) => void;
 }) {
   const gl = useThree((s) => s.gl);
@@ -75,10 +89,13 @@ export default function WorldOrtho({
   useEffect(() => {
     const map = live.current;
     return () => {
-      for (const v of map.values()) if (v !== 'loading') free(v);
+      for (const [k, v] of map) {
+        textures.delete(k);
+        if (v !== 'loading') free(v);
+      }
       map.clear();
     };
-  }, [blocks, grid]);
+  }, [blocks, grid, textures]);
 
   useFrame(() => {
     const now = performance.now();
@@ -94,6 +111,7 @@ export default function WorldOrtho({
     );
     for (const [k, v] of live.current) {
       if (keep.has(k)) continue;
+      textures.delete(k);
       if (v !== 'loading') {
         group.current?.remove(v);
         free(v);
@@ -115,7 +133,7 @@ export default function WorldOrtho({
         // Dropped (rider moved on, or the view closed) while it loaded.
         if (live.current.get(k) !== 'loading') return;
         const mesh = canvas
-          ? blockMesh(b, canvas, rh, grid, gl.capabilities.getMaxAnisotropy())
+          ? blockMesh(b, canvas, rh, grid, gl.capabilities.getMaxAnisotropy(), mask)
           : null;
         if (!mesh) {
           // Nothing downloaded there: remember it as done, an empty group.
@@ -124,6 +142,8 @@ export default function WorldOrtho({
         }
         live.current.set(k, mesh);
         group.current?.add(mesh);
+        const m = mesh.material;
+        if (m instanceof MeshLambertMaterial && m.map) textures.set(k, m.map);
         let added = false;
         for (const t of b.tiles)
           for (const s of t.sources)
@@ -146,6 +166,7 @@ function blockMesh(
   rh: RealHeights,
   grid: RealGrid,
   anisotropy: number,
+  mask: FineMask,
 ): Mesh | null {
   const data = orthoBlockMesh(b, rh.frame, grid, LIFT_M[b.z] ?? 0.05);
   if (!data) return null;
@@ -165,11 +186,14 @@ function blockMesh(
   const pad = ORTHO_PAD_PX / canvas.width;
   texture.repeat.set(1 - 2 * pad, 1 - 2 * pad);
   texture.offset.set(pad, pad);
-  const material = new MeshLambertMaterial({
-    map: texture,
-    // Tiles not downloaded, and the border, are cut out: the level 1 photo shows through.
-    alphaTest: 0.5,
-  });
+  const material = maskMaterial(
+    new MeshLambertMaterial({
+      map: texture,
+      // Tiles not downloaded, and the border, are cut out: the level 1 photo shows through.
+      alphaTest: 0.5,
+    }),
+    mask,
+  );
   const mesh = new Mesh(geometry, material);
   mesh.receiveShadow = true;
   return mesh;

@@ -366,7 +366,7 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 
 En España y Francia, cerca de la carretera la foto de satélite se cambia por la **ortofoto**: unos 0,4 m por píxel hasta 250 m de la ruta y unos 1,7 m por píxel hasta 1,5 km. Se carga por trozos a medida que avanzas, primero el que tienes debajo, así que al empezar puede tardar unos segundos en verse nítida. En la frontera, cada lado lleva la foto de su país. Fuera de España y Francia sigue la foto de satélite.
 
-Hasta 1 km de la carretera, el **relieve** también es el fino de España o de Francia (unos 3,5 m por píxel, en vez de unos 30 m), y a partir de ahí se funde poco a poco con el de siempre. Cerca de la frontera manda el modelo español, que llega varios km dentro de Francia; más allá, el francés. Por ahora el terreno se dibuja con celdas de 15 a 85 m según el tamaño de la ruta, así que se nota sobre todo en que el suelo, los edificios y la carretera encajan mejor; la malla fina cerca del ciclista está planificada en la Fase 12 del [`ROADMAP`](ROADMAP.md).
+Hasta 1 km de la carretera, el **relieve** también es el fino de España o de Francia (unos 3,5 m por píxel, en vez de unos 30 m), y a partir de ahí se funde poco a poco con el de siempre. Cerca de la frontera manda el modelo español, que llega varios km dentro de Francia; más allá, el francés. Cerca del ciclista el suelo se dibuja con ese detalle, en trozos de unos 450 m con celdas de 7 a 14 m según la calidad, que aparecen a medida que avanzas; más lejos, con las celdas de siempre (de 15 a 85 m según el tamaño de la ruta). Edificios, árboles y agua se apoyan en el suelo fino donde lo hay.
 
 5. Si la zona tiene **edificios** en OpenStreetMap, salen en 3D sobre el relieve: su planta real, con paredes y tejado plano.
 
@@ -389,7 +389,7 @@ Lo que conviene saber:
 
 - **No se inventa nada.** Con paisaje real no hay árboles, rocas ni montañas inventados: lo que ves es la foto y, encima, lo que tiene OpenStreetMap (edificios, bosques, agua y carreteras). Donde falta una tesela, ese trozo usa el suelo de siempre (sin relieve) o un color neutro (sin foto).
 - **Sin conexión.** Lo descargado se guarda en este navegador y sirve sin conexión.
-- **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto, hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta), cuántos edificios y árboles se dibujan y hasta dónde se ve la ortofoto (la más fina hasta 500, 800 o 1200 m del ciclista; la otra hasta 2, 3 o 4 km).
+- **Calidad del 3D** (Ajustes): también decide el detalle del terreno real, el tamaño de la foto, hasta dónde se ve (unos 9 km en baja, 16 en media y 27 en alta), cuántos edificios y árboles se dibujan, hasta dónde se ve la ortofoto (la más fina hasta 500, 800 o 1200 m del ciclista; la otra hasta 2, 3 o 4 km) y hasta dónde llega el suelo fino (400, 600 o 900 m, con celdas de unos 14, 9 o 7 m).
 - **Borrar paisaje** quita lo descargado de esa ruta, también los datos de OpenStreetMap. Al borrar la ruta también se borra su paisaje. Las teselas que comparte con otra ruta que también tiene paisaje se quedan.
 - **Atribución.** Mientras se ve el paisaje real, abajo a la derecha sale de dónde vienen los datos, como piden sus licencias:
   - Relieve: AWS Terrain Tiles (Mapzen), con datos de SRTM, NED, ETOPO1 y otras fuentes públicas.
