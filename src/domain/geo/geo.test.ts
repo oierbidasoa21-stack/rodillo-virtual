@@ -113,6 +113,16 @@ describe('height mosaic', () => {
     expect(sampleHeight(mosaic, 10, 10)).toBeNull();
   });
 
+  it('gives no height next to a pixel with no data (NaN), and a height away from it', () => {
+    const holed = tile.slice();
+    holed[2 * TILE_SIZE + 3] = NaN;
+    const m = heightMosaic(1, [[{ z: 1, x: 1, y: 1 }, holed]]);
+    const { lon, lat } = tileToLonLat((TILE_SIZE + 4) / TILE_SIZE, (TILE_SIZE + 3) / TILE_SIZE, 1);
+    expect(sampleHeight(m, lon, lat)).toBeNull();
+    const far = tileToLonLat((TILE_SIZE + 40.5) / TILE_SIZE, (TILE_SIZE + 30.5) / TILE_SIZE, 1);
+    expect(sampleHeight(m, far.lon, far.lat)).toBeCloseTo(30_400, 3);
+  });
+
   it('refuses tiles of another zoom or size', () => {
     expect(() => heightMosaic(2, [[{ z: 1, x: 0, y: 0 }, tile]])).toThrow();
     expect(() => heightMosaic(1, [[{ z: 1, x: 0, y: 0 }, new Float32Array(4)]])).toThrow();

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import conf from '../../docker/security-headers.conf?raw';
 import { OVERPASS_URL } from '../domain/osm/query';
 import { BROUTER_URL } from '../domain/route/routing';
-import { ORTHO_SOURCES, TILE_SOURCES } from './sources';
+import { ORTHO_SOURCES, RELIEF_SOURCES, TILE_SOURCES } from './sources';
 
 const policy = /Content-Security-Policy "([^"]+)"/.exec(conf)?.[1] ?? '';
 const directive = (name: string) =>
@@ -16,9 +16,11 @@ describe('CSP and external servers', () => {
   it('lets the app talk to its own origin, the tile servers, BRouter and Overpass, nobody else', () => {
     const origins = [
       ...new Set(
-        [...Object.values(TILE_SOURCES), ...Object.values(ORTHO_SOURCES)].map(
-          (s) => new URL(s.url({ z: 0, x: 0, y: 0 })).origin,
-        ),
+        [
+          ...Object.values(TILE_SOURCES),
+          ...Object.values(ORTHO_SOURCES),
+          ...Object.values(RELIEF_SOURCES),
+        ].map((s) => new URL(s.url({ z: 15, x: 0, y: 0 })).origin),
       ),
     ];
     const routing = new URL(BROUTER_URL).origin;

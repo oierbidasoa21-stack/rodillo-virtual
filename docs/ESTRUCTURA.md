@@ -165,19 +165,21 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 **`geo/`** · paisaje real (Fase 10)
 
-| Archivo         | Para qué sirve                                                                                                                                                   |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mercator.ts`   | Teselas Web Mercator: lon/lat ↔ tesela, teselas que cubren una zona, zona alrededor de una ruta.                                                                 |
-| `terrarium.ts`  | Leer la altura guardada en los colores de una tesela de relieve (Terrarium).                                                                                     |
-| `heights.ts`    | Mosaico de alturas con interpolación bilineal; sin dato donde falta una tesela, nunca una supuesta.                                                              |
-| `localFrame.ts` | Metros locales del mundo 3D ↔ lon/lat (el mismo marco que la carretera).                                                                                         |
-| `landscape.ts`  | Qué teselas necesita el paisaje de una ruta (cerca y horizonte) y cuánto pesan.                                                                                  |
-| `mapView.ts`    | Vista del mapa de crear ruta: pantalla ↔ lon/lat, mover, acercar sobre el cursor, teselas visibles y encuadre.                                                   |
-| `imagery.ts`    | Mosaico de fotos de satélite: qué teselas, a cuántos píxeles caben en una textura y coordenadas de textura de cada punto del terreno.                            |
-| `utm.ts`        | ETRS89 / UTM (EPSG:25830, el de los catastros españoles) ↔ lon/lat, con las series de Krüger (Fase 12).                                                          |
-| `ortho.ts`      | Ortofoto del nivel 3 (Fase 12): franjas de teselas a lo largo de la carretera, bloques, tamaño estimado y unión de las fotos de España y Francia en la frontera. |
-| `regions.ts`    | Qué servicios del nivel 3 consultar para una zona: España, Francia, el Catastro estatal o los forales (Navarra, Gipuzkoa…) (Fase 12).                            |
-| `regionData.ts` | Contornos simplificados y con margen de esas regiones. Lo genera `tools/build-regions.py` desde Natural Earth; no se edita a mano.                               |
+| Archivo         | Para qué sirve                                                                                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mercator.ts`   | Teselas Web Mercator: lon/lat ↔ tesela, teselas que cubren una zona, zona alrededor de una ruta.                                                                                     |
+| `terrarium.ts`  | Leer la altura guardada en los colores de una tesela de relieve (Terrarium).                                                                                                         |
+| `heights.ts`    | Mosaico de alturas con interpolación bilineal; sin dato donde falta una tesela, nunca una supuesta.                                                                                  |
+| `localFrame.ts` | Metros locales del mundo 3D ↔ lon/lat (el mismo marco que la carretera).                                                                                                             |
+| `landscape.ts`  | Qué teselas necesita el paisaje de una ruta (cerca y horizonte) y cuánto pesan.                                                                                                      |
+| `mapView.ts`    | Vista del mapa de crear ruta: pantalla ↔ lon/lat, mover, acercar sobre el cursor, teselas visibles y encuadre.                                                                       |
+| `imagery.ts`    | Mosaico de fotos de satélite: qué teselas, a cuántos píxeles caben en una textura y coordenadas de textura de cada punto del terreno.                                                |
+| `utm.ts`        | ETRS89 / UTM (EPSG:25830, el de los catastros españoles) ↔ lon/lat, con las series de Krüger (Fase 12).                                                                              |
+| `geotiff.ts`    | Lector mínimo de GeoTIFF (Fase 12): sin comprimir, en tiras, `int16` con signo y georreferencia en grados; valor interpolado en un punto.                                            |
+| `fineRelief.ts` | Relieve fino del nivel 3 (Fase 12): teselas z15 a lo largo de la carretera, teselas BIL francesas que necesita cada una, lectura del BIL y unión de los modelos de España y Francia. |
+| `ortho.ts`      | Ortofoto del nivel 3 (Fase 12): franjas de teselas a lo largo de la carretera, bloques, tamaño estimado y unión de las fotos de España y Francia en la frontera.                     |
+| `regions.ts`    | Qué servicios del nivel 3 consultar para una zona: España, Francia, el Catastro estatal o los forales (Navarra, Gipuzkoa…) (Fase 12).                                                |
+| `regionData.ts` | Contornos simplificados y con margen de esas regiones. Lo genera `tools/build-regions.py` desde Natural Earth; no se edita a mano.                                                   |
 
 **`fit/`** · archivo FIT (Fase 15b)
 
@@ -206,19 +208,19 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 ### `src/tiles/` — descarga y caché de teselas (Fase 10)
 
-| Archivo          | Para qué sirve                                                                                                                                             |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sources.ts`     | Direcciones de los servidores de teselas (relieve, satélite, ortofoto de España y Francia y mapa de calles, los únicos que admite la CSP) y su atribución. |
-| `download.ts`    | Descarga con pocas peticiones a la vez, progreso, cancelación y fallos sin inventar nada.                                                                  |
-| `cache.ts`       | Guardar, leer y borrar teselas en Cache Storage (`rodillo-virtual-tiles`), para usarlas sin conexión.                                                      |
-| `decode.ts`      | Pasar una tesela de relieve a alturas en el navegador.                                                                                                     |
-| `heights.ts`     | Leer de la caché las teselas de relieve de una ruta GPX ya descargadas; sin ninguna, la vista 3D es la de siempre.                                         |
-| `ortho.ts`       | Componer un bloque de ortofoto (Fase 12) desde la caché, con un borde transparente; en la frontera, la foto francesa y la española unidas píxel a píxel.   |
-| `imagery.ts`     | Componer las fotos de satélite guardadas de una ruta en una imagen; donde falta una tesela, color neutro.                                                  |
-| `landscape.ts`   | Descargar el paisaje de una ruta (relieve, foto y ortofoto) y borrar sus teselas sin tocar las que usa otra ruta.                                          |
-| `lineHeights.ts` | Alturas de un recorrido (ruta creada en el mapa) desde las teselas de relieve, que baja a la misma caché.                                                  |
-| `mapTiles.ts`    | Teselas del mapa de calles (capa OSM de EOX) en memoria, con pocas peticiones a la vez.                                                                    |
-| `csp.test.ts`    | Comprueba que `connect-src` de la CSP coincide con los servidores de teselas y el de rutas.                                                                |
+| Archivo          | Para qué sirve                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sources.ts`     | Direcciones de los servidores de teselas (relieve, satélite, ortofoto y relieve fino de España y Francia y mapa de calles, los únicos que admite la CSP) y su atribución. |
+| `download.ts`    | Descarga con pocas peticiones a la vez, progreso, cancelación y fallos sin inventar nada.                                                                                 |
+| `cache.ts`       | Guardar, leer y borrar teselas en Cache Storage (`rodillo-virtual-tiles`), para usarlas sin conexión.                                                                     |
+| `decode.ts`      | Pasar una tesela de relieve a alturas en el navegador.                                                                                                                    |
+| `heights.ts`     | Leer de la caché las teselas de relieve de una ruta GPX ya descargadas; sin ninguna, la vista 3D es la de siempre.                                                        |
+| `ortho.ts`       | Componer un bloque de ortofoto (Fase 12) desde la caché, con un borde transparente; en la frontera, la foto francesa y la española unidas píxel a píxel.                  |
+| `imagery.ts`     | Componer las fotos de satélite guardadas de una ruta en una imagen; donde falta una tesela, color neutro.                                                                 |
+| `landscape.ts`   | Descargar el paisaje de una ruta (relieve, foto y ortofoto) y borrar sus teselas sin tocar las que usa otra ruta.                                                         |
+| `lineHeights.ts` | Alturas de un recorrido (ruta creada en el mapa) desde las teselas de relieve, que baja a la misma caché.                                                                 |
+| `mapTiles.ts`    | Teselas del mapa de calles (capa OSM de EOX) en memoria, con pocas peticiones a la vez.                                                                                   |
+| `csp.test.ts`    | Comprueba que `connect-src` de la CSP coincide con los servidores de teselas y el de rutas.                                                                               |
 
 ### `src/sensors/` — sensores (Web Bluetooth y simulados)
 

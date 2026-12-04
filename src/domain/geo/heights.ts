@@ -34,8 +34,9 @@ function pixel(m: HeightMosaic, gx: number, gy: number): number | null {
 
 /**
  * Height at a lon/lat, interpolated between the four nearest pixel centres
- * (bilinear), across tile edges too. Null where any of those pixels is missing:
- * the caller decides what to show, nothing is guessed here.
+ * (bilinear), across tile edges too. Null where any of those pixels is missing or
+ * has no data (NaN, as in the level 3 fine relief): the caller decides what to show,
+ * nothing is guessed here.
  */
 export function sampleHeight(m: HeightMosaic, lon: number, lat: number): number | null {
   const t = lonLatToTile(lon, lat, m.z);
@@ -51,5 +52,6 @@ export function sampleHeight(m: HeightMosaic, lon: number, lat: number): number 
   const h01 = pixel(m, x0, y0 + 1);
   const h11 = pixel(m, x0 + 1, y0 + 1);
   if (h00 === null || h10 === null || h01 === null || h11 === null) return null;
-  return (h00 * (1 - u) + h10 * u) * (1 - v) + (h01 * (1 - u) + h11 * u) * v;
+  const h = (h00 * (1 - u) + h10 * u) * (1 - v) + (h01 * (1 - u) + h11 * u) * v;
+  return Number.isNaN(h) ? null : h;
 }
