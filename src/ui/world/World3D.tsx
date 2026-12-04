@@ -3,9 +3,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../../domain/route/route';
 import { projectRoute } from '../../domain/world/path';
 import { type GraphicsQuality, QUALITY_PRESETS } from '../../domain/world/quality';
-import type { RealGrid } from '../../domain/world/realTerrain';
+import { fineBlocks, fineGroundSampler } from '../../domain/world/fineGround';
+import {
+  type RealGrid,
+  realGroundHeight,
+  routeDistanceField,
+} from '../../domain/world/realTerrain';
 import { indexRoad } from '../../domain/world/terrain';
+import type { Texture } from 'three';
 import WorldBuildings from './WorldBuildings';
+import WorldFineGround from './WorldFineGround';
 import WorldHorizon from './WorldHorizon';
 import WorldOsmNature from './WorldOsmNature';
 import WorldPosts from './WorldPosts';
@@ -21,7 +28,9 @@ import WorldSpectators from './WorldSpectators';
 import WorldSun from './WorldSun';
 import WorldTerrain from './WorldTerrain';
 import WorldTrees from './WorldTrees';
+import { createFineMask } from './fineMask';
 import { LIGHTING } from './sun';
+import type { MosaicTexture } from './useMosaicTexture';
 import type { TimeOfDay } from './timeOfDay';
 import { useOsmFeatures } from './useOsmFeatures';
 import { useRealHeights } from './useRealHeights';
@@ -73,6 +82,23 @@ export default function World3D({
     ? new Date(downloadedAtMs).toLocaleDateString('es-ES')
     : null;
   const [nearGrid, setNearGrid] = useState<RealGrid | null>(null);
+  // Fine ground (phase 12, 3c): where the fine relief was downloaded, finer blocks near
+  // the rider. The near terrain and orthophoto are not drawn under them (the mask), and
+  // they reuse the satellite photo and the orthophoto textures already loaded.
+  const [photo, setPhoto] = useState<MosaicTexture | null>(null);
+  const fineMask = useMemo(() => createFineMask(), []);
+  const orthoTextures = useMemo(() => new Map<string, Texture>(), []);
+  const fine = useMemo(() => {
+    if (!real?.fine || !nearGrid) return null;
+    const dist = routeDistanceField(path.points, nearGrid.bounds);
+    const height = (x: number, z: number) => realGroundHeight(real, index, x, z, dist);
+    const blocks = fineBlocks(route.points, real.fine);
+    return {
+      blocks,
+      height,
+      at: fineGroundSampler(blocks, real.frame, preset.fineGroundCells, height),
+    };
+  }, [real, nearGrid, path, index, route, preset.fineGroundCells]);
   const farM = real ? preset.realFarM : preset.farM;
   const fogEndM = real ? preset.realFogEndM : preset.fogEndM;
   const motion = useRef<RiderMotion>({
@@ -138,7 +164,9 @@ export default function World3D({
               rh={real}
               maxVertices={preset.realTerrainVertices}
               imageryMaxPx={preset.imageryMaxPx}
+              mask={fineMask}
               onGrid={setNearGrid}
+              onPhoto={setPhoto}
             />
             {nearGrid && <WorldRealHorizon route={route} path={path} rh={real} near={nearGrid} />}
             {nearGrid && (
@@ -150,7 +178,24 @@ export default function World3D({
                 motion={motion}
                 nearM={preset.orthoNearM}
                 midM={preset.orthoMidM}
+                mask={fineMask}
+                textures={orthoTextures}
                 onSources={setOrthoSources}
+              />
+            )}
+            {nearGrid && fine && fine.blocks.length > 0 && (
+              <WorldFineGround
+                path={path}
+                rh={real}
+                grid={nearGrid}
+                blocks={fine.blocks}
+                height={fine.height}
+                motion={motion}
+                photo={photo}
+                textures={orthoTextures}
+                mask={fineMask}
+                radiusM={preset.fineGroundM}
+                cells={preset.fineGroundCells}
               />
             )}
             {osm && nearGrid && (
@@ -159,6 +204,7 @@ export default function World3D({
                 index={index}
                 rh={real}
                 grid={nearGrid}
+                fineAt={fine?.at}
                 maxBuildings={preset.maxBuildings}
               />
             )}
@@ -169,6 +215,7 @@ export default function World3D({
                 index={index}
                 rh={real}
                 grid={nearGrid}
+                fineAt={fine?.at}
                 maxTrees={preset.maxTrees}
               />
             )}
