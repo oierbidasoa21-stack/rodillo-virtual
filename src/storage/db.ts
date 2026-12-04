@@ -1,7 +1,8 @@
 import { Dexie, type EntityTable } from 'dexie';
 import type { SessionSummary } from '../domain/metrics/summary';
 import type { TrainingPlan } from '../domain/plan/plan';
-import type { OsmCounts, OsmFeature } from '../domain/osm/types';
+import type { BuildingSource } from '../domain/geo/regions';
+import type { OsmAreaFeature, OsmCounts, OsmFeature } from '../domain/osm/types';
 import type { LocalChange, SyncedTable } from '../domain/sync/reconcile';
 import type { Route } from '../domain/route/route';
 import { migrateWorkout } from '../domain/workout/migrate';
@@ -34,6 +35,25 @@ export interface RouteLandscape {
    * Landscapes downloaded before phase 11 have none until «Completar».
    */
   osm?: { downloadedAtMs: number; counts: OsmCounts; bytes: number };
+  /**
+   * Official buildings along the road (phase 12), if they were fetched: how many, from
+   * which services, and the requests that failed or were too big (OpenStreetMap's stay
+   * there). The buildings themselves are in the `buildings` table.
+   */
+  buildings?: {
+    downloadedAtMs: number;
+    count: number;
+    sources: BuildingSource[];
+    failed: number;
+    tooBig: number;
+    bytes: number;
+  };
+}
+
+/** The official buildings of a route's landscape (phase 12), already read. */
+export interface RouteBuildings {
+  routeId: string;
+  features: OsmAreaFeature[];
 }
 
 /** The OpenStreetMap objects of a route's landscape (phase 11), already parsed. */
@@ -80,6 +100,7 @@ export class RodilloDb extends Dexie {
   landscapes!: EntityTable<RouteLandscape, 'routeId'>;
   /** OpenStreetMap objects of each downloaded landscape. */
   osm!: EntityTable<RouteOsm, 'routeId'>;
+  buildings!: EntityTable<RouteBuildings, 'routeId'>;
   /** Rows changed here and not yet uploaded to Supabase (one per table and id). */
   syncOutbox!: Dexie.Table<LocalChange, [string, string]>;
   /** Sync cursors and last sync time. */
@@ -144,6 +165,16 @@ export class RodilloDb extends Dexie {
       ...STORES_V5,
       landscapes: 'routeId',
       osm: 'routeId',
+      syncOutbox: '[table+id]',
+      syncMeta: 'key',
+    });
+    // v10 (phase 12): official buildings of each landscape. Landscape rows get an
+    // optional `buildings` summary; old rows have none, so nothing is rewritten.
+    this.version(10).stores({
+      ...STORES_V5,
+      landscapes: 'routeId',
+      osm: 'routeId',
+      buildings: 'routeId',
       syncOutbox: '[table+id]',
       syncMeta: 'key',
     });

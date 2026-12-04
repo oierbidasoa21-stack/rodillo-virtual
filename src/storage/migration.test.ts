@@ -40,7 +40,7 @@ describe('Dexie migrations', () => {
     expect((await db.workouts.get('c-1'))?.blocks).toEqual(expected);
     // Other tables untouched
     expect(await db.history.count()).toBe(1);
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     expect(await db.routes.count()).toBe(0);
     db.close();
   });
@@ -57,7 +57,7 @@ describe('Dexie migrations', () => {
     v2.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     expect(await createStorage(db).listWorkouts()).toEqual([
       { id: 'c-2', name: 'Ya migrada', description: '', blocks: [makeBlock(300, 'Z2')] },
     ]);
@@ -82,7 +82,7 @@ describe('Dexie migrations', () => {
     v3.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     expect(await db.routes.count()).toBe(1);
     expect(await db.recordings.count()).toBe(0);
     expect(await db.inProgress.count()).toBe(0);
@@ -105,7 +105,7 @@ describe('Dexie migrations', () => {
 
     const db = new RodilloDb(name);
     const storage = createStorage(db);
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     expect(await db.history.count()).toBe(1);
     expect(await db.recordings.count()).toBe(1);
     expect(await storage.listPlans()).toEqual([]);
@@ -162,7 +162,7 @@ describe('Dexie migrations', () => {
     v5.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     expect((await db.workouts.get('c-5'))?.blocks).toEqual([makeBlock(600, 'Z4', 'work')]);
     const h = await db.history.get('h-5');
     expect(h?.plannedSecByZone).toEqual({ Z1: 1, Z2: 2, Z3: 3, Z4: 4, Z5: 5, Z6: 6 });
@@ -198,7 +198,7 @@ describe('Dexie migrations', () => {
     v6.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     expect((await db.routes.get('gpx-6'))?.name).toBe('Puerto');
     expect((await db.history.get('h-6'))?.workoutName).toBe('X');
     // Nothing downloaded yet: the table starts empty.
@@ -237,7 +237,7 @@ describe('Dexie migrations', () => {
 
     const db = new RodilloDb(name);
     const storage = createStorage(db);
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     // An old landscape is still there, with no OpenStreetMap summary yet.
     const [old] = await storage.listLandscapes();
     expect(old).toEqual({
@@ -276,7 +276,7 @@ describe('Dexie migrations', () => {
     v8.close();
 
     const db = new RodilloDb(name);
-    expect(db.verno).toBe(9);
+    expect(db.verno).toBe(10);
     expect((await db.history.get('h-8'))?.workoutName).toBe('X');
     // Nothing is queued by the migration: old rows go up at the first login (enqueueAll).
     expect(await db.syncOutbox.count()).toBe(0);
@@ -285,6 +285,52 @@ describe('Dexie migrations', () => {
       cursors: {},
       lastSyncMs: null,
     });
+    db.close();
+  });
+
+  it('v9 → v10 adds the official buildings table, empty, and keeps the landscapes', async () => {
+    const v9 = new Dexie(name);
+    v9.version(9).stores({
+      workouts: 'id',
+      history: 'id, dateMs',
+      settings: 'key',
+      routes: 'id',
+      recordings: 'sessionId',
+      inProgress: 'key',
+      plans: 'id',
+      landscapes: 'routeId',
+      osm: 'routeId',
+      syncOutbox: '[table+id]',
+      syncMeta: 'key',
+    });
+    await v9
+      .table('landscapes')
+      .put({ routeId: 'gpx-9', downloadedAtMs: 9, tiles: 90, failed: 0, bytes: 9_000_000 });
+    const tree = { id: 'n1', kind: 'tree', tags: {}, lon: 0.03, lat: 42.64 };
+    await v9.table('osm').put({ routeId: 'gpx-9', features: [tree] });
+    v9.close();
+
+    const db = new RodilloDb(name);
+    const storage = createStorage(db);
+    expect(db.verno).toBe(10);
+    // The old landscape and its OpenStreetMap objects are there, with no buildings summary.
+    const [old] = await storage.listLandscapes();
+    expect(old?.buildings).toBeUndefined();
+    expect((await storage.getOsm('gpx-9'))?.features).toEqual([tree]);
+    expect(await db.buildings.count()).toBe(0);
+
+    const house = {
+      id: 'navarra:1',
+      kind: 'building' as const,
+      tags: { building: 'residential', 'building:levels': '3' },
+      polygons: [{ outer: [0, 0, 0.0001, 0, 0.0001, 0.0001, 0, 0], holes: [] }],
+    };
+    await storage.saveBuildings({ routeId: 'gpx-9', features: [house] });
+    expect((await storage.getBuildings('gpx-9'))?.features).toEqual([house]);
+    // Deleting the landscape also deletes its official buildings.
+    await storage.deleteLandscape('gpx-9');
+    expect(await db.buildings.count()).toBe(0);
+    expect(await db.osm.count()).toBe(0);
     db.close();
   });
 });
