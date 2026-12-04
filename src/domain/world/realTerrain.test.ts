@@ -8,6 +8,7 @@ import {
   REAL_BLEND_M,
   type RealGrid,
   demWorldY,
+  fineWeight,
   gpxOffsetM,
   gridHeight,
   median,
@@ -15,6 +16,7 @@ import {
   realHeights,
   realHorizonGrid,
   realTerrainGrid,
+  routeDistanceField,
 } from './realTerrain';
 import { GROUND_BELOW_ROAD_M, VERGE_M, groundHeight, indexRoad } from './terrain';
 
@@ -144,5 +146,83 @@ describe('height of the drawn terrain', () => {
   it('knows nothing outside the grid', () => {
     expect(gridHeight(grid, -1, 5)).toBeNull();
     expect(gridHeight(grid, 5, 10.5)).toBeNull();
+  });
+});
+
+describe('level 3 fine relief in the real terrain', () => {
+  // A zoom 15 fine relief at 1002 m over the whole road: 2 m above the level 1 model.
+  const t15 = (lon: number, lat: number) => {
+    const n = 2 ** 15;
+    const phi = (lat * Math.PI) / 180;
+    return {
+      x: Math.floor(((lon + 180) / 360) * n),
+      y: Math.floor(((1 - Math.log(Math.tan(phi) + 1 / Math.cos(phi)) / Math.PI) / 2) * n),
+    };
+  };
+  const fineTiles = new Map<string, { z: number; x: number; y: number }>();
+  for (const p of route.points) {
+    for (const [dx, dy] of [
+      [-1, -1],
+      [0, -1],
+      [1, -1],
+      [-1, 0],
+      [0, 0],
+      [1, 0],
+      [-1, 1],
+      [0, 1],
+      [1, 1],
+    ] as const) {
+      const t = t15(p.lon, p.lat);
+      fineTiles.set(`${t.x + dx}/${t.y + dy}`, { z: 15, x: t.x + dx, y: t.y + dy });
+    }
+  }
+  const fine = heightMosaic(
+    15,
+    [...fineTiles.values()].map((t) => [t, flat(1002)] as [typeof t, Float32Array]),
+  );
+  const rhFine = realHeights(route, near, null, fine, ['ign-es'])!;
+  const path = projectRoute(route);
+  const index = indexRoad(path);
+
+  it('measures the GPX offset against the fine relief when it covers the route', () => {
+    // 1004 − 1002 = 2 m, not the 4 m of the level 1 model.
+    expect(rhFine.offsetM).toBe(2);
+    expect(rhFine.fineSources).toEqual(['ign-es']);
+    // Without fine relief, the sources are empty whatever is passed.
+    expect(realHeights(route, near, null, null, ['ign-es'])?.fineSources).toEqual([]);
+  });
+
+  it('fades the fine relief out towards the edge of its 1 km band', () => {
+    expect(fineWeight(0)).toBe(1);
+    expect(fineWeight(700)).toBe(1);
+    expect(fineWeight(825)).toBeCloseTo(0.5, 6);
+    expect(fineWeight(950)).toBe(0);
+    expect(fineWeight(Infinity)).toBe(0);
+  });
+
+  it('measures the distance to the route far beyond 200 m (within a few per cent)', () => {
+    const b = { minX: -2000, maxX: 2000, minZ: -2000, maxZ: 2000 };
+    const d = routeDistanceField([{ x: 0, z: 0 }], b);
+    expect(d(0, 0)).toBeCloseTo(0, 6);
+    expect(d(500, 0)).toBeCloseTo(500, 0);
+    // Diagonally the chamfer is exact on the cell diagonals: 600·√2.
+    expect(d(600, 600)).toBeCloseTo(600 * Math.SQRT2, 0);
+    // Off-axis it errs on the long side, by 8.2 % at most (this chamfer's known limit).
+    expect(d(1000, 400) / Math.hypot(1000, 400)).toBeLessThan(1.083);
+    expect(d(5000, 0)).toBe(Infinity);
+  });
+
+  it('puts the ground on the fine relief beside the road, and on level 1 far from it', () => {
+    const mid = path.points[Math.floor(path.points.length / 2)]!;
+    const dist = routeDistanceField(path.points, {
+      minX: mid.x - 3000,
+      maxX: mid.x + 3000,
+      minZ: mid.z - 3000,
+      maxZ: mid.z + 3000,
+    });
+    // 300 m from the road: fine relief, 1002 + 2 − 1004 = 0 (level 1 would give 1000 + 2 − 1004 = −2).
+    expect(realGroundHeight(rhFine, index, mid.x, mid.z + 300, dist)).toBeCloseTo(0, 3);
+    // 1.2 km away: level 1 only (−2), where the fine band has ended.
+    expect(realGroundHeight(rhFine, index, mid.x, mid.z + 1200, dist)).toBeCloseTo(-2, 3);
   });
 });

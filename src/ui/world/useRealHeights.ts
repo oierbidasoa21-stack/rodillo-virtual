@@ -12,7 +12,11 @@ export function useRealHeights(route: Route): RealHeights | null {
   useEffect(() => {
     let alive = true;
     void loadRouteHeights(route).then((h) => {
-      if (alive) setState({ id: route.id, rh: h ? realHeights(route, h.near, h.far) : null });
+      if (alive)
+        setState({
+          id: route.id,
+          rh: h ? realHeights(route, h.near, h.far, h.fine, h.fineSources) : null,
+        });
     });
     return () => {
       alive = false;
