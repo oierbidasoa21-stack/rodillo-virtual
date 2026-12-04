@@ -164,18 +164,19 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 **`geo/`** · paisaje real (Fase 10)
 
-| Archivo         | Para qué sirve                                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `mercator.ts`   | Teselas Web Mercator: lon/lat ↔ tesela, teselas que cubren una zona, zona alrededor de una ruta.                                      |
-| `terrarium.ts`  | Leer la altura guardada en los colores de una tesela de relieve (Terrarium).                                                          |
-| `heights.ts`    | Mosaico de alturas con interpolación bilineal; sin dato donde falta una tesela, nunca una supuesta.                                   |
-| `localFrame.ts` | Metros locales del mundo 3D ↔ lon/lat (el mismo marco que la carretera).                                                              |
-| `landscape.ts`  | Qué teselas necesita el paisaje de una ruta (cerca y horizonte) y cuánto pesan.                                                       |
-| `mapView.ts`    | Vista del mapa de crear ruta: pantalla ↔ lon/lat, mover, acercar sobre el cursor, teselas visibles y encuadre.                        |
-| `imagery.ts`    | Mosaico de fotos de satélite: qué teselas, a cuántos píxeles caben en una textura y coordenadas de textura de cada punto del terreno. |
-| `utm.ts`        | ETRS89 / UTM (EPSG:25830, el de los catastros españoles) ↔ lon/lat, con las series de Krüger (Fase 12).                               |
-| `regions.ts`    | Qué servicios del nivel 3 consultar para una zona: España, Francia, el Catastro estatal o los forales (Navarra, Gipuzkoa…) (Fase 12). |
-| `regionData.ts` | Contornos simplificados y con margen de esas regiones. Lo genera `tools/build-regions.py` desde Natural Earth; no se edita a mano.    |
+| Archivo         | Para qué sirve                                                                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mercator.ts`   | Teselas Web Mercator: lon/lat ↔ tesela, teselas que cubren una zona, zona alrededor de una ruta.                                                                 |
+| `terrarium.ts`  | Leer la altura guardada en los colores de una tesela de relieve (Terrarium).                                                                                     |
+| `heights.ts`    | Mosaico de alturas con interpolación bilineal; sin dato donde falta una tesela, nunca una supuesta.                                                              |
+| `localFrame.ts` | Metros locales del mundo 3D ↔ lon/lat (el mismo marco que la carretera).                                                                                         |
+| `landscape.ts`  | Qué teselas necesita el paisaje de una ruta (cerca y horizonte) y cuánto pesan.                                                                                  |
+| `mapView.ts`    | Vista del mapa de crear ruta: pantalla ↔ lon/lat, mover, acercar sobre el cursor, teselas visibles y encuadre.                                                   |
+| `imagery.ts`    | Mosaico de fotos de satélite: qué teselas, a cuántos píxeles caben en una textura y coordenadas de textura de cada punto del terreno.                            |
+| `utm.ts`        | ETRS89 / UTM (EPSG:25830, el de los catastros españoles) ↔ lon/lat, con las series de Krüger (Fase 12).                                                          |
+| `ortho.ts`      | Ortofoto del nivel 3 (Fase 12): franjas de teselas a lo largo de la carretera, bloques, tamaño estimado y unión de las fotos de España y Francia en la frontera. |
+| `regions.ts`    | Qué servicios del nivel 3 consultar para una zona: España, Francia, el Catastro estatal o los forales (Navarra, Gipuzkoa…) (Fase 12).                            |
+| `regionData.ts` | Contornos simplificados y con margen de esas regiones. Lo genera `tools/build-regions.py` desde Natural Earth; no se edita a mano.                               |
 
 **`fit/`** · archivo FIT (Fase 15b)
 
