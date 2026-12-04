@@ -490,6 +490,20 @@ La app pide al navegador **almacenamiento persistente** para que no borre tus da
 
 Sirve para pasar tus datos a otro ordenador o recuperarlos. **El paisaje real no va en la copia** (son imágenes que se pueden volver a bajar): en el otro ordenador, vuelve a pulsar **Descargar paisaje real** en cada ruta. La copia lleva datos personales (peso, zonas y entrenamientos): guárdala en un sitio tuyo, nunca en el repositorio.
 
+### Tamaño máximo de lo que importas
+
+Para que un archivo enorme o equivocado no cuelgue la app, cada importación tiene un tamaño máximo. Por encima, la app lo rechaza al momento, sin leerlo, y te dice cuánto pesa y cuál es el máximo:
+
+| Qué importas                           | Máximo |
+| -------------------------------------- | ------ |
+| Copia de seguridad                     | 200 MB |
+| Ruta GPX                               | 20 MB  |
+| Sesión `.zwo`                          | 1 MB   |
+| Plan del entrenador (archivo o pegado) | 1 MB   |
+| `athlete.json`                         | 64 KB  |
+
+Son muy holgados: una copia con 200 horas de rodillo grabadas o un GPX de 300 km quedan lejos del límite.
+
 ### Qué se pierde si borras los datos de Chrome
 
 Si borras los datos del sitio («Borrar datos de navegación» con «Cookies y otros datos de sitios», o desinstalas la app y marcas borrar datos), **se pierde todo**: sesiones propias, historial, rutas, ajustes y el paisaje real descargado. Haz una copia antes.

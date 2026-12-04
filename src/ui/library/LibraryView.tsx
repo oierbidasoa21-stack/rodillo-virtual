@@ -1,3 +1,4 @@
+import { checkImportSize } from '../../domain/importLimits';
 import { useRef, useState } from 'react';
 import { BUILTIN_WORKOUTS } from '../../domain/workout/library';
 import { type Workout, makeBlock } from '../../domain/workout/types';
@@ -29,6 +30,8 @@ export default function LibraryView() {
   const [importMsg, setImportMsg] = useState<{ error: boolean; lines: string[] } | null>(null);
 
   const importZwo = async (file: File) => {
+    const tooBig = checkImportSize('zwo', file.size);
+    if (tooBig) return setImportMsg({ error: true, lines: [tooBig] });
     try {
       const { workout, warnings } = parseZwo(await file.text());
       await save({ ...workout, id: crypto.randomUUID() });

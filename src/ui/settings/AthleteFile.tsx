@@ -1,3 +1,4 @@
+import { checkImportSize } from '../../domain/importLimits';
 import { useRef, useState } from 'react';
 import { type AthleteConfig, parseAthleteConfig } from '../../domain/zones/athleteConfig';
 import { downloadJson, readJsonFile } from '../download';
@@ -13,6 +14,11 @@ export default function AthleteFile({ athlete, onImport }: Props) {
   const [errors, setErrors] = useState<string[]>([]);
 
   const importFile = async (file: File) => {
+    const tooBig = checkImportSize('athlete', file.size);
+    if (tooBig) {
+      setErrors([tooBig]);
+      return;
+    }
     const json = await readJsonFile(file);
     if (json === null) {
       setErrors(['El archivo no es un JSON válido.']);

@@ -1,3 +1,4 @@
+import { checkImportSize } from '../../domain/importLimits';
 import { useMemo, useRef, useState } from 'react';
 import { builtinRoutes } from '../../domain/route/examples';
 import { parseGpx } from '../../domain/route/gpx';
@@ -33,6 +34,8 @@ export default function RoutesView() {
   const readiness = rideReadiness(curveFor(trainer) !== null, cscStatus);
 
   const importGpx = async (file: File) => {
+    const tooBig = checkImportSize('gpx', file.size);
+    if (tooBig) return setErrors([tooBig]);
     const parsed = parseGpx(await file.text());
     if (!parsed.ok) return setErrors(parsed.errors);
     const name = parsed.value.name ?? file.name.replace(/\.gpx$/i, '');

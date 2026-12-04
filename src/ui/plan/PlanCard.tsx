@@ -1,3 +1,4 @@
+import { PLAN_TEXT_MAX_CHARS, checkImportSize } from '../../domain/importLimits';
 import { useRef, useState } from 'react';
 import { fitnessCurve } from '../../domain/metrics/fitness';
 import { AGENT_INSTRUCTIONS } from '../../domain/plan/instructions';
@@ -49,6 +50,10 @@ export default function PlanCard() {
     }
   };
   const doImport = async (raw: string) => {
+    if (raw.length > PLAN_TEXT_MAX_CHARS) {
+      setErrors([checkImportSize('plan', raw.length) ?? 'El plan es demasiado largo.']);
+      return;
+    }
     const r = parsePlan(raw);
     if (!r.plan) {
       setErrors(r.errors);
@@ -97,6 +102,7 @@ export default function PlanCard() {
           <textarea
             id="plan-text"
             rows={8}
+            maxLength={PLAN_TEXT_MAX_CHARS}
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder='{ "formato": "rodillo-virtual/plan@1", "dias": [ … ] }'
@@ -121,7 +127,10 @@ export default function PlanCard() {
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = '';
-                if (file) void file.text().then(doImport);
+                if (!file) return;
+                const tooBig = checkImportSize('plan', file.size);
+                if (tooBig) setErrors([tooBig]);
+                else void file.text().then(doImport);
               }}
             />
           </div>
