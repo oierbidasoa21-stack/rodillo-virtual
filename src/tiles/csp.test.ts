@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import conf from '../../docker/security-headers.conf?raw';
+import { BUILDING_ORIGINS } from '../domain/buildings/official';
 import { OVERPASS_URL } from '../domain/osm/query';
 import { BROUTER_URL } from '../domain/route/routing';
 import { ORTHO_SOURCES, RELIEF_SOURCES, TILE_SOURCES } from './sources';
@@ -13,7 +14,7 @@ const directive = (name: string) =>
     ?.slice(1) ?? [];
 
 describe('CSP and external servers', () => {
-  it('lets the app talk to its own origin, the tile servers, BRouter and Overpass, nobody else', () => {
+  it('lets the app talk to its own origin, the tile servers, BRouter, Overpass and the building services, nobody else', () => {
     const origins = [
       ...new Set(
         [
@@ -25,7 +26,8 @@ describe('CSP and external servers', () => {
     ];
     const routing = new URL(BROUTER_URL).origin;
     const osm = new URL(OVERPASS_URL).origin;
-    expect(directive('connect-src').sort()).toEqual(["'self'", ...origins, routing, osm].sort());
+    const all = new Set([...origins, routing, osm, ...BUILDING_ORIGINS]);
+    expect(directive('connect-src').sort()).toEqual(["'self'", ...all].sort());
   });
 
   it('keeps images and scripts closed: tiles arrive as blobs through fetch', () => {
