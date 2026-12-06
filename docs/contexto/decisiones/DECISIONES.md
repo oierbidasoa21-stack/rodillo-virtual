@@ -337,3 +337,4 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · Colores del País Vasco y del suroeste francés**: paredes blancas y crema, tejados de teja en las viviendas, gris en naves y oficinas. Son aspecto, no datos, y el manual lo dice.
 - **Técnica · Ventanas alineadas con las plantas reales**: la altura de planta es la altura entre las plantas cuando las dos son datos (si sale entre 2,4 y 6 m); si no, 3 m.
 - **Técnica · Sin texturas de fachada en calidad baja** (128 px en media, 256 px en alta), como el resto del paisaje.
+- **Técnica · Los tramos del aviso salen de los mismos contornos con margen que la descarga** (paso 6): dicen lo que se va a pedir, no la raya exacta (que deciden los datos). Un tramo de menos de 200 m se une al anterior, para no llenar el aviso de cortes sin sentido.

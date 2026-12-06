@@ -173,6 +173,9 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
   - Overpass no responde desde la nube, como ya se sabía: los edificios oficiales se dibujan igual, sin OSM.
   - En una ciudad grande la descarga avisa, y un trozo de más de 12 MB o de más de 90 s se salta: ahí quedan los de OSM.
 - **5**: colores y fachadas según el uso. Cada edificio toma de su uso (oficial o de OSM) un color de pared, uno de tejado y un dibujo de fachada: ventanas por planta, chapa o liso. Las texturas son propias, dibujadas en canvas en grises y teñidas con el color del edificio, de 128 px en calidad media y 256 px en alta; en baja, sin texturas. Las ventanas van una cada 3,5 m y por planta, y la planta mide la altura entre el número de plantas cuando las dos son datos. Comprobado en 3D con la ruta inventada del Bidasoa (`pruebas/capturas/fase12-fachadas-3d.png`).
+- **6**: la interfaz de la descarga dice **qué tendrá cada tramo** por kilómetros (España, Francia, los dos junto a la frontera o ninguno), con los mismos contornos que la descarga. El aviso de privacidad con los servicios ya se fue completando del 2b al 4b. Manual con tres capturas nuevas hechas con rutas inventadas (`pruebas/scripts/fase12-capturas-manual.mjs`):
+  - el aviso de una ruta de 29 km que cruza de cerca de Hernani a cerca de Donibane Lohizune (España, frontera y Francia), unos 95,7 MB;
+  - la tarjeta y la vista 3D de una ruta de 1,3 km por el paseo de Hendaya, sin el estadio, con 2.526 edificios oficiales.
 
 ## Criterios
 

@@ -185,6 +185,7 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `mapView.ts`    | Vista del mapa de crear ruta: pantalla ↔ lon/lat, mover, acercar sobre el cursor, teselas visibles y encuadre.                                                                       |
 | `imagery.ts`    | Mosaico de fotos de satélite: qué teselas, a cuántos píxeles caben en una textura y coordenadas de textura de cada punto del terreno.                                                |
 | `utm.ts`        | ETRS89 / UTM (EPSG:25830, el de los catastros españoles) ↔ lon/lat, con las series de Krüger (Fase 12).                                                                              |
+| `stretches.ts`  | Qué tendrá cada tramo de una ruta en el nivel 3 (España, Francia, los dos o ninguno), por kilómetros, para el aviso de la descarga.                                                  |
 | `geotiff.ts`    | Lector mínimo de GeoTIFF (Fase 12): sin comprimir, en tiras, `int16` con signo y georreferencia en grados; valor interpolado en un punto.                                            |
 | `fineRelief.ts` | Relieve fino del nivel 3 (Fase 12): teselas z15 a lo largo de la carretera, teselas BIL francesas que necesita cada una, lectura del BIL y unión de los modelos de España y Francia. |
 | `ortho.ts`      | Ortofoto del nivel 3 (Fase 12): franjas de teselas a lo largo de la carretera, bloques, tamaño estimado y unión de las fotos de España y Francia en la frontera.                     |
