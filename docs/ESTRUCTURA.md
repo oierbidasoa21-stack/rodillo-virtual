@@ -217,6 +217,13 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `buildingHeight.ts` | Altura de un edificio por sus etiquetas: `height`, plantas × 3 m o la típica de su tipo (marcada como aproximada).              |
 | `geometry.ts`       | Punto dentro de un polígono y unir los trozos de un multipolígono en anillos.                                                   |
 
+**En la raíz de `domain/`** · seguridad complementaria (T19)
+
+| Archivo             | Para qué sirve                                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `importLimits.ts`   | Tamaño máximo de cada importación, comprobado antes de leer el archivo, con su mensaje.                                       |
+| `backupReminder.ts` | Cuándo sale el recordatorio de copia: con sesiones, sin copia ni sincronización en 30 días y sin «Ahora no» en los últimos 7. |
+
 ### `src/tiles/` — descarga y caché de teselas (Fase 10)
 
 | Archivo          | Para qué sirve                                                                                                                                                            |
@@ -339,6 +346,7 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `Tabs.tsx`                       | Barra de pestañas.                                                |
 | `Toast.tsx`                      | Mensajes breves.                                                  |
 | `ConfirmButton.tsx`              | Botón que pide una segunda pulsación para acciones que borran.    |
+| `BackupReminder.tsx`             | Recordatorio de copia de seguridad (T19), en Inicio y en Ajustes. |
 | `NumberInput.tsx`                | Campo numérico con límites.                                       |
 | `WorkoutProfile.tsx`             | Perfil de bloques de una sesión, coloreado por zona.              |
 | `ZoneStrip.tsx`                  | Franja con las zonas de pulso.                                    |

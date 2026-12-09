@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { defaultSettings, normalizeSettings } from './settings';
+
+describe('backup reminder settings (T19)', () => {
+  it('start empty, and older settings without them read as never', () => {
+    expect(defaultSettings().lastBackupExportMs).toBeNull();
+    expect(defaultSettings().backupReminderSnoozedUntilMs).toBeNull();
+    const old = { ...defaultSettings() } as Partial<ReturnType<typeof defaultSettings>>;
+    delete old.lastBackupExportMs;
+    delete old.backupReminderSnoozedUntilMs;
+    const n = normalizeSettings(old);
+    expect(n.lastBackupExportMs).toBeNull();
+    expect(n.backupReminderSnoozedUntilMs).toBeNull();
+  });
+
+  it('keep valid times and drop anything else', () => {
+    const t = Date.UTC(2026, 11, 9);
+    const n = normalizeSettings({
+      ...defaultSettings(),
+      lastBackupExportMs: t,
+      backupReminderSnoozedUntilMs: t + 1,
+    });
+    expect(n.lastBackupExportMs).toBe(t);
+    expect(n.backupReminderSnoozedUntilMs).toBe(t + 1);
+    const bad = normalizeSettings({
+      ...defaultSettings(),
+      lastBackupExportMs: 'ayer' as unknown as number,
+      backupReminderSnoozedUntilMs: NaN,
+    });
+    expect(bad.lastBackupExportMs).toBeNull();
+    expect(bad.backupReminderSnoozedUntilMs).toBeNull();
+  });
+});
