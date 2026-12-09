@@ -334,6 +334,7 @@ Con _squash_ (un commit por PR), todos con refs #30:
 - `5e119a0` · 2026-12-04 · feat(buildings): official buildings downloaded, stored and drawn with OpenStreetMap (phase 12, 4b) ([#163](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/163))
 - `a50df77` · 2026-12-04 · feat(world): building colours and façades by use (phase 12, 5) ([#164](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/164))
 - `b34551e` · 2026-12-06 · feat(ui): level 3 stretches in the landscape notice and manual screenshots (phase 12, 6) ([#165](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/165))
+- (PR pendiente) · 2026-12-09 · fix(tiles): arreglos tras la prueba del coordinador con la ruta real: reintento limitado (1 s y 3 s) y como mucho 3 peticiones a la vez al IGN, el 404 de la Géoplateforme fuera de Francia no cuenta como falta, y el aviso dice el país en un tramo de la zona de frontera que no cruza la raya
 
 Del coordinador: `cb86f32` precio de las 3D Tiles de Google corregido y Fase 12 con datos públicos ([#152](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/152)) y `37311ff` página de seguimiento ([#160](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/160)). De Dependabot: `bb50e3b` ([#151](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/151)).
 

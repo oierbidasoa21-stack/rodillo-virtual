@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kindAt, level3Stretches } from './stretches';
+import { kindAt, level3Stretches, sideAt } from './stretches';
 
 /** An invented line between two points, a point every 100 m (distances by hand). */
 function line(a: [number, number], b: [number, number], km: number) {
@@ -37,5 +37,20 @@ describe('level 3 stretches of a route', () => {
     // One invented point "elsewhere" in the middle.
     pts[10] = { ...pts[10]!, lon: 10, lat: 46.5 };
     expect(level3Stretches(pts).map((x) => x.kind)).toEqual(['es']);
+  });
+
+  it('says Spain for a border-zone stretch that stays in Spain', () => {
+    // An invented ride through Bera (Navarra), 3–5 km from the border: inside both
+    // buffers, but it never crosses.
+    expect(kindAt(-1.6855, 43.2815)).toBe('border');
+    expect(sideAt(-1.6855, 43.2815)).toBe('es');
+    expect(
+      level3Stretches(line([-1.6925, 43.2775], [-1.6765, 43.2895], 2)).map((x) => x.kind),
+    ).toEqual(['es']);
+  });
+
+  it('knows the side deep in each country of the overlap', () => {
+    expect(sideAt(-1.75, 43.25)).toBe('es'); // invented point south of Bera
+    expect(sideAt(-1.6, 43.4)).toBe('fr'); // invented point in Labourd
   });
 });

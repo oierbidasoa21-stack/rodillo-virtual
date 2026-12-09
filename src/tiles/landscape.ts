@@ -1,7 +1,14 @@
 import { landscapeTiles, tilesOnlyIn } from '../domain/geo/landscape';
 import type { Route } from '../domain/route/route';
 import { deleteTiles, openTileStore } from './cache';
-import { type DownloadProgress, type DownloadResult, downloadTiles } from './download';
+import {
+  type DownloadProgress,
+  type DownloadResult,
+  TILE_HOST_LIMITS,
+  TILE_RETRY_DELAYS_MS,
+  downloadTiles,
+  isTileNoData,
+} from './download';
 
 /**
  * Downloads a route's real landscape (heights and satellite photo) into the
@@ -15,6 +22,9 @@ export async function downloadLandscape(
   return downloadTiles(landscapeTiles(route.points), {
     store: await openTileStore(),
     fetch: (url, init) => fetch(url, init),
+    perHost: TILE_HOST_LIMITS,
+    retryDelaysMs: TILE_RETRY_DELAYS_MS,
+    isNoData: isTileNoData,
     ...opts,
   });
 }

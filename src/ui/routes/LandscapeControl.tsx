@@ -127,7 +127,7 @@ export default function LandscapeControl({ route }: { route: Route }) {
     setAsking(false);
     const ctrl = new AbortController();
     abort.current = ctrl;
-    setProgress({ done: 0, total: tiles.length, bytes: 0, failed: 0 });
+    setProgress({ done: 0, total: tiles.length, bytes: 0, failed: 0, noData: 0 });
     try {
       const r = await downloadLandscape(route, { signal: ctrl.signal, onProgress: setProgress });
       if (r.aborted) {
