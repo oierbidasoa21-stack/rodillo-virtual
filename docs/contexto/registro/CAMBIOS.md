@@ -309,13 +309,17 @@ Del coordinador: `405a9ab` cierre de «Datos en Supabase» ([#141](https://githu
 
 - `a66a0f8` · 2026-11-29 · docs(contexto): close T13, checked against GitHub Pages ([#147](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/147))
 
-## T19 — Seguridad complementaria (pasos 1 y 2; los 3–6, al final)
+## T19 — Seguridad complementaria
 
 Con _squash_ (un commit por PR):
 
 - `5ffe7b2` · 2026-11-29 · docs(contexto): plan for T19, complementary security ([#148](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/148))
 - `64594d7` · 2026-11-29 · fix(cloud): security review, with Supabase rows checked like a backup ([#150](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/150), refs #66)
 - `0b8cf15` · 2026-12-04 · feat(security): reject imported files over a size limit, before reading them ([#153](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/153), refs #66)
+- `aa41910` · 2026-12-09 · feat(security): optional encrypted backup with a password (T19, step 3) ([#171](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/171), refs #66)
+- `0f1de04` · 2026-12-09 · feat(ui): backup reminder in Inicio and Ajustes after 30 days (T19, step 4) ([#172](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/172), refs #66)
+- `b9ec31b` · 2026-12-09 · feat(supabase): canary trap mechanism with pg_net alerts and pgTAP tests (T19, step 5) ([#173](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/173), refs #66)
+- _(y el PR de cierre, con este registro; cierra #66)_
 
 Del coordinador: `b3d07e5` página de seguimiento ([#149](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/149)).
 
@@ -334,11 +338,12 @@ Con _squash_ (un commit por PR), todos con refs #30:
 - `5e119a0` · 2026-12-04 · feat(buildings): official buildings downloaded, stored and drawn with OpenStreetMap (phase 12, 4b) ([#163](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/163))
 - `a50df77` · 2026-12-04 · feat(world): building colours and façades by use (phase 12, 5) ([#164](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/164))
 - `b34551e` · 2026-12-06 · feat(ui): level 3 stretches in the landscape notice and manual screenshots (phase 12, 6) ([#165](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/165))
-- (PR pendiente) · 2026-12-09 · fix(tiles): arreglos tras la prueba del coordinador con la ruta real: reintento limitado (1 s y 3 s) y como mucho 3 peticiones a la vez al IGN, el 404 de la Géoplateforme fuera de Francia no cuenta como falta, y el aviso dice el país en un tramo de la zona de frontera que no cruza la raya
+- `4c79c3b` · 2026-12-09 · fix(tiles): retry passing tile failures, quieter IGN bursts and border-free notice stretches ([#174](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/174))
+- `9c00f13` · 2026-12-09 · fix(buildings): read Navarra's nested use and give one-storey naves their typical height ([#175](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/175))
 
 Del coordinador: `cb86f32` precio de las 3D Tiles de Google corregido y Fase 12 con datos públicos ([#152](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/152)) y `37311ff` página de seguimiento ([#160](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/160)). De Dependabot: `bb50e3b` ([#151](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/151)).
 
-- _(y el PR de cierre de la fase, con este registro; cierra #30)_
+- `fcc68a5` · 2026-12-09 · docs(contexto): close phase 12, checked against GitHub Pages ([#170](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/170), cierra #30)
 
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
