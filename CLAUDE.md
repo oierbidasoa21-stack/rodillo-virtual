@@ -26,7 +26,7 @@ Aplicación web de entrenamiento en rodillo para **uso personal**, inspirada en 
 - Entreno **por pulso y sensaciones**. Aún no tengo FTP medido.
 
 - Bici: Van Rysel EDR AF, ruedas 700×32.
-- Equipo previsto: **rodillo "tonto"** + banda de pulso BLE + sensor de velocidad BLE en la rueda trasera. El usuario comprará un rodillo inteligente con FTMS (decidido el 2026-11-28): la Fase 8 empieza cuando lo tenga. El diseño soporta ambos.
+- Equipo previsto: **rodillo "tonto"** + banda de pulso BLE + sensor de velocidad BLE en la rueda trasera. El usuario comprará un rodillo inteligente con FTMS (decidido el 2026-11-28; probablemente un Van Rysel D500, con un solo piñón): la Fase 8 se adelanta con un rodillo simulado (decidido el 2026-12-09) y la prueba real se hace cuando lo tenga. El diseño soporta ambos.
 - Regla: **la app nunca inventa datos**. Si un sensor no está conectado, la métrica que depende de él no se muestra. Las métricas estimadas (potencia en rodillo tonto, kcal) se marcan siempre como estimadas.
 
 ## Stack
