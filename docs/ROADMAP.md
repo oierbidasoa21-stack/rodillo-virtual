@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: ninguna. Todo el orden de ejecución está hecho:** T19 (seguridad complementaria, #66) se cerró el 2026-12-09, igual que la Fase 12. Queda en espera la Fase 8 (rodillo inteligente FTMS), que empieza cuando llegue el rodillo, y las pruebas del usuario con su equipo y sus datos (ver `docs/contexto/pendientes/`).
+**Fase actual: 8 (rodillo inteligente FTMS), adelantada con un rodillo simulado** (decidido el 2026-12-09). Plan en `docs/contexto/fases/fase-8-rodillo.md`. La prueba real, cuando llegue el rodillo (probablemente un Van Rysel D500, en Navidad). El resto del orden de ejecución está hecho: T19 y la Fase 12 se cerraron el 2026-12-09.
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -123,11 +123,14 @@ Pendiente: probarlo con sensores reales cuando tenga el hardware. Hasta entonces
 
 ## Fase 8 — Rodillo inteligente
 
-El usuario comprará un rodillo con FTMS (decidido el 2026-11-28). La fase sigue en espera hasta que lo tenga.
+El usuario comprará un rodillo con FTMS (probablemente un Van Rysel D500, con un solo piñón). Se adelanta con un **rodillo simulado** (decidido el 2026-12-09); la prueba real, cuando llegue. Plan en `docs/contexto/fases/fase-8-rodillo.md`.
 
-- [ ] FTMS (0x1826): lectura de potencia, cadencia y velocidad reales
+- [ ] FTMS (0x1826): lectura de potencia, cadencia y velocidad reales, y control (Request Control, Start, órdenes con respuesta)
+- [ ] Rodillo FTMS simulado (responde a la pendiente y al ERG)
 - [ ] Modo ERG: el workout fija la potencia del rodillo
 - [ ] Modo simulación: la pendiente de la ruta ajusta la resistencia
+- [ ] Cambios virtuales: marchas en la app con teclado y botones, para un rodillo de un solo piñón
+- [ ] Prueba con el rodillo real (cuando llegue)
 
 ## Mejoras fuera de fase (2026-11-26/27)
 
@@ -248,5 +251,5 @@ Issues #64–#66 (etiqueta `tareas-sueltas`).
 
 ## En espera o en estudio (sin número)
 
-- **Fase 8** (arriba): rodillo inteligente con FTMS, cuando llegue (el usuario lo comprará; T5). El casero queda descartado salvo como proyecto (T9).
+- **Fase 8** (arriba): rodillo inteligente con FTMS, adelantada con rodillo simulado; prueba real cuando llegue (T5). El casero queda descartado salvo como proyecto (T9).
 - **AWS** (T6): solo si se decide.
