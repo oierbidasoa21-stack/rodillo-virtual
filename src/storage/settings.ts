@@ -45,13 +45,13 @@ function exampleAthlete(): AthleteConfig {
   return parsed.value;
 }
 
-/** Defaults: example athlete (never personal data), voice and beeps on, system theme. */
+/** Defaults: example athlete (never personal data), voice and beeps on, dark theme (T23). */
 export function defaultSettings(): AppSettings {
   return {
     athlete: exampleAthlete(),
     voice: true,
     beeps: true,
-    theme: 'system',
+    theme: 'dark',
     simulateSensors: false,
     trainer: { ...DEFAULT_TRAINER_CHOICE },
     graphicsQuality: 'high',

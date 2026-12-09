@@ -1,0 +1,62 @@
+# T23 — Rediseño: profesional, bonita y simple
+
+Issue #186. Pedido por el usuario el 2026-12-09, antes que nada más (T22 y lo demás, en pausa).
+
+## Qué se pide
+
+Interfaz **profesional, bonita y simple**, con **colores minimalistas**. Condiciones:
+
+- el player se sigue leyendo a 1 m;
+- los colores de zona siguen siendo funcionales, integrados con la paleta;
+- tema claro y oscuro; escritorio; sin dependencias pesadas; nada de Zwift.
+
+## Paso 1 · Propuesta (esta rama, sin fusionar)
+
+Sistema de diseño en variables CSS (`src/ui/styles/tokens.css`), aplicado de forma provisional a los componentes básicos (`app.css`: cabecera, pestañas, tarjetas, botones, campos, avisos, estadísticas y chips):
+
+- **Neutros** sobrios: fondo, superficie, superficie 2, borde, texto y texto secundario, en claro y oscuro.
+- **Un solo acento**, con dos propuestas para elegir (atributo `data-palette` en `<html>`):
+  - **A · «slate»**: azul pizarra (#3461C9 en claro, #7EA2F2 en oscuro);
+  - **B · «teal»**: verde azulado (#127A70 en claro, #4CC2B2 en oscuro).
+- **Zonas Z1–Z6** algo menos saturadas, siempre distinguibles.
+- **Tipografía**: Barlow para textos y títulos (ya estaba, sin dependencias nuevas), con Barlow Condensed solo para los números grandes; escala de 12 a 28 px.
+- **Espaciado** en rejilla de 4 px, **radios** de 6, 8 y 12 px y **sombras** suaves.
+
+Capturas (1280×900) en `docs/contexto/pruebas/capturas/`, con el script `pruebas/scripts/t23-capturas-propuesta.mjs`:
+
+- `t23-slate-light-{inicio,sesiones,rutas,player,ajustes}.png` y `t23-teal-light-…` (las mismas);
+- `t23-slate-dark-{inicio,player}.png` y `t23-teal-dark-{inicio,player}.png`.
+
+**Resultado (2026-12-09):** al usuario no le convence; las dos paletas quedan descartadas.
+
+## Paso 1 (otra vez) · Dirección «tipo juego» (rama `feat/t23-game-ui`, sin fusionar)
+
+Lo que pide el usuario: «como si fuese un juego de verdad, una página web, con su primera interfaz, con diferentes cosas con las que puedas interactuar, una barra arriba con las secciones». La franja de zonas de colores en Inicio le parece fea.
+
+- **Barra superior fija** (`TopBar.tsx`), en lugar de la cabecera y las pestañas:
+  - logo propio (una rueda sobre un rodillo, SVG) y nombre a la izquierda;
+  - secciones en el centro, en una cápsula: Inicio, **Rodar**, Sesiones, Rutas e Historial;
+  - a la derecha, los sensores como iconos monocromo (pulso, velocidad y rodillo) que se encienden al conectar, con un punto naranja si son simulados, y Sensores y Ajustes como botones de icono.
+  - Iconos propios en `icons.tsx`, sin librería.
+- **Inicio como menú principal** (`HomeView.tsx`):
+  - zona protagonista con una escena del propio mundo 3D de la app (ruta de ejemplo inventada, `home/hero.jpg`, 88 KB) bajo un degradado oscuro;
+  - «¿Salimos a rodar?», con «Empezar a rodar» (lleva a Rodar) y «Sesión libre»;
+  - debajo, cuatro tarjetas grandes que se elevan al pasar el ratón: Sesión libre, Workout (la próxima del plan o la biblioteca), Ruta (la última importada o la de ejemplo) y Mi semana (sesiones, tiempo y carga). Cada una lleva a su sección.
+- **Rodar** (`RideHubView.tsx`): las tres formas de empezar como tarjetas (libre, con un workout, en una ruta). La sesión libre rueda la primera ruta de ejemplo sin bloques, si los sensores lo permiten; si no, lleva a Sensores y dice qué falta.
+- **Color**: un solo acento azul y neutros. Las zonas solo donde informan (player, gráficas y perfiles de las sesiones, editor). La franja de zonas sale de Inicio y queda en Ajustes → Zonas de pulso.
+- **Tema oscuro por defecto** para quien empieza; el claro igual de cuidado. «Sistema» sigue al sistema operativo.
+- **Movimiento discreto**: cada sección entra con un fundido corto; las tarjetas se elevan al pasar el ratón. Nada se mueve en el player.
+- **Escritorio a 1280 y 1920**: contenido de hasta 1200 px. Barlow, y Barlow Condensed para los números grandes del player.
+
+Capturas en `docs/contexto/pruebas/capturas/`, hechas con `pruebas/scripts/t23-capturas-juego.mjs`:
+
+- `t23-juego-inicio-oscuro.png`, `t23-juego-inicio-claro.png` y `t23-juego-inicio-hover.png` (tarjeta con el ratón encima), a 1280×900;
+- `t23-juego-barra-sin-sensores.png` y `t23-juego-barra-con-sensores.png`;
+- `t23-juego-sesiones.png`, `t23-juego-rodar.png` y `t23-juego-player.png`, a 1280×900;
+- `t23-juego-inicio-1920.png`, a 1920×1080.
+
+Visto de paso: un efecto de React que devolvía el resultado de `window.scrollTo` dejaba la app en blanco en Chrome sin pantalla (React lo tomaba como función de limpieza). Ahora va en un bloque.
+
+## Después del visto bueno
+
+Se aplica a toda la app por partes, un PR por grupo de pantallas (inicio y navegación; sesiones y editor; player; rutas y vista de carrera; historial y resumen; sensores y ajustes), con el manual y sus capturas al día. Se termina de llevar cada pantalla al nuevo sistema (tarjetas, botones, tablas, editor, rutas, historial, sensores y ajustes).

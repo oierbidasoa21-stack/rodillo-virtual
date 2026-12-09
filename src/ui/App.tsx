@@ -13,13 +13,12 @@ import RideView from './ride/RideView';
 import RoutesView from './routes/RoutesView';
 import ResumeBanner from './session/ResumeBanner';
 import UpdatePrompt from './pwa/UpdatePrompt';
-import SensorChips from './sensors/SensorChips';
 import SensorsView from './sensors/SensorsView';
 import SettingsView from './settings/SettingsView';
-import Tabs from './Tabs';
+import TopBar from './TopBar';
+import RideHubView from './ride/RideHubView';
 import Toast from './Toast';
 import LibraryView from './library/LibraryView';
-import ZoneStrip from './ZoneStrip';
 
 export default function App() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -32,6 +31,10 @@ export default function App() {
   const resume = useUiStore((s) => s.resume);
   const demo = useUiStore((s) => s.demo);
   useTheme();
+  // A new section starts at the top of the page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
 
   useEffect(() => {
     loadAll()
@@ -51,14 +54,8 @@ export default function App() {
 
   return (
     <>
+      <TopBar ready={status === 'ready'} />
       <div className="wrap">
-        <header className="top">
-          <div>
-            <h1>Rodillo Virtual</h1>
-            <p>Sesiones por zonas de pulso, contadas en 10 segundos</p>
-          </div>
-          {status === 'ready' && <SensorChips />}
-        </header>
         {status === 'error' && (
           <p className="msg error" role="alert">
             No se pueden leer los datos guardados. Puede pasar en una ventana privada o si el
@@ -68,10 +65,10 @@ export default function App() {
         {status === 'ready' && (
           <>
             {!playing && !riding && <ResumeBanner />}
-            <Tabs />
-            <ZoneStrip />
-            <main>
+            {/* Keyed by section, so each one fades in when it opens. */}
+            <main key={tab} className="section-in">
               {tab === 'home' && <HomeView />}
+              {tab === 'ride' && <RideHubView />}
               {tab === 'library' && <LibraryView />}
               {tab === 'routes' && <RoutesView />}
               {tab === 'history' && <HistoryView />}

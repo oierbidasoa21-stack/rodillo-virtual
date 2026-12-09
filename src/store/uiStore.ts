@@ -5,7 +5,7 @@ import type { Workout } from '../domain/workout/types';
 import type { SessionSnapshot } from '../recording/session';
 import type { StoragePersistence } from '../storage/persist';
 
-export type Tab = 'home' | 'library' | 'routes' | 'history' | 'sensors' | 'settings';
+export type Tab = 'home' | 'ride' | 'library' | 'routes' | 'history' | 'sensors' | 'settings';
 
 interface UiStore {
   tab: Tab;

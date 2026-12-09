@@ -1,3 +1,4 @@
+import ZoneStrip from '../ZoneStrip';
 import {
   GRAPHICS_QUALITIES,
   GRAPHICS_QUALITY_LABEL,
@@ -163,6 +164,7 @@ export default function SettingsView() {
         />
       </div>
       <ZoneSuggestionCard />
+      <ZoneStrip />
       <div className="card">
         <ZonesTable
           key={JSON.stringify(athlete.hrZonesPer10s)}
