@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  GEAR_MAX_STEP_W_PER_S,
+  GEAR_MIN_CADENCE_RPM,
   GEAR_MIN_W,
   buildGears,
   gearSpeedMs,
   gearTargetPowerW,
+  rampTargetW,
   shiftGear,
   startGear,
 } from './gears';
@@ -64,5 +67,22 @@ describe('virtual gears', () => {
     ).toBe(600);
     expect(gearTargetPowerW({ ...base, cadenceRpm: 0, gradePct: 0 })).toBeNull();
     expect(gearTargetPowerW({ ...base, cadenceRpm: null, gradePct: 0 })).toBeNull();
+  });
+
+  it('stay at the minimum while starting off or at a very low cadence', () => {
+    const base = { wheelCircumferenceMm: 2155, massKg: 80, ratio: 50 / 11, gradePct: 8 };
+    expect(gearTargetPowerW({ ...base, cadenceRpm: GEAR_MIN_CADENCE_RPM - 1 })).toBe(GEAR_MIN_W);
+    expect(gearTargetPowerW({ ...base, cadenceRpm: 5, range: { minW: 40, maxW: 1500 } })).toBe(40);
+    expect(gearTargetPowerW({ ...base, cadenceRpm: GEAR_MIN_CADENCE_RPM })).toBeGreaterThan(
+      GEAR_MIN_W,
+    );
+  });
+
+  it('ramp the target instead of jumping', () => {
+    expect(rampTargetW(null, 300, 1)).toBe(300);
+    expect(rampTargetW(150, 300, 1)).toBe(150 + GEAR_MAX_STEP_W_PER_S);
+    expect(rampTargetW(300, 150, 0.5)).toBe(300 - GEAR_MAX_STEP_W_PER_S / 2);
+    expect(rampTargetW(200, 210, 1)).toBe(210);
+    expect(rampTargetW(200, 400, 0)).toBe(200);
   });
 });

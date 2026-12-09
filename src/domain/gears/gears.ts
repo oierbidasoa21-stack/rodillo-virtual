@@ -87,15 +87,37 @@ export interface GearTargetInput {
 export const GEAR_MIN_W = 25;
 
 /**
+ * Below this cadence (starting off, or a cadence reading that is still settling) the
+ * target stays at the minimum: the gear's speed is meaningless there, and a high target
+ * at low cadence is a wall to push against.
+ */
+export const GEAR_MIN_CADENCE_RPM = 30;
+
+/** How fast the target may change: a shift is felt within a second or two, never as a jump. */
+export const GEAR_MAX_STEP_W_PER_S = 60;
+
+/**
+ * Moves the target from `prevW` towards `nextW` by at most GEAR_MAX_STEP_W_PER_S per
+ * second (`dtSec` since the last one). Starts at `nextW` when there was none.
+ */
+export function rampTargetW(prevW: number | null, nextW: number, dtSec: number): number {
+  if (prevW === null) return nextW;
+  const max = GEAR_MAX_STEP_W_PER_S * Math.max(0, dtSec);
+  return Math.round(prevW + Math.min(max, Math.max(-max, nextW - prevW)));
+}
+
+/**
  * The ERG target for the current gear: the power to ride at the gear's speed on this
  * grade, through the drivetrain's losses, between GEAR_MIN_W (or the trainer's minimum)
- * and the trainer's maximum. Null when the rider is not pedalling: nothing is asked.
+ * and the trainer's maximum; the minimum below GEAR_MIN_CADENCE_RPM. Null when the rider
+ * is not pedalling: nothing is asked. Send it through `rampTargetW`.
  */
 export function gearTargetPowerW(i: GearTargetInput): number | null {
   if (i.cadenceRpm === null || !(i.cadenceRpm > 0)) return null;
+  const lo = Math.max(GEAR_MIN_W, i.range?.minW ?? 0);
+  if (i.cadenceRpm < GEAR_MIN_CADENCE_RPM) return lo;
   const v = gearSpeedMs(i.cadenceRpm, i.ratio, i.wheelCircumferenceMm);
   const raw = resistivePowerW(v, i.massKg, i.gradePct / 100) / PHYSICS.drivetrainEfficiency;
-  const lo = Math.max(GEAR_MIN_W, i.range?.minW ?? 0);
   const hi = i.range?.maxW ?? Infinity;
   return Math.round(Math.min(hi, Math.max(lo, raw)));
 }
