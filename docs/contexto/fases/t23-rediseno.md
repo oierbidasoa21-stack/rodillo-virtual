@@ -78,3 +78,8 @@ Se aplica a toda la app por partes, un PR por grupo de pantallas (inicio y naveg
   - Cabecera de sección con «Crear en el mapa» e «Importar GPX» (principal); la Demo 3D destacada con un degradado del acento.
   - Mis rutas y las de ejemplo en cuadrícula de dos columnas, con tarjetas que se elevan, la etiqueta (Ejemplo o Importada) en cápsula y distancia, desnivel y pendiente máxima como fichas.
   - Manual: texto de Rutas y captura `10-rutas`. Las capturas del paisaje real (16–18, 23–25, 30–32) y del mapa (19–22) necesitan descargar datos de fuera; se rehacen al final de T23, con el resto.
+- **PR 4** (2026-12-09): Historial, resumen y gráficas.
+  - Cabecera de sección con «Borrar historial».
+  - La lista de sesiones, dentro de una tarjeta, con cabecera de tabla en la superficie 2 y la fila al pasar el ratón en el acento suave.
+  - El resumen y las gráficas ya tomaban los tokens (estadísticas, colores de las series y zonas): sin más cambios.
+  - Manual: capturas `09-resumen`, `12-historial`, `13-detalle` y `14-graficas`.
