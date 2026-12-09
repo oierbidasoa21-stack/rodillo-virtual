@@ -390,16 +390,18 @@
   </header>
 
   <div class="summary">
-    <div class="stat"><span>Fase actual</span><b>Fase 12</b><span>Paisaje real, nivel 3</span></div>
     <div class="stat">
-      <span>En curso</span><b>#30</b><span>Paso 3c: suelo fino cerca del ciclista</span>
+      <span>Fase actual</span><b>Ninguna</b><span>Orden terminado; la 8 espera al rodillo</span>
     </div>
     <div class="stat">
-      <span>Por decidir</span><b>3</b><span>Entrar en Supabase, prueba OSM y vault</span>
+      <span>En curso</span><b>—</b><span>Agente parado, esperando tu decisión</span>
     </div>
     <div class="stat">
-      <span>Hechas</span><b>0–11, 13, 14, 15a, 15b, T13, T14 y Supabase</b
-      ><span>T13 cerrada el 29 de noviembre</span>
+      <span>Por decidir</span><b>4</b><span>Supabase, trampas, prueba en tu Chrome y vault</span>
+    </div>
+    <div class="stat">
+      <span>Hechas</span><b>0–15b, T13, T14, T19 y Supabase</b
+      ><span>Fase 12 y T19 cerradas el 9 de diciembre</span>
     </div>
   </div>
 
@@ -539,12 +541,12 @@
           </ul>
         </div>
       </li>
-      <li class="now">
+      <li>
         <div class="km"><div class="dot">8</div></div>
         <div class="stage">
           <div class="stage-top">
             <h3>Fase 12 · Paisaje real, nivel 3</h3>
-            <span class="chip now">En curso</span>
+            <span class="chip done">Hecha</span>
           </div>
           <ul>
             <li>
@@ -554,9 +556,8 @@
             <li>Hecho: servicios comprobados y plan (#154), país de cada tramo (#155)</li>
             <li>Hecho: ortofoto de 20–25 cm en 3D (#156, #157)</li>
             <li>Hecho: relieve de 5 m en las alturas (#158, #159)</li>
-            <li>
-              Ahora: suelo fino cerca del ciclista (3c). Luego edificios, fachadas, manual y cierre
-            </li>
+            <li>Hecho: suelo fino, edificios oficiales y fachadas por uso (#161–#165)</li>
+            <li>Hecho: cierre (#170) y arreglos tras la prueba con tu ruta (#174, #175)</li>
           </ul>
         </div>
       </li>
@@ -612,12 +613,15 @@
         <div class="stage">
           <div class="stage-top">
             <h3>Seguridad complementaria</h3>
-            <span class="chip next">En pausa</span>
+            <span class="chip done">Hecha</span>
           </div>
           <ul>
             <li>Plan hecho (#148): 6 pasos; las trampas las montas tú en tu Supabase</li>
             <li>Hecho: revisión de seguridad (#150) y límites al importar (#153)</li>
-            <li>Lo demás, al final, después de la Fase 12</li>
+            <li>
+              Hecho: copia cifrada (#171), recordatorio de copia (#172), trampas en Supabase (#173)
+              y cierre (#176)
+            </li>
             <li>
               Copia cifrada, recordatorio de copia, límites al importar y trampas que avisan (canary
               tokens) <span class="ref">T19</span>
@@ -655,6 +659,13 @@
       <div class="sechead"><h2 id="decidir">Por decidir (tú)</h2></div>
       <ul class="list">
         <li class="item decide">
+          <strong>Activar las trampas en Supabase</strong>
+          <p>
+            Crear la clave falsa en canarytokens.org, aplicar la migración nueva y crear la tabla
+            señuelo. Pasos en <code>pendientes/pasos-usuario-t19.md</code>.
+          </p>
+        </li>
+        <li class="item decide">
           <strong>Entrar en Supabase</strong>
           <p>
             Proyecto creado y conectado. Falta entrar con tu correo en Ajustes → Cuenta y
@@ -662,11 +673,11 @@
           </p>
         </li>
         <li class="item decide">
-          <strong>Prueba de OpenStreetMap en tu Chrome</strong>
+          <strong>Prueba del paisaje en tu Chrome</strong>
           <p>
-            En una ruta tuya: «Descargar paisaje real» y comprobar que la tarjeta dice
-            «OpenStreetMap: N edificios…» y que en 3D salen edificios y bosques. Desde la nube no se
-            llega al servicio.
+            Con tu ruta: «Borrar paisaje» y «Descargar paisaje real». Mirar que la tarjeta diga
+            «OpenStreetMap: N edificios…», que los edificios oficiales y los de OSM encajen, la
+            fluidez y si a ras de suelo salen ondas azuladas (T22). Desde la nube no se puede.
           </p>
         </li>
         <li class="item decide">
@@ -718,7 +729,7 @@
     <div class="waiting">
       <div class="item test">
         <div class="stage-top">
-          <strong>Ajustes de GitHub</strong><span class="chip wait">Tras la Fase 12</span>
+          <strong>Ajustes de GitHub</strong><span class="chip wait">Ya se puede</span>
         </div>
         <p>
           Reglas de main, permisos de Actions, seguridad, tablero y presentación. Pasos en
