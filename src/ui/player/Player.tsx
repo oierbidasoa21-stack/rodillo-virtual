@@ -8,6 +8,7 @@ import { curveFor, speedForPowerKmh } from '../../domain/trainer/curves';
 import { expandWorkout } from '../../domain/workout/expand';
 import { bigCountdownDigit } from '../../domain/workout/countdown';
 import { type RampResult, ftpFromRamp, rampStepsCompleted } from '../../domain/workout/ramp';
+import { positionAt } from '../../domain/route/position';
 import { targetWatts } from '../../domain/workout/targets';
 import {
   type PlayerState,
@@ -43,6 +44,8 @@ import { useVoiceCoach } from '../hooks/useVoiceCoach';
 import { useFullscreen } from '../hooks/useFullscreen';
 import FullscreenButton from '../FullscreenButton';
 import { usePlayerClock } from '../hooks/usePlayerClock';
+import { useTrainerControl } from '../hooks/useTrainerControl';
+import GearControl from '../ride/GearControl';
 import { useSessionRecorder } from '../hooks/useSessionRecorder';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { targetColor, targetShortLabel } from '../targetStyle';
@@ -192,6 +195,13 @@ export default function Player({
   const trainer = useSettingsStore((s) => s.settings.trainer);
   const ftpW = useSettingsStore((s) => s.settings.athlete.ftp?.watts ?? null);
   const stepTarget = currentStep(player).target;
+  // A smart trainer holds a power block's watts (ERG), else follows the route or the
+  // virtual gears (phase 8).
+  useTrainerControl({
+    active: running,
+    gradePct: route ? positionAt(route.route, ride.distanceM, true).grade * 100 : null,
+    ergTargetW: targetWatts(stepTarget, ftpW),
+  });
   useEffect(() => {
     if (!simulate || !followZone) return;
     const watts = targetWatts(stepTarget, ftpW);
@@ -321,6 +331,7 @@ export default function Player({
         )}
 
         <LiveMetrics zone={zone} targetW={targetWatts(step.target, ftpW)} />
+        <GearControl hidden={targetWatts(step.target, ftpW) !== null} />
 
         {route && <RouteStrip route={route.route} mode={route.mode} ride={ride} />}
 

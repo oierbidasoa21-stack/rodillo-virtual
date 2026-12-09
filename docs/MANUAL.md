@@ -144,7 +144,21 @@ Si tienes un rodillo inteligente con Bluetooth FTMS (por ejemplo, el Van Rysel D
 
 - Con el rodillo conectado, la **potencia es la medida**, no la estimada: en el player, en la vista de carrera y en la grabación sale sin «est.». No hace falta elegir curva de rodillo ni conectar el sensor de velocidad, y las rutas ya se pueden rodar en modo potencia.
 - La cadencia y la velocidad también salen del rodillo; si no las manda, se usan las del sensor de velocidad.
-- Que el rodillo ponga la resistencia (la pendiente de la ruta o la potencia del bloque) y los **cambios virtuales** están [planificados en la Fase 8](ROADMAP.md#fase-8--rodillo-inteligente).
+- **La app pone la resistencia** mientras ruedas (en pausa y al terminar, la suelta):
+  - en una **sesión por potencia** (con FTP), el rodillo lleva la potencia de cada bloque (modo ERG): da igual la cadencia o la marcha;
+  - en una **ruta** o una sesión por pulso, con **cambios virtuales** (por defecto), la resistencia sale de la marcha que llevas, tu cadencia y la pendiente, como en una bici de verdad;
+  - con los cambios virtuales **apagados**, el rodillo recibe la pendiente de la ruta y cambias con la bici (para un rodillo con cassette).
+
+#### Cambios virtuales
+
+Pensados para un rodillo de **un solo piñón** (como el Van Rysel D500): la app lleva las marchas de un compacto 50/34 con cassette 11–34. Debajo de los números ves la marcha y dos botones grandes:
+
+![Vista de carrera con el rodillo simulado y el control de marchas](manual/36-rodillo-marchas.png)
+
+- **↑** o **+** (o el botón **+**): marcha más dura. **↓** o **−** (o el botón **−**): más suave.
+- Cada sesión empieza en una marcha media. El cambio se nota en uno o dos segundos, sin golpes, y por debajo de 30 rpm (al arrancar) la resistencia se queda en lo mínimo.
+- En un bloque por potencia no salen: ahí manda el bloque.
+- Se apagan en **Ajustes → Cambios virtuales**.
 - Se ha probado con un rodillo simulado; con un rodillo de verdad está pendiente de probar (el usuario lo tendrá en Navidad).
 
 ### Sensores simulados (sin hardware)

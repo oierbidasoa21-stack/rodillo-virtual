@@ -10,6 +10,7 @@ const round = (w: number) => Math.round(w);
 /** Trainer curve for estimated power, FTP and power zones. */
 export default function TrainerSettings() {
   const trainer = useSettingsStore((s) => s.settings.trainer);
+  const virtualGears = useSettingsStore((s) => s.settings.virtualGears);
   const ftp = useSettingsStore((s) => s.settings.athlete.ftp);
   const update = useSettingsStore((s) => s.update);
   const updateAthlete = useSettingsStore((s) => s.updateAthlete);
@@ -72,6 +73,21 @@ export default function TrainerSettings() {
           estimarla a partir de la velocidad de rueda.
         </p>
       )}
+
+      <div className="field">
+        <label htmlFor="virtual-gears">Cambios virtuales</label>
+        <input
+          id="virtual-gears"
+          type="checkbox"
+          checked={virtualGears}
+          onChange={(e) => void update({ virtualGears: e.target.checked })}
+        />
+      </div>
+      <p className="note">
+        Con un rodillo inteligente de un solo piñón (como el Van Rysel D500), la app lleva las
+        marchas: se cambian con ↑ y ↓ (o + y −) y con los botones en pantalla. Apágalo si tu rodillo
+        tiene cassette de verdad: entonces recibe la pendiente de la ruta y cambias con la bici.
+      </p>
 
       <div className="field">
         <label htmlFor="ftp">FTP</label>
