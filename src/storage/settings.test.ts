@@ -30,4 +30,11 @@ describe('backup reminder settings (T19)', () => {
     expect(bad.lastBackupExportMs).toBeNull();
     expect(bad.backupReminderSnoozedUntilMs).toBeNull();
   });
+
+  it('have virtual gears on by default, also for older settings, and keep a choice', () => {
+    expect(defaultSettings().virtualGears).toBe(true);
+    expect(normalizeSettings({}).virtualGears).toBe(true);
+    expect(normalizeSettings({ virtualGears: false }).virtualGears).toBe(false);
+    expect(normalizeSettings({ virtualGears: 'no' }).virtualGears).toBe(true);
+  });
 });

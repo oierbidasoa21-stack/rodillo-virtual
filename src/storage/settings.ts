@@ -32,6 +32,11 @@ export interface AppSettings {
   lastBackupExportMs: number | null;
   /** «Ahora no» on the backup reminder hides it until then (T19). */
   backupReminderSnoozedUntilMs: number | null;
+  /**
+   * Virtual gears with a smart trainer (phase 8): on for a trainer with a single cog
+   * (gears sent as ERG); off sends the route's grade and the real cassette does the rest.
+   */
+  virtualGears: boolean;
 }
 
 function exampleAthlete(): AthleteConfig {
@@ -54,6 +59,7 @@ export function defaultSettings(): AppSettings {
     handledZoneSuggestion: null,
     lastBackupExportMs: null,
     backupReminderSnoozedUntilMs: null,
+    virtualGears: true,
   };
 }
 
@@ -107,5 +113,7 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
     // Older settings simply do not have these (no Dexie version needed).
     lastBackupExportMs: finiteOrNull(stored.lastBackupExportMs),
     backupReminderSnoozedUntilMs: finiteOrNull(stored.backupReminderSnoozedUntilMs),
+    virtualGears:
+      typeof stored.virtualGears === 'boolean' ? stored.virtualGears : defaults.virtualGears,
   };
 }
