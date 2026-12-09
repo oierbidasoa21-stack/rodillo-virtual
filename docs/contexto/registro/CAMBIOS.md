@@ -309,6 +309,18 @@ Del coordinador: `405a9ab` cierre de «Datos en Supabase» ([#141](https://githu
 
 - `a66a0f8` · 2026-11-29 · docs(contexto): close T13, checked against GitHub Pages ([#147](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/147))
 
+## Fase 8 — Rodillo inteligente (FTMS), con rodillo simulado
+
+Con _squash_ (un commit por PR):
+
+- `e4ac53e` · 2026-12-09 · docs(contexto): decision to bring phase 8 forward with a simulated trainer ([#178](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/178), coordinador)
+- `fc28f8f` · 2026-12-09 · docs(contexto): phase 8 plan, smart trainer brought forward with a simulated one ([#179](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/179))
+- `07a6cb3` · 2026-12-09 · feat(ftms): FTMS protocol: Indoor Bike Data, features and Control Point orders ([#181](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/181), refs #10)
+- `f4c8d9c` · 2026-12-09 · feat(gears): virtual gears for a single-cog trainer, sent as ERG targets ([#182](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/182), refs #180)
+- `626ae1e` · 2026-12-09 · feat(sensors): smart trainer over FTMS and a simulated one, measured power first ([#183](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/183), refs #10)
+- `50fd768` · 2026-12-09 · feat(trainer): drive the smart trainer: ERG blocks, route grade and virtual gears ([#184](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/184), refs #180, #11, #12)
+- _(y el PR de cierre, con este registro; cierra #10, #11, #12 y #180)_
+
 ## T19 — Seguridad complementaria
 
 Con _squash_ (un commit por PR):
@@ -319,7 +331,7 @@ Con _squash_ (un commit por PR):
 - `aa41910` · 2026-12-09 · feat(security): optional encrypted backup with a password (T19, step 3) ([#171](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/171), refs #66)
 - `0f1de04` · 2026-12-09 · feat(ui): backup reminder in Inicio and Ajustes after 30 days (T19, step 4) ([#172](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/172), refs #66)
 - `b9ec31b` · 2026-12-09 · feat(supabase): canary trap mechanism with pg_net alerts and pgTAP tests (T19, step 5) ([#173](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/173), refs #66)
-- _(y el PR de cierre, con este registro; cierra #66)_
+- `335ac4a` · 2026-12-09 · docs(contexto): close T19, checked against GitHub Pages ([#176](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/176), cierra #66)
 
 Del coordinador: `b3d07e5` página de seguimiento ([#149](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/149)).
 

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-09 (cierre de T19)._
+_Última actualización: 2026-12-09 (Fase 8 con rodillo simulado)._
 
 **Forma de trabajar:** en automático, sin pedir aprobación. El coordinador (Claude en la nube) reparte las tareas al agente de cambios, que trabaja con una rama y un PR por issue; el coordinador revisa y fusiona con _squash_. Desde la Fase 13 nadie sube directo a `main`. **Solo ordenador**: no hay móvil.
 
@@ -20,7 +20,7 @@ Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.gi
 | 5               | Rutas 2D: GPX, 3 rutas inventadas, vista de carrera, perfil, minimapa, modo potencia y modo rueda, sesión sobre ruta                                                 | ✅ Hecha con simulados · falta prueba con hardware                                                   |
 | 6               | Grabación a 1 Hz, recuperar sesión, exportar TCX, detalle con gráficas, `.zwo`                                                                                       | ✅ Hecha con simulados · falta subir un TCX real                                                     |
 | 7               | Mundo 3D (Three.js): carretera desde la altimetría, ciclista, escenario, HUD                                                                                         | ✅ Hecha · falta verla en tu portátil                                                                |
-| 8               | Rodillo inteligente FTMS: lectura, ERG y simulación                                                                                                                  | 🔧 En curso con rodillo simulado (2026-12-09) · prueba real cuando llegue el D500                    |
+| 8               | Rodillo inteligente FTMS: lectura, ERG y simulación                                                                                                                  | ✅ Hecha con rodillo simulado (2026-12-09) · falta la prueba con el D500 (lista en pendientes)       |
 | 9               | Mantenimiento: zonas Z1…Z6, curvas suaves, seguimiento al día, README y manual                                                                                       | ✅ Cerrada (2026-11-28)                                                                              |
 | 13              | GitHub profesional: archivos estándar, plantillas, milestones, CodeQL y Scorecard, commitlint, release-please                                                        | ✅ Cerrada (2026-11-28) · ajustes de GitHub del usuario tras la Fase 12 (#82)                        |
 | 14              | Docker de producción y seguridad: nginx sin root, CSP y cabeceras, imágenes y acciones fijadas, Trivy y `npm audit`, GHCR firmada, Caddy                             | ✅ Cerrada (2026-11-28)                                                                              |
@@ -95,6 +95,8 @@ _2026-11-28 (10): **T14 (crear una ruta en un mapa) cerrada** en #115, #116, #11
 _2026-11-29: **Fase 11 (paisaje real, nivel 2: OpenStreetMap) cerrada** en #121, #123, #124 y #125: una consulta a Overpass por descarga (único origen nuevo en la CSP), Dexie v8 con los objetos, edificios extruidos sobre el relieve, árboles solo en los bosques del mapa, agua y carreteras de alrededor, todo apoyado en la malla del terreno. Mejora futura anotada: edificios con color y textura por tipo. Siguiente: **Fase 12** (opcional, con clave de Google) o **15b**._
 
 _2026-11-29 (2): **Fase 15b (mejoras aceptadas) cerrada** en #127, #129, #130, #131 y #132: FIT con un codificador propio (el SDK de Garmin solo en los tests, por su licencia), esfuerzo percibido 1–10, test de umbral 30′ y tarjeta de sugerencia de zonas. Comprobada contra GitHub Pages. Siguiente: **Datos en Supabase (#63)**, primero el plan; la Fase 12 espera la clave de Google._
+
+_2026-12-09 (3): **Fase 8 (rodillo inteligente FTMS) hecha con un rodillo simulado**, adelantada por decisión del usuario, en #179 y #181–#184: protocolo FTMS, marchas virtuales para un rodillo de un solo piñón (como el Van Rysel D500, enviadas como ERG), sensor de rodillo real y simulado con la potencia medida por delante de la estimada, ERG en las sesiones por potencia, pendiente o marchas en las rutas, y el ajuste «Cambios virtuales». Comprobada contra GitHub Pages. La prueba con el rodillo real tiene su lista en pendientes._
 
 _2026-12-09 (2): **T19 (seguridad complementaria) cerrada** en #150, #153 y #171–#173: revisión de seguridad, límites al importar, copia cifrada con contraseña (PBKDF2 y AES-GCM), recordatorio de copia a los 30 días y trampas en Supabase (solo el mecanismo; el señuelo, la URL y las claves los pone el usuario en su proyecto). Pasos 2–4 comprobados contra GitHub Pages. Antes, dos arreglos de la Fase 12 tras la prueba del coordinador con la ruta real: reintentos y «sin datos» de la Géoplateforme (#174) y la lectura de Navarra con las naves de una planta a su altura típica (#175). Falta del usuario: probar su señuelo y mirar la ortofoto en rasante en su GPU (T22)._
 

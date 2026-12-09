@@ -506,6 +506,17 @@ Milestones e issues: existen los de las fases 8 y 10–12; los de 9, 13, 14 y 15
 - [ ] Fase 5: una ruta completa con sensores reales.
 - [ ] Fase 11: paisaje con OpenStreetMap real en el Chrome del usuario. Desde la nube Overpass no responde (el proxy corta), así que la prueba contra Pages se hizo con respuestas inventadas. En una ruta suya: «Descargar paisaje real» → la tarjeta debe decir «OpenStreetMap: N edificios…» y en 3D salir edificios y bosques. Si dice «Sin datos…», apuntar el texto del aviso.
 
+- [ ] **Fase 8: rodillo inteligente de verdad (Van Rysel D500 u otro con FTMS).** Con la web publicada, en Chrome para Windows, sin la app del fabricante (ni Zwift) abierta a la vez, porque solo una app puede controlar el rodillo. Apunta lo que no salga como aquí:
+  1. **Conexión**: Sensores → Rodillo inteligente (FTMS) → Conectar. Chrome lo encuentra en la lista y la tarjeta pasa a «Conectado» con su nombre. Si no aparece, comprobar que su ficha dice Bluetooth FTMS y que no está conectado a otro aparato.
+  2. **Lecturas**: pedalea un minuto a ritmo constante. La tarjeta enseña vatios, rpm y km/h que cambian al pedalear. Compara con lo que diga su app o su pantalla (deberían ir a menos de un 5 %).
+  3. **Control**: no debe salir el aviso «El rodillo no deja que la app lo controle». Si sale, cierra las demás apps que lo usen y vuelve a conectar.
+  4. **ERG**: con tu FTP puesto, «Sweet spot 3×12′». En cada bloque el rodillo debe fijar la potencia (aunque cambies de cadencia) y la pantalla decir «En objetivo». Apunta cuántos segundos tarda en ajustarse al cambiar de bloque.
+  5. **Marchas virtuales** (por defecto): en una ruta, sube y baja marchas con ↑/↓ y con los botones. Debe notarse el cambio en uno o dos segundos, sin golpes. Al parar y volver a arrancar no debe haber «pared». Si se nota brusco o lento, apuntarlo: se ajusta el ritmo de cambio.
+  6. **Simulación**: apaga Ajustes → Cambios virtuales y rueda una ruta con subidas. El rodillo debe endurecer en las subidas y aflojar en las bajadas (el D500 simula hasta un 12 %, según su ficha).
+  7. **Pausa y final**: al pausar y al terminar, el rodillo debe quedar suelto.
+  8. **Reconexión**: apaga el rodillo (o aléjate) en mitad de una sesión. Debe salir «Rodillo desconectado · reconectando…» y, al volver, «Rodillo reconectado», con la resistencia de antes.
+  9. **Grabación**: el resumen y el FIT o TCX de esa sesión deben llevar la potencia medida, sin «estimada».
+
 ## Limitaciones conocidas
 
 - Chrome pide elegir el sensor Bluetooth una vez por sesión de la app. Reconectar sin preguntar requiere activar una opción experimental de Chrome: ver T18.

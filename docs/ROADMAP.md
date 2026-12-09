@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: 8 (rodillo inteligente FTMS), adelantada con un rodillo simulado** (decidido el 2026-12-09). Plan en `docs/contexto/fases/fase-8-rodillo.md`. La prueba real, cuando llegue el rodillo (probablemente un Van Rysel D500, en Navidad). El resto del orden de ejecución está hecho: T19 y la Fase 12 se cerraron el 2026-12-09.
+**Fase actual: ninguna. La Fase 8 (rodillo inteligente FTMS) está hecha con un rodillo simulado** (2026-12-09); solo falta la prueba con el rodillo real cuando llegue (probablemente un Van Rysel D500, en Navidad), con la lista de `docs/contexto/pendientes/PENDIENTES.md` (pruebas con hardware real). El resto del orden de ejecución también está hecho.
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -121,15 +121,15 @@ Pendiente: probarlo con sensores reales cuando tenga el hardware. Hasta entonces
 - [x] Escenario procedural (terreno, árboles, cielo) con buen rendimiento en portátil
 - [x] HUD de la Fase 5 superpuesto sobre la vista 3D
 
-## Fase 8 — Rodillo inteligente
+## Fase 8 — Rodillo inteligente ✅ hecha con rodillo simulado (2026-12-09)
 
 El usuario comprará un rodillo con FTMS (probablemente un Van Rysel D500, con un solo piñón). Se adelanta con un **rodillo simulado** (decidido el 2026-12-09); la prueba real, cuando llegue. Plan en `docs/contexto/fases/fase-8-rodillo.md`.
 
-- [ ] FTMS (0x1826): lectura de potencia, cadencia y velocidad reales, y control (Request Control, Start, órdenes con respuesta)
-- [ ] Rodillo FTMS simulado (responde a la pendiente y al ERG)
-- [ ] Modo ERG: el workout fija la potencia del rodillo
-- [ ] Modo simulación: la pendiente de la ruta ajusta la resistencia
-- [ ] Cambios virtuales: marchas en la app con teclado y botones, para un rodillo de un solo piñón
+- [x] FTMS (0x1826): lectura de potencia, cadencia y velocidad reales, y control (Request Control, Start, órdenes con respuesta)
+- [x] Rodillo FTMS simulado (responde a la pendiente y al ERG)
+- [x] Modo ERG: el workout fija la potencia del rodillo
+- [x] Modo simulación: la pendiente de la ruta ajusta la resistencia
+- [x] Cambios virtuales: marchas en la app con teclado y botones, para un rodillo de un solo piñón
 - [ ] Prueba con el rodillo real (cuando llegue)
 
 ## Mejoras fuera de fase (2026-11-26/27)
