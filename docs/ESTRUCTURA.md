@@ -223,6 +223,12 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `ftms.ts` | Protocolo FTMS (0x1826): leer Indoor Bike Data, las funciones del rodillo y su rango de potencia; escribir las órdenes del Control Point (control, ERG, simulación) y leer sus respuestas. |
 
+**`gears/`** · cambios virtuales (Fase 8)
+
+| Archivo    | Para qué sirve                                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gears.ts` | Marchas virtuales para un rodillo de un solo piñón: la tabla de desarrollos, subir y bajar, y la potencia objetivo (ERG) que sale de la cadencia, la marcha y la pendiente. |
+
 **En la raíz de `domain/`** · seguridad complementaria (T19)
 
 | Archivo             | Para qué sirve                                                                                                                |
