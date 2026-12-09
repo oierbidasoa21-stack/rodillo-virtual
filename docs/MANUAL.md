@@ -78,7 +78,7 @@ Cada dirección (la web publicada, `localhost:8080` o tu dominio) guarda **sus p
 
 ### Tus datos
 
-En **Ajustes → Tus datos** pon tu **peso**, el **peso de la bici** y la **circunferencia de rueda** (2155 mm para 700×32, 2105 mm para 700×25). El peso sirve para las kcal y la velocidad virtual en las rutas; la rueda, para pasar vueltas de rueda a velocidad.
+**Ajustes** (el engranaje de la barra) reúne tus datos y zonas, el rodillo, el aspecto de la app y tus copias, por apartados. En **Ajustes → Tus datos** pon tu **peso**, el **peso de la bici** y la **circunferencia de rueda** (2155 mm para 700×32, 2105 mm para 700×25). El peso sirve para las kcal y la velocidad virtual en las rutas; la rueda, para pasar vueltas de rueda a velocidad.
 
 En el mismo sitio eliges si quieres **avisos por voz**, **pitidos**, el **tema** (claro, oscuro o como el sistema), si se **descarga el archivo al guardar** ([apartado 7](#llevarte-el-archivo)) y la **calidad del 3D** ([apartado 6](#vista-3d)).
 
@@ -131,7 +131,9 @@ La app lee por Bluetooth:
 
 1. **Sensores** (el icono de la barra) → **Conectar** en el sensor que quieras.
 2. Chrome abre una lista: elige tu sensor. **No lo emparejes antes** en la configuración Bluetooth de Windows.
-3. Cuando conecta, la tarjeta pasa a **Conectado** y enseña lo que marca.
+3. Cuando conecta, la tarjeta pasa a **Conectado**: su borde y su icono se ponen en verde y enseña lo que marca.
+
+Las tres tarjetas (pulso, velocidad y rodillo) están en fila, cada una con su icono, el mismo que se enciende en la barra de arriba cuando llegan datos.
 
 Chrome pide elegir el sensor **una vez cada vez que abres la app**. Para evitarlo hay una opción experimental de Chrome:
 
