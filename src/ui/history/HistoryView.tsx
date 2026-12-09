@@ -20,8 +20,11 @@ export default function HistoryView() {
   if (!sessions.length) {
     return (
       <>
-        <div className="sectionhead">
-          <h2>Historial</h2>
+        <div className="page-head">
+          <div>
+            <h1>Historial</h1>
+            <p>Tus sesiones, tu forma y tu carga.</p>
+          </div>
         </div>
         <p className="note">
           Aquí aparecerá cada sesión que termines, con su duración, carga y kcal estimadas. El
@@ -35,8 +38,11 @@ export default function HistoryView() {
   return (
     <>
       {open && <SessionDetail summary={open} onClose={() => setOpenId(null)} />}
-      <div className="sectionhead">
-        <h2>Historial</h2>
+      <div className="page-head">
+        <div>
+          <h1>Historial</h1>
+          <p>Tus sesiones, tu forma y tu carga. Pulsa una sesión para ver su detalle.</p>
+        </div>
         <ConfirmButton label="Borrar historial" onConfirm={() => void clear()} />
       </div>
       <div className="stats" style={{ marginBottom: 14 }}>
@@ -54,7 +60,10 @@ export default function HistoryView() {
         </div>
       </div>
       <FitnessPanel sessions={sessions} now={now} />
-      <div className="scroll">
+      <div className="sectionhead">
+        <h2>Sesiones</h2>
+      </div>
+      <div className="card table-card scroll">
         <table>
           <thead>
             <tr>

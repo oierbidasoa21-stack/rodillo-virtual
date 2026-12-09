@@ -438,7 +438,7 @@ tr.clickable {
   cursor: pointer;
 }
 tr.clickable:hover td {
-  background: var(--bg);
+  background: var(--accent-soft);
 }
 .linklike {
   all: unset;
