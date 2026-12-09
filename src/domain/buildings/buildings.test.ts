@@ -100,6 +100,18 @@ describe('official buildings: GeoJSON readers', () => {
   };
 
   it('Navarra and Araba: EPSG:25830, height above ground, floors and use', () => {
+    // Invented features with Navarra's real nesting (checked on 2026-12-09).
+    const inspireUse = (code: string) => ({
+      '@dataType': 'currentUse',
+      CurrentUse: {
+        currentUse: { '@href': `http://inspire.ec.europa.eu/codelist/CurrentUseValue/${code}` },
+        percentage: 100,
+      },
+    });
+    const condition = (code: string) => ({
+      '@href': `http://inspire.ec.europa.eu/codelist/ConditionOfConstructionValue/${code}`,
+    });
+    const nested = (m: number) => ({ HeightAboveGround: { value: { value: m, '@uom': 'm' } } });
     const nav = parseGeoJsonBuildings(
       {
         crs: utmCrs,
@@ -107,13 +119,43 @@ describe('official buildings: GeoJSON readers', () => {
           {
             id: 'n1',
             geometry: utmPoly,
-            properties: { heightAboveGround: { value: 9.5 }, numberOfFloorsAboveGround: 3 },
+            properties: {
+              heightAboveGround: nested(9),
+              numberOfFloorsAboveGround: 3,
+              currentUse: inspireUse('residential'),
+              conditionOfConstruction: condition('functional'),
+            },
+          },
+          {
+            // A one-storey factory: Navarra says 3 m (1 × 3), far too low for a nave.
+            id: 'n2',
+            geometry: utmPoly,
+            properties: {
+              heightAboveGround: nested(3),
+              numberOfFloorsAboveGround: 1,
+              currentUse: inspireUse('industrial'),
+              conditionOfConstruction: condition('functional'),
+            },
+          },
+          {
+            id: 'n3',
+            geometry: utmPoly,
+            properties: {
+              heightAboveGround: nested(0),
+              numberOfFloorsAboveGround: 0,
+              currentUse: inspireUse('ancillary'),
+              conditionOfConstruction: condition('ruin'),
+            },
           },
         ],
       },
       'navarra',
     );
-    expect(nav[0]?.tags).toEqual({ building: 'yes', height: '9.5', 'building:levels': '3' });
+    // The height is only floors × 3 there: the floors decide, the use is read.
+    expect(nav[0]?.tags).toEqual({ building: 'residential', 'building:levels': '3' });
+    // No floors for the factory: the world uses the typical height of a nave (approximate).
+    expect(nav[1]?.tags).toEqual({ building: 'industrial' });
+    expect(nav).toHaveLength(2);
     expect(nav[0]?.polygons[0]?.outer[0]).toBeCloseTo(-1.79, 5);
     const ara = parseGeoJsonBuildings(
       {
