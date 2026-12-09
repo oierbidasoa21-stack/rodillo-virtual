@@ -1,72 +1,89 @@
-/* Colour and type tokens. Light by default; dark follows the system unless
-   a theme is forced with data-theme on <html>. */
+/* Design system (T23): dark by default (it is a training game), with the light theme
+   just as cared for. Sober neutrals and ONE accent; zone colours only where they inform
+   (player, charts, editor), a little less saturated but always told apart. Type scale,
+   4 px spacing, radii, soft shadows and short transitions. The theme is set with
+   data-theme on <html> (useTheme resolves «system» to light or dark). */
 :root {
-  --bg: #f2f4f7;
-  --surface: #ffffff;
-  --ink: #16202b;
-  --muted: #5b6977;
-  --line: #d8dee5;
-  --accent: #1f5fd1;
-  --accent-ink: #ffffff;
-  --z1: #6b8fb5;
-  --z2: #2b9888;
-  --z3: #c2aa1a;
-  --z4: #e07b1f;
-  --z5: #d6461e;
-  --z6: #ad1650;
-  --ok: #22865a;
-  --warn: #c0661a;
-  --bad: #c23030;
+  /* Neutrals (dark) */
+  --bg: #0c1015;
+  --bg-2: #10151c;
+  --surface: #151b23;
+  --surface-2: #1c232d;
+  --ink: #e8edf2;
+  --muted: #8b97a4;
+  --line: #252e39;
+  /* The one accent */
+  --accent: #5d8dff;
+  --accent-ink: #08101f;
+  --accent-soft: rgb(93 141 255 / 14%);
+  /* Zones Z1–Z6: data, not decoration */
+  --z1: #8ea8c6;
+  --z2: #4fb3a0;
+  --z3: #d6bd52;
+  --z4: #ec9649;
+  --z5: #e56b4f;
+  --z6: #c95283;
+  /* States */
+  --ok: #4fb383;
+  --warn: #e09447;
+  --bad: #e76464;
   /* Fitness chart series (validated for colour-blind separation). */
-  --series-condition: #1f5fd1;
-  --series-fatigue: #c0661a;
+  --series-condition: #5d8dff;
+  --series-fatigue: #e09447;
+  /* Type: Barlow for text and headings, Barlow Condensed for the big numbers */
   --f-display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --f-head: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #0f151c;
-    --surface: #18212b;
-    --ink: #e7ecf1;
-    --muted: #93a1b0;
-    --line: #2a3643;
-    --accent: #6f9fff;
-    --accent-ink: #0b1220;
-    --z1: #84a7ce;
-    --z2: #38b6a4;
-    --z3: #d4bf38;
-    --z4: #f08f37;
-    --z5: #f0623a;
-    --z6: #de3f78;
-    --ok: #41b57e;
-    --warn: #e58b3c;
-    --bad: #ec5a5a;
-    --series-condition: #5b8cf0;
-    --series-fatigue: #d27a30;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --bg: #0f151c;
-  --surface: #18212b;
-  --ink: #e7ecf1;
-  --muted: #93a1b0;
-  --line: #2a3643;
-  --accent: #6f9fff;
-  --accent-ink: #0b1220;
-  --z1: #84a7ce;
-  --z2: #38b6a4;
-  --z3: #d4bf38;
-  --z4: #f08f37;
-  --z5: #f0623a;
-  --z6: #de3f78;
-  --ok: #41b57e;
-  --warn: #e58b3c;
-  --bad: #ec5a5a;
-  --series-condition: #5b8cf0;
-  --series-fatigue: #d27a30;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-hero: 48px;
+  /* Spacing (4 px grid), radii, shadows, motion */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-2: 0 10px 30px rgb(0 0 0 / 40%);
+  --t-fast: 0.15s ease;
+  --t-med: 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  --topbar-h: 60px;
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f4f6f9;
+  --bg-2: #eceff4;
+  --surface: #ffffff;
+  --surface-2: #f0f2f6;
+  --ink: #131922;
+  --muted: #646f7d;
+  --line: #e1e5eb;
+  --accent: #2f5fd0;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(47 95 208 / 10%);
+  --z1: #7f9bbb;
+  --z2: #3f9a88;
+  --z3: #cdb03f;
+  --z4: #df8738;
+  --z5: #d4583c;
+  --z6: #a83866;
+  --ok: #2f8a5f;
+  --warn: #b8691f;
+  --bad: #c03a3a;
+  --series-condition: #2f5fd0;
+  --series-fatigue: #b8691f;
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 6%);
+  --shadow-2: 0 12px 28px rgb(16 24 40 / 12%);
+  color-scheme: light;
 }

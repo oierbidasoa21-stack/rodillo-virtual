@@ -95,7 +95,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
           // Only latin and latin-ext glyphs are needed for Spanish.
           // Without a Supabase project, its library is never used: not precached either.
           globIgnores: [

@@ -6,7 +6,7 @@ Las capturas están hechas con **sensores simulados** y el atleta de ejemplo (`c
 
 **Índice**
 
-1. [Primeros pasos](#1-primeros-pasos) (con el [Inicio](#inicio))
+1. [Primeros pasos](#1-primeros-pasos) (con el [Inicio](#inicio) y [Rodar](#rodar))
 2. [Sensores](#2-sensores)
 3. [Rodillo y potencia](#3-rodillo-y-potencia)
 4. [Biblioteca y editor de sesiones](#4-biblioteca-y-editor-de-sesiones)
@@ -29,21 +29,32 @@ Una regla que se repite en todo el manual: **la app nunca se inventa datos**. Si
 
 Abre https://oierbidasoa21-stack.github.io/rodillo-virtual/ en **Chrome, en el ordenador**. Es la única forma probada: los sensores Bluetooth solo funcionan en Chrome (o Edge) de escritorio.
 
-Arriba están las seis pestañas: **Inicio**, **Sesiones**, **Rutas**, **Historial**, **Sensores** y **Ajustes**. Debajo, la franja de colores con tus seis zonas de pulso, siempre a la vista. Arriba a la derecha, unas «píldoras» dicen qué sensores hay conectados y qué marcan.
+Arriba hay una **barra fija** con todo lo que se puede hacer:
+
+- en el centro, las secciones: **Inicio**, **Rodar**, **Sesiones**, **Rutas** e **Historial**;
+- a la derecha, tres iconos pequeños para los sensores (pulso, velocidad y rodillo) que se **encienden** cuando el sensor está conectado y mandando datos (con un punto naranja si son simulados). Pulsarlos lleva a Sensores;
+- y dos botones de icono: **Sensores** y **Ajustes**.
+
+La app se ve en **oscuro** la primera vez; en **Ajustes → Tema** se cambia a claro o a «sistema» (el que tenga Windows). Tus zonas de pulso, con sus colores, están en **Ajustes → Zonas de pulso**.
 
 ### Inicio
 
-La app se abre en **Inicio**, un panel con lo que necesitas antes de subirte a la bici:
+La app se abre en **Inicio**, como el menú principal de un juego: una escena del propio mundo 3D de la app con **Empezar a rodar** (lleva a [Rodar](#rodar)) y **Sesión libre**, y debajo cuatro tarjetas que te llevan a cada parte:
 
-- **Próxima sesión del plan**: la primera sesión que te queda del plan del entrenador ([apartado 9](#9-plan-del-entrenador)), de hoy en adelante, con su perfil y el botón **Empezar**. Si hoy toca descanso, lo dice. Sin plan, te dice dónde importarlo.
-- **Esta semana**: una barra por día, de lunes a domingo, con la carga de cada uno (pasa el ratón por encima para ver sesiones, tiempo y carga), y las sesiones, el tiempo y la carga de la semana al lado de los de la semana pasada.
-- **Forma y fatiga**: condición, fatiga y frescura de hoy, con lo que significan ([apartado 8](#forma)). **Ver la curva** lleva al historial.
-
-Como en el historial, las sesiones con sensores simulados no cuentan.
+- **Sesión libre**: ruedas por la primera ruta de ejemplo, sin bloques ni objetivos (necesita el sensor de velocidad o el rodillo inteligente; si falta, te lleva a Sensores y te dice qué conectar).
+- **Workout**: la próxima sesión del plan del entrenador ([apartado 9](#9-plan-del-entrenador)), con **Empezar**; sin plan, te lleva a la biblioteca de Sesiones.
+- **Ruta**: la última ruta que importaste (o la de ejemplo), con su distancia. Lleva a Rutas.
+- **Mi semana**: las sesiones, el tiempo y la carga de esta semana. Lleva al Historial, donde están la forma y la fatiga ([apartado 8](#forma)). Como en el historial, las sesiones con sensores simulados no cuentan.
 
 ![Inicio](manual/15-inicio.png)
 
-![Pestaña Sesiones](manual/01-sesiones.png)
+### Rodar
+
+**Rodar** reúne las tres formas de empezar: una **sesión libre**, **con un workout** (te lleva a Sesiones para elegirlo) o **en una ruta** (te lleva a Rutas).
+
+![Rodar](manual/37-rodar.png)
+
+![Sesiones](manual/01-sesiones.png)
 
 ### Instalar como app
 
@@ -118,7 +129,7 @@ La app lee por Bluetooth:
 
 ### Emparejar
 
-1. Pestaña **Sensores → Conectar** en el sensor que quieras.
+1. **Sensores** (el icono de la barra) → **Conectar** en el sensor que quieras.
 2. Chrome abre una lista: elige tu sensor. **No lo emparejes antes** en la configuración Bluetooth de Windows.
 3. Cuando conecta, la tarjeta pasa a **Conectado** y enseña lo que marca.
 
@@ -163,7 +174,7 @@ Pensados para un rodillo de **un solo piñón** (como el Van Rysel D500): la app
 
 ### Sensores simulados (sin hardware)
 
-Para probar la app sin nada conectado: **Ajustes → Desarrollo → Sensores simulados**. En la pestaña Sensores aparecen un pulsómetro, un sensor de velocidad y un rodillo inteligente de mentira, con un panel para moverlos (el rodillo simulado usa la cadencia del panel):
+Para probar la app sin nada conectado: **Ajustes → Desarrollo → Sensores simulados**. En Sensores aparecen un pulsómetro, un sensor de velocidad y un rodillo inteligente de mentira, con un panel para moverlos (el rodillo simulado usa la cadencia del panel):
 
 - **Pulso: seguir la zona del bloque**: durante una sesión, el pulso simulado va hacia el centro de la zona de cada bloque;
 - deslizadores de pulso, velocidad y cadencia;
@@ -208,7 +219,7 @@ Son siete (Z1…Z7, según Coggan) y **no son las mismas que las de pulso**. Sal
 
 ## 4. Biblioteca y editor de sesiones
 
-La pestaña **Sesiones** tiene, de arriba abajo: el plan del entrenador (ver [apartado 9](#9-plan-del-entrenador)), **Mis sesiones**, **Pruebas** (ramp test) y la **Biblioteca**.
+La sección **Sesiones** tiene, de arriba abajo: el plan del entrenador (ver [apartado 9](#9-plan-del-entrenador)), **Mis sesiones**, **Pruebas** (ramp test) y la **Biblioteca**.
 
 La biblioteca trae 11 sesiones: 8 por pulso (Fondo Z2, Tempo 3×12′ Z3, Umbral 3×10′, Umbral 2×20′, Over-unders, VO2máx 5×3′, 30/30 y Pirámide), 2 por potencia (Sweet spot 3×12′ y Umbral 2×20′ potencia) y el **Test de umbral 30′**, que sirve para revisar tus zonas (ver [«Revisar las zonas»](#revisar-las-zonas-test-y-sugerencias)). Su bloque de 30′ va marcado en Z4, pero la idea es ir a lo más fuerte que aguantes de forma constante, aunque el pulso suba por encima. Cada tarjeta enseña el perfil con los colores de las zonas y tres botones:
 
@@ -292,9 +303,9 @@ La sesión en curso se guarda cada 10 segundos, al pausar y al cambiar de pesta�
 
 ## 6. Rutas y vista 3D
 
-En la pestaña **Rutas** hay tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas) y tus rutas importadas.
+En **Rutas** hay tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas) y tus rutas importadas.
 
-![Pestaña Rutas](manual/10-rutas.png)
+![Rutas](manual/10-rutas.png)
 
 ### Importar un GPX
 
@@ -488,7 +499,7 @@ La exportación FIT para el entrenador está planificada en la Fase 15b del [`RO
 
 ## 8. Historial y forma
 
-La pestaña **Historial** tiene, arriba, las sesiones, el tiempo y la carga de los últimos 7 días, el panel **Forma** y, debajo, la lista de sesiones (fecha, nombre, duración, carga, kcal y TSS).
+La sección **Historial** tiene, arriba, las sesiones, el tiempo y la carga de los últimos 7 días, el panel **Forma** y, debajo, la lista de sesiones (fecha, nombre, duración, carga, kcal y TSS).
 
 ![Historial con el panel de forma](manual/12-historial.png)
 

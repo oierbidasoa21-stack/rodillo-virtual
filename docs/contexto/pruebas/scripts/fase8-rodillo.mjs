@@ -1,6 +1,6 @@
 // Fase 8 · paso 4: rodillo FTMS simulado. Activa los sensores simulados, conecta la
 // tarjeta «Rodillo inteligente (FTMS)» y comprueba que su potencia sale medida (sin
-// «est.») en la tarjeta, en los indicadores de la cabecera, en el player y en la vista de
+// «est.») en la tarjeta, el icono encendido de la barra superior, en el player y en la vista de
 // carrera de una ruta. Atleta de ejemplo; nada del usuario.
 // Uso: npm run build && npx vite preview --port 4173
 //      OUT=<carpeta> node <runner> http://localhost:4173/rodillo-virtual/ <este archivo>
@@ -22,7 +22,8 @@ export default async function run(page) {
   await page.waitForTimeout(6000);
   const cardText = await card.locator('.sensor-live').innerText();
   await card.screenshot({ path: `${OUT}/fase8-rodillo-tarjeta.png` });
-  const chips = await page.locator('.chips').innerText();
+  // T23: the top bar shows the trainer as a monochrome icon that lights up.
+  const chips = await page.locator('.sensor-icon.si-on').count();
 
   await tab(page, 'Sesiones').click();
   await page.getByRole('button', { name: 'Empezar' }).first().click();

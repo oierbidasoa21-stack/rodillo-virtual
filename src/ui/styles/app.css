@@ -19,9 +19,9 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--f-display);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-family: var(--f-head);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   margin: 0;
   text-wrap: balance;
 }
@@ -35,51 +35,11 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .num {
   font-variant-numeric: tabular-nums;
-}
-
-header.top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-header.top h1 {
-  font-size: 34px;
-  line-height: 1;
-}
-header.top p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-nav.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 16px;
-}
-nav.tabs button {
-  background: none;
-  border: 0;
-  padding: 10px 14px;
-  font-family: var(--f-display);
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--muted);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-}
-nav.tabs button[aria-selected='true'] {
-  color: var(--ink);
-  border-color: var(--accent);
 }
 
 .zonestrip {
@@ -89,7 +49,7 @@ nav.tabs button[aria-selected='true'] {
   margin-bottom: 18px;
 }
 .zonestrip div {
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   padding: 6px 4px 5px;
   text-align: center;
   color: #fff;
@@ -116,7 +76,7 @@ nav.tabs button[aria-selected='true'] {
   margin: 22px 0 10px;
 }
 .sectionhead h2 {
-  font-size: 22px;
+  font-size: var(--fs-xl);
 }
 .list {
   display: grid;
@@ -125,10 +85,11 @@ nav.tabs button[aria-selected='true'] {
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--sp-4);
   display: grid;
-  gap: 10px;
+  gap: var(--sp-3);
 }
 .card .row1 {
   display: flex;
@@ -137,8 +98,8 @@ nav.tabs button[aria-selected='true'] {
   align-items: baseline;
 }
 .card h3 {
-  font-size: 21px;
-  line-height: 1.1;
+  font-size: var(--fs-lg);
+  line-height: 1.2;
 }
 .dur {
   font-family: var(--f-display);
@@ -160,14 +121,24 @@ nav.tabs button[aria-selected='true'] {
 .btn {
   border: 1px solid var(--line);
   background: var(--surface);
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: 7px 14px;
+  border-radius: var(--r-md);
   font-weight: 600;
+  font-size: var(--fs-sm);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
 }
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
+}
+.btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
 }
 .btn.ghost {
   background: transparent;
@@ -227,12 +198,24 @@ th {
 }
 input[type='number'],
 input[type='text'],
+input[type='password'],
 select {
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 8px;
+  border-radius: var(--r-md);
+  padding: 6px 10px;
   min-width: 0;
+}
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
 }
 input[type='number'] {
   width: 64px;
@@ -254,11 +237,11 @@ input[type='number'] {
   max-width: 65ch;
 }
 .msg {
-  font-size: 14px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  padding: var(--sp-3) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .msg.error {
   border-color: var(--bad);
@@ -303,8 +286,9 @@ input[type='number'] {
 .stat {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--sp-3) var(--sp-4);
 }
 .stat .v {
   font-family: var(--f-display);
@@ -377,9 +361,9 @@ input[type='number'] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   font-size: 13px;
   color: var(--muted);
   background: var(--surface);
@@ -747,83 +731,6 @@ a.btn {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-}
-
-/* Home panel */
-.home {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-.home-next {
-  grid-column: 1 / -1;
-}
-.home-next-what {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.home-next-what b {
-  font-family: var(--f-display);
-  font-size: 26px;
-  line-height: 1.1;
-}
-.home-next .btn.primary,
-.home-next .row1 > .btn:not(.ghost) {
-  padding: 12px 22px;
-  font-size: 17px;
-}
-.home-rest {
-  font-weight: 600;
-}
-.week-days {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-}
-.week-days li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.week-bar {
-  width: 100%;
-  height: 64px;
-  display: flex;
-  align-items: flex-end;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.week-bar i {
-  width: 100%;
-  background: var(--accent);
-}
-.week-days li.future .week-bar {
-  border-style: dashed;
-}
-.week-letter {
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 600;
-}
-.week-days li.today .week-letter {
-  color: var(--accent);
-}
-@media (max-width: 860px) {
-  .home {
-    grid-template-columns: 1fr;
-  }
-}
-.home .fitness-tiles b {
-  font-size: 26px;
-  white-space: nowrap;
 }
 
 /* Real landscape of a GPX route (phase 10) */
