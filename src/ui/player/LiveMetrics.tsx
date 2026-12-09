@@ -2,7 +2,7 @@ import { powerStatus } from '../../domain/workout/targets';
 import { type HrZone, zoneStatus } from '../../domain/zones/zones';
 import { isFresh } from '../../sensors/freshness';
 import { useSensorsStore } from '../../store/sensorsStore';
-import { useEstimatedPower } from '../hooks/useEstimatedPower';
+import { useLiveRide } from '../hooks/useLiveRide';
 import { useNow } from '../hooks/useNow';
 import { formatPer10s, formatSpeed } from '../sensors/sensorText';
 import { POWER_STATUS_TEXT, STATUS_CLASS, STATUS_TEXT } from './zoneStatusText';
@@ -21,19 +21,19 @@ export default function LiveMetrics({
   targetW?: number | null;
 }) {
   const hr = useSensorsStore((s) => s.hr);
-  const csc = useSensorsStore((s) => s.csc);
   const now = useNow(500);
-  const power = useEstimatedPower();
+  const power = useLiveRide();
 
   const hrLast = isFresh(hr.last, now) ? hr.last : null;
-  const cscLast = isFresh(csc.last, now) ? csc.last : null;
-  if (!hrLast && !cscLast && power.watts === null) return null;
+  if (!hrLast && power.speedKmh === null && power.cadenceRpm === null && power.watts === null) {
+    return null;
+  }
 
   // Rounded like a hand count, so e.g. 135 ppm (22.5) reads as 23.
   const status = hrLast && zone ? zoneStatus(Math.round(hrLast.bpm / 6), zone) : null;
   const powerState =
     power.watts !== null && targetW !== null ? powerStatus(power.watts, targetW) : null;
-  const simulated = hr.source === 'simulated' || csc.source === 'simulated';
+  const simulated = (!!hrLast && hr.source === 'simulated') || power.simulated;
 
   return (
     <div className="live" aria-live="polite">
@@ -51,7 +51,7 @@ export default function LiveMetrics({
           <b className={powerState ? STATUS_CLASS[powerState] : undefined}>
             {Math.round(power.watts)}
           </b>{' '}
-          W <span className="est">est.</span>
+          W {!power.wattsMeasured && <span className="est">est.</span>}
           {powerState && (
             <span className={`live-status ${STATUS_CLASS[powerState]}`}>
               {' '}
@@ -60,10 +60,10 @@ export default function LiveMetrics({
           )}
         </div>
       )}
-      {cscLast && (cscLast.speedKmh !== null || cscLast.cadenceRpm !== null) && (
+      {(power.speedKmh !== null || power.cadenceRpm !== null) && (
         <div className="live-csc num">
-          {cscLast.speedKmh !== null && <span>{formatSpeed(cscLast.speedKmh)}</span>}
-          {cscLast.cadenceRpm !== null && <span>{Math.round(cscLast.cadenceRpm)} rpm</span>}
+          {power.speedKmh !== null && <span>{formatSpeed(power.speedKmh)}</span>}
+          {power.cadenceRpm !== null && <span>{Math.round(power.cadenceRpm)} rpm</span>}
         </div>
       )}
       {simulated && <span className="sim-tag">SIMULADO</span>}

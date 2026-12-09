@@ -3,6 +3,7 @@ import type { SensorKind, SensorStatus } from '../../sensors/types';
 export const SENSOR_NAME: Readonly<Record<SensorKind, string>> = {
   hr: 'Pulsómetro',
   csc: 'Velocidad y cadencia',
+  trainer: 'Rodillo inteligente (FTMS)',
 };
 
 export const STATUS_LABEL: Readonly<Record<SensorStatus, string>> = {

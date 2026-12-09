@@ -113,7 +113,8 @@ De dónde sale, en este orden:
 La app lee por Bluetooth:
 
 - una **banda de pulso** (servicio estándar Heart Rate);
-- un **sensor de velocidad** en la rueda trasera, con o sin cadencia (servicio estándar CSC).
+- un **sensor de velocidad** en la rueda trasera, con o sin cadencia (servicio estándar CSC);
+- un **rodillo inteligente** con Bluetooth FTMS (servicio estándar Fitness Machine), ver más abajo.
 
 ### Emparejar
 
@@ -135,9 +136,20 @@ Si un sensor deja de mandar datos durante una sesión, la app avisa en pantalla 
 
 Sin sensor de velocidad no hay rutas ni potencia; sin banda, el tiempo en zona sale de los bloques planificados y no de tu pulso real. Si tu sensor solo mide la rueda, no se muestra cadencia.
 
+### Rodillo inteligente (FTMS)
+
+Si tienes un rodillo inteligente con Bluetooth FTMS (por ejemplo, el Van Rysel D500), conéctalo en **Sensores → Rodillo inteligente (FTMS) → Conectar**. La tarjeta enseña lo que mide: potencia, cadencia y velocidad.
+
+![Tarjeta del rodillo inteligente conectado (simulado)](manual/35-rodillo-tarjeta.png)
+
+- Con el rodillo conectado, la **potencia es la medida**, no la estimada: en el player, en la vista de carrera y en la grabación sale sin «est.». No hace falta elegir curva de rodillo ni conectar el sensor de velocidad, y las rutas ya se pueden rodar en modo potencia.
+- La cadencia y la velocidad también salen del rodillo; si no las manda, se usan las del sensor de velocidad.
+- Que el rodillo ponga la resistencia (la pendiente de la ruta o la potencia del bloque) y los **cambios virtuales** están [planificados en la Fase 8](ROADMAP.md#fase-8--rodillo-inteligente).
+- Se ha probado con un rodillo simulado; con un rodillo de verdad está pendiente de probar (el usuario lo tendrá en Navidad).
+
 ### Sensores simulados (sin hardware)
 
-Para probar la app sin nada conectado: **Ajustes → Desarrollo → Sensores simulados**. En la pestaña Sensores aparecen un pulsómetro y un sensor de velocidad de mentira, con un panel para moverlos:
+Para probar la app sin nada conectado: **Ajustes → Desarrollo → Sensores simulados**. En la pestaña Sensores aparecen un pulsómetro, un sensor de velocidad y un rodillo inteligente de mentira, con un panel para moverlos (el rodillo simulado usa la cadencia del panel):
 
 - **Pulso: seguir la zona del bloque**: durante una sesión, el pulso simulado va hacia el centro de la zona de cada bloque;
 - deslizadores de pulso, velocidad y cadencia;
