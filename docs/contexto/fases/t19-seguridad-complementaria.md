@@ -113,6 +113,12 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #66`, y el último 
 | 5     | Trampas en Supabase: migración del mecanismo (`private`, `canary_hit`, `pg_net`), tests pgTAP y guía del usuario. El señuelo y los tokens los pone el usuario, fuera del repo |
 | 6     | Cierre: prueba contra GitHub Pages (pasos 2–4), contexto y `ROADMAP`; el usuario prueba el señuelo una vez desde su proyecto                                                  |
 
+## Hecho
+
+- **1** (#150): revisión de seguridad y sus arreglos pequeños; regla de ESLint contra el HTML inyectado.
+- **2** (#153): límites de tamaño al importar, antes de leer el archivo.
+- **3** (2026-12-09): copia cifrada con contraseña. `src/storage/encryptedBackup.ts` con WebCrypto: PBKDF2-SHA-256 de 600 000 iteraciones, sal de 16 bytes, AES-GCM de 256 bits con IV de 12 bytes y un sobre JSON. Contraseña de al menos 8 caracteres, escrita dos veces, que se borra del formulario al exportar y no se guarda en ningún sitio. Al importar, la app reconoce el sobre y pide la contraseña; una mal escrita y un archivo manipulado dan el mismo mensaje (GCM no los distingue). Límite de importación de 270 MB para la cifrada; la normal sigue en 200 MB. Probado en el navegador con `pruebas/scripts/t19-copia-cifrada.mjs`.
+
 ## Criterios
 
 - Lint, tests y build en verde en cada PR; las migraciones y los tests pgTAP pasan en CI.

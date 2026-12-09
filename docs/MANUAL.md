@@ -510,6 +510,17 @@ La app pide al navegador **almacenamiento persistente** para que no borre tus da
 - **Exportar copia** guarda todo en un archivo JSON.
 - **Importar copia** enseña qué contiene el archivo y, si confirmas, **reemplaza** todo lo guardado en ese navegador.
 
+#### Copia cifrada con contraseña
+
+Si marcas **Cifrar con contraseña**, la copia se guarda cifrada: sin la contraseña nadie puede leer lo que lleva, y si alguien cambia un solo byte del archivo, la app lo nota y no lo abre. Escribe la contraseña dos veces (al menos 8 caracteres) y pulsa **Exportar copia cifrada**; el archivo acaba en `-cifrada.json`.
+
+![Ajustes, copia de seguridad con «Cifrar con contraseña» marcado](manual/33-copia-cifrada.png)
+
+- **Si olvidas la contraseña, la copia no se puede abrir.** No se guarda en ningún sitio, ni siquiera en el navegador, y nadie puede recuperarla.
+- Al **importarla**, la app ve que está cifrada y te pide su contraseña. Si no es la correcta (o el archivo está dañado), te lo dice y no importa nada.
+- Se cifra en tu navegador (AES-GCM de 256 bits, con la clave sacada de la contraseña con PBKDF2 y 600 000 vueltas). Puede tardar un momento en cifrar o abrir.
+- Las copias sin cifrar siguen funcionando igual.
+
 Sirve para pasar tus datos a otro ordenador o recuperarlos. **El paisaje real no va en la copia** (son imágenes que se pueden volver a bajar): en el otro ordenador, vuelve a pulsar **Descargar paisaje real** en cada ruta. La copia lleva datos personales (peso, zonas y entrenamientos): guárdala en un sitio tuyo, nunca en el repositorio.
 
 ### Tamaño máximo de lo que importas
@@ -519,6 +530,7 @@ Para que un archivo enorme o equivocado no cuelgue la app, cada importación tie
 | Qué importas                           | Máximo |
 | -------------------------------------- | ------ |
 | Copia de seguridad                     | 200 MB |
+| Copia de seguridad cifrada             | 270 MB |
 | Ruta GPX                               | 20 MB  |
 | Sesión `.zwo`                          | 1 MB   |
 | Plan del entrenador (archivo o pegado) | 1 MB   |

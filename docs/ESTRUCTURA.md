@@ -296,13 +296,14 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 ### `src/storage/` — datos en el navegador (IndexedDB con Dexie)
 
-| Archivo           | Para qué sirve                                                                                                                                                                   |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `db.ts`           | Tablas y versiones de la base de datos, con sus migraciones (v5: planes; v6: zonas Z1…Z6; v7: rutas con paisaje real; v8: objetos de OpenStreetMap; v9: cola de sincronización). |
-| `repositories.ts` | Leer y guardar sesiones, historial, grabaciones, rutas, planes y ajustes; cada escritura de una tabla sincronizada deja su apunte en la cola de Supabase.                        |
-| `settings.ts`     | Ajustes con sus valores por defecto (atleta de ejemplo, voz, pitidos, tema…).                                                                                                    |
-| `backup.ts`       | Copia de seguridad: exportar e importar todo en un JSON (formato 4).                                                                                                             |
-| `persist.ts`      | Pide al navegador almacenamiento persistente, para que no borre los datos.                                                                                                       |
+| Archivo              | Para qué sirve                                                                                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db.ts`              | Tablas y versiones de la base de datos, con sus migraciones (v5: planes; v6: zonas Z1…Z6; v7: rutas con paisaje real; v8: objetos de OpenStreetMap; v9: cola de sincronización). |
+| `repositories.ts`    | Leer y guardar sesiones, historial, grabaciones, rutas, planes y ajustes; cada escritura de una tabla sincronizada deja su apunte en la cola de Supabase.                        |
+| `settings.ts`        | Ajustes con sus valores por defecto (atleta de ejemplo, voz, pitidos, tema…).                                                                                                    |
+| `encryptedBackup.ts` | Copia cifrada (T19): cifrar y abrir la copia con contraseña (PBKDF2 y AES-GCM, con WebCrypto).                                                                                   |
+| `backup.ts`          | Copia de seguridad: exportar e importar todo en un JSON (formato 4).                                                                                                             |
+| `persist.ts`         | Pide al navegador almacenamiento persistente, para que no borre los datos.                                                                                                       |
 
 ### `src/store/` — estado de la app (Zustand)
 
