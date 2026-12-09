@@ -83,7 +83,8 @@ Un PR por paso, cada uno desde `main` (refs #10, #11 y #12; el último cierra lo
 - **2** (#181): protocolo FTMS en `domain/ftms/`.
 - **3** (#182): marchas virtuales en `domain/gears/`, sin saltos al arrancar ni a cadencia baja.
 - **4** (#183): sensor `trainer` (FTMS por Web Bluetooth y simulado) y `liveRide`, con la potencia medida por delante de la estimada.
-- **5** (2026-12-09): control. `planTrainerOrder` decide cada segundo qué pedir y `useTrainerControl` lo manda solo si cambia, y suelta el rodillo en pausa y al terminar. ERG en las sesiones por potencia; marchas virtuales (por defecto) o pendiente en las rutas. `GearControl` con ↑/↓, +/− y dos botones, y el ajuste «Cambios virtuales». Si se deja de pedalear, el rodillo se suelta para que al volver a arrancar no haya pared. Probado con `fase8-control.mjs`.
+- **5** (#184): control. `planTrainerOrder` decide cada segundo qué pedir y `useTrainerControl` lo manda solo si cambia, y suelta el rodillo en pausa y al terminar. ERG en las sesiones por potencia; marchas virtuales (por defecto) o pendiente en las rutas. `GearControl` con ↑/↓, +/− y dos botones, y el ajuste «Cambios virtuales». Si se deja de pedalear, el rodillo se suelta para que al volver a arrancar no haya pared. Probado con `fase8-control.mjs`.
+- **6** (2026-12-09): cierre. `fase8-rodillo.mjs`, `fase8-control.mjs` y `fase14-csp.mjs` contra GitHub Pages, en verde y sin violaciones de la CSP. La lista para probar el rodillo real está en `pendientes/PENDIENTES.md` (pruebas con hardware real).
 
 ## Pruebas con hardware pendientes (cuando llegue el D500)
 
