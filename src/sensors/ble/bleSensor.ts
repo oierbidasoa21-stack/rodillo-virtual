@@ -39,6 +39,12 @@ export abstract class BleSensor<K extends SensorKind> extends SensorBase<K> {
   protected abstract handle(value: DataView, nowMs: number): void;
   /** Called after every (re)connection, e.g. to drop stale baselines. */
   protected resetDecoding(): void {}
+  /**
+   * Called after every (re)connection, once notifications run and before the sensor
+   * reports `connected`: a trainer opens its control point and asks for control here.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a hook for subclasses
+  protected async afterOpen(_service: BluetoothRemoteGATTService): Promise<void> {}
 
   private device: BluetoothDevice | null = null;
   /** Chrome's id of the device, stable for this site while its permission lasts. */
@@ -176,6 +182,7 @@ export abstract class BleSensor<K extends SensorKind> extends SensorBase<K> {
     this.char = char;
     this.attempt = 0;
     this.resetDecoding();
+    await this.afterOpen(service);
     this.setStatus('connected');
   }
 

@@ -8,22 +8,25 @@ import { useUiStore } from '../../store/uiStore';
 const LOST_TEXT: Readonly<Record<SensorKind, string>> = {
   hr: 'Pulsómetro desconectado · reconectando…',
   csc: 'Sensor de velocidad desconectado · reconectando…',
+  trainer: 'Rodillo desconectado · reconectando…',
 };
 const BACK_TEXT: Readonly<Record<SensorKind, string>> = {
   hr: 'Pulsómetro reconectado',
   csc: 'Sensor de velocidad reconectado',
+  trainer: 'Rodillo reconectado',
 };
 
 /** Warns (bar + beep) when a sensor drops during the session, and says when it's back. */
 export default function SensorAlerts() {
   const hr = useSensorsStore((s) => s.hr.status);
   const csc = useSensorsStore((s) => s.csc.status);
+  const trainer = useSensorsStore((s) => s.trainer.status);
   const showToast = useUiStore((s) => s.showToast);
-  const previous = useRef<Record<SensorKind, SensorStatus>>({ hr, csc });
+  const previous = useRef<Record<SensorKind, SensorStatus>>({ hr, csc, trainer });
 
   useEffect(() => {
-    const now: Record<SensorKind, SensorStatus> = { hr, csc };
-    for (const kind of ['hr', 'csc'] as const) {
+    const now: Record<SensorKind, SensorStatus> = { hr, csc, trainer };
+    for (const kind of ['hr', 'csc', 'trainer'] as const) {
       const before = previous.current[kind];
       if (now[kind] === 'reconnecting' && before !== 'reconnecting') {
         if (useSettingsStore.getState().settings.beeps) {
@@ -34,9 +37,11 @@ export default function SensorAlerts() {
       if (now[kind] === 'connected' && before === 'reconnecting') showToast(BACK_TEXT[kind]);
     }
     previous.current = now;
-  }, [hr, csc, showToast]);
+  }, [hr, csc, trainer, showToast]);
 
-  const lost = (['hr', 'csc'] as const).filter((k) => ({ hr, csc })[k] === 'reconnecting');
+  const lost = (['hr', 'csc', 'trainer'] as const).filter(
+    (k) => ({ hr, csc, trainer })[k] === 'reconnecting',
+  );
   if (!lost.length) return null;
   return (
     <div className="sensor-alert" role="alert">

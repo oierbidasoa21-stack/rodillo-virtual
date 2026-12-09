@@ -2,7 +2,7 @@ import type { RideMode } from '../../domain/route/ride';
 import { isFresh } from '../../sensors/freshness';
 import { useSensorsStore } from '../../store/sensorsStore';
 import { formatClock } from '../format';
-import { useEstimatedPower } from '../hooks/useEstimatedPower';
+import { useLiveRide } from '../hooks/useLiveRide';
 import { useNow } from '../hooks/useNow';
 import { formatGrade, formatKm, gradeColor } from './rideFormat';
 
@@ -26,12 +26,11 @@ const oneDecimal = new Intl.NumberFormat('es-ES', {
 /** Race view numbers, readable from a metre away. Missing data shows as "—". */
 export default function RideHud(p: Props) {
   const hr = useSensorsStore((s) => s.hr.last);
-  const csc = useSensorsStore((s) => s.csc.last);
   const now = useNow(500);
-  const power = useEstimatedPower();
+  const power = useLiveRide();
   const demo = p.demoWatts !== undefined;
   const bpm = !demo && hr && isFresh(hr, now) ? hr.bpm : null;
-  const cadence = !demo && csc && isFresh(csc, now) ? csc.cadenceRpm : null;
+  const cadence = demo ? null : power.cadenceRpm;
   const watts = demo ? (p.demoWatts ?? null) : power.watts;
 
   return (
@@ -50,7 +49,7 @@ export default function RideHud(p: Props) {
         {p.mode === 'power' && watts !== null ? (
           <>
             <span className="hud-v num">{Math.round(watts)}</span>
-            <span className="hud-u">{demo ? 'W demo' : 'W est.'}</span>
+            <span className="hud-u">{demo ? 'W demo' : power.wattsMeasured ? 'W' : 'W est.'}</span>
           </>
         ) : (
           <span className="hud-v hud-none">{p.mode === 'wheel' ? 'Sin potencia' : '—'}</span>

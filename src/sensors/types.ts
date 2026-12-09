@@ -1,4 +1,4 @@
-export type SensorKind = 'hr' | 'csc';
+export type SensorKind = 'hr' | 'csc' | 'trainer';
 
 export type SensorStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting' | 'error';
 
@@ -23,9 +23,18 @@ export interface CscReading {
   cadenceRpm: number | null;
 }
 
+/** A smart trainer's Indoor Bike Data (FTMS, phase 8): measured, not estimated. */
+export interface TrainerReading {
+  atMs: number;
+  powerW: number | null;
+  cadenceRpm: number | null;
+  speedKmh: number | null;
+}
+
 export interface ReadingByKind {
   hr: HrReading;
   csc: CscReading;
+  trainer: TrainerReading;
 }
 
 type Unsubscribe = () => void;

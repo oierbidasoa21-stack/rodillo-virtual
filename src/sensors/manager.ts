@@ -3,17 +3,32 @@ import { useSettingsStore } from '../store/settingsStore';
 import { useSimulationStore } from '../store/simulationStore';
 import { BleSensor } from './ble/bleSensor';
 import { CscSensor } from './ble/cscSensor';
+import { FtmsSensor } from './ble/ftmsSensor';
 import { HeartRateSensor } from './ble/heartRateSensor';
 import { rememberSensor, rememberedSensor } from './remembered';
 import { SimulatedCscSensor } from './simulated/simulatedCsc';
 import { SimulatedHrSensor } from './simulated/simulatedHr';
+import { SimulatedTrainer } from './simulated/simulatedTrainer';
+import type { TrainerControl } from './trainer/control';
 import type { Sensor, SensorKind } from './types';
 
-type AnySensor = Sensor<'hr'> | Sensor<'csc'>;
+type AnySensor = Sensor<'hr'> | Sensor<'csc'> | Sensor<'trainer'>;
 
 const wheelMm = () => useSettingsStore.getState().settings.athlete.wheelCircumferenceMm;
 
 function create(kind: SensorKind, simulate: boolean): AnySensor {
+  if (kind === 'trainer') {
+    return simulate
+      ? new SimulatedTrainer(() => {
+          const { athlete } = useSettingsStore.getState().settings;
+          return {
+            cadenceRpm: useSimulationStore.getState().cadenceRpm,
+            massKg: athlete.weightKg + athlete.bikeWeightKg,
+            wheelCircumferenceMm: athlete.wheelCircumferenceMm,
+          };
+        })
+      : new FtmsSensor();
+  }
   if (kind === 'hr') {
     return simulate
       ? new SimulatedHrSensor(() => useSimulationStore.getState())
@@ -69,7 +84,7 @@ class SensorManager {
   async reconnectRemembered(): Promise<void> {
     if (useSettingsStore.getState().settings.simulateSensors) return;
     await Promise.all(
-      (['hr', 'csc'] as const).map(async (kind) => {
+      (['hr', 'csc', 'trainer'] as const).map(async (kind) => {
         const id = rememberedSensor(kind);
         if (!id) return;
         const sensor = this.ensure(kind);
@@ -103,9 +118,20 @@ class SensorManager {
   /** Simulated sensors only: rehearse a lost connection. */
   simulateDrop(kind: SensorKind): void {
     const sensor = this.sensors.get(kind)?.sensor;
-    if (sensor instanceof SimulatedHrSensor || sensor instanceof SimulatedCscSensor) {
+    if (
+      sensor instanceof SimulatedHrSensor ||
+      sensor instanceof SimulatedCscSensor ||
+      sensor instanceof SimulatedTrainer
+    ) {
       sensor.simulateDrop();
     }
+  }
+
+  /** The smart trainer's controls, while one is connected (phase 8). */
+  trainer(): TrainerControl | null {
+    const sensor = this.sensors.get('trainer')?.sensor;
+    if (!(sensor instanceof FtmsSensor || sensor instanceof SimulatedTrainer)) return null;
+    return sensor.status === 'connected' ? sensor : null;
   }
 
   /** Disconnects and forgets every sensor, e.g. when switching real ↔ simulated. */
