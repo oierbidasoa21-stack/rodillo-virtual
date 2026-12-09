@@ -66,16 +66,16 @@ export default function RoutesView() {
 
   return (
     <>
-      <div className="list" style={{ marginBottom: 18 }}>
-        <DemoCard routes={[...examples, ...imported]} />
-      </div>
-      <div className="sectionhead">
-        <h2>Mis rutas</h2>
+      <div className="page-head">
+        <div>
+          <h1>Rutas</h1>
+          <p>Recorridos con su pendiente, en 2D o en 3D: los de ejemplo o los tuyos.</p>
+        </div>
         <span className="head-actions">
           <button type="button" className="btn" onClick={() => setMapOpen(true)}>
             Crear en el mapa
           </button>
-          <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
+          <button type="button" className="btn primary" onClick={() => fileInput.current?.click()}>
             Importar GPX
           </button>
         </span>
@@ -91,6 +91,10 @@ export default function RoutesView() {
           }}
         />
       </div>
+      <DemoCard routes={[...examples, ...imported]} />
+      <div className="sectionhead">
+        <h2>Mis rutas</h2>
+      </div>
       {errors.length > 0 && (
         <div className="msg error" role="alert">
           <p style={{ margin: '0 0 4px' }}>No se ha importado la ruta:</p>
@@ -101,7 +105,7 @@ export default function RoutesView() {
           </ul>
         </div>
       )}
-      <div className="list">
+      <div className={imported.length ? 'card-grid' : 'list'}>
         {imported.length ? (
           imported.map((r) => (
             <RouteCard
@@ -129,7 +133,7 @@ export default function RoutesView() {
         <h2>Rutas de ejemplo</h2>
       </div>
       {readiness.ok && <p className="note">{RIDE_MODE_HINT[readiness.mode]}</p>}
-      <div className="list">
+      <div className="card-grid">
         {examples.map((r) => (
           <RouteCard
             key={r.id}

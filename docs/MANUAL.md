@@ -303,7 +303,7 @@ La sesión en curso se guarda cada 10 segundos, al pausar y al cambiar de pesta�
 
 ## 6. Rutas y vista 3D
 
-En **Rutas** hay tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas) y tus rutas importadas.
+En **Rutas** hay, arriba, **Crear en el mapa** e **Importar GPX**; debajo, la **Demo 3D**, tus rutas y tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas). Cada ruta sale como una tarjeta, en dos columnas, con su distancia, su desnivel y su pendiente máxima, el perfil y **Rodar** o **Con una sesión…**.
 
 ![Rutas](manual/10-rutas.png)
 
@@ -313,7 +313,7 @@ En **Rutas** hay tres rutas de ejemplo **inventadas** (un llano de 20 km, un pue
 
 ### Crear una ruta en el mapa
 
-Si no tienes el GPX, puedes dibujar la ruta: **Rutas → Mis rutas → Crear en el mapa**.
+Si no tienes el GPX, puedes dibujar la ruta: **Rutas → Crear en el mapa** (arriba a la derecha).
 
 1. El mapa se abre en tu última ruta importada (o en la península). Arrástralo para moverte y acércate con la rueda o con **+** y **−**.
 2. **Pulsa** para marcar la salida (**S**), los puntos de paso (1, 2…) y la llegada (**L**, el último). Arrastra un punto para moverlo; **Quitar el último** y **Borrar todos** corrigen. Hasta 30 puntos.

@@ -35,16 +35,17 @@ export default function RouteCard({
     else setMissing(readiness.missing);
   };
   return (
-    <article className="card">
+    <article className="card route-card">
       <div className="row1">
         <h3>{route.name}</h3>
-        <span className="tag">{route.source === 'builtin' ? 'Ejemplo' : 'Importada'}</span>
+        <span className="pill">{route.source === 'builtin' ? 'Ejemplo' : 'Importada'}</span>
       </div>
-      {route.description && <p>{route.description}</p>}
-      <p className="num">
-        {formatKm(route.distanceM)} · +{Math.round(route.ascentM)} m · máx.{' '}
-        {pct.format(route.maxGrade * 100)} %
-      </p>
+      {route.description && <p className="clamp-2">{route.description}</p>}
+      <div className="stat-chips num">
+        <span>{formatKm(route.distanceM)}</span>
+        <span>+{Math.round(route.ascentM)} m</span>
+        <span>máx. {pct.format(route.maxGrade * 100)} %</span>
+      </div>
       <ElevationProfile route={route} height={60} />
       {/* Invented example routes have no real place to fetch a landscape for. */}
       {route.source === 'gpx' && <LandscapeControl route={route} />}

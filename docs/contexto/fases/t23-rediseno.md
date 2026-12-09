@@ -74,3 +74,7 @@ Se aplica a toda la app por partes, un PR por grupo de pantallas (inicio y naveg
   - Mis sesiones y la Biblioteca en cuadrícula de dos columnas (`card-grid`), con tarjetas que se elevan al pasar el ratón, la duración en una cápsula y la descripción en dos líneas como mucho.
   - Plan: días con fondo propio y el de hoy con el acento suave. Editor: filas, controles y repeticiones con los tokens (la repetición, con borde discontinuo en el acento).
   - Manual: texto de Sesiones y capturas `01-sesiones` y `06-editor`.
+- **PR 3** (2026-12-09): Rutas y paisaje.
+  - Cabecera de sección con «Crear en el mapa» e «Importar GPX» (principal); la Demo 3D destacada con un degradado del acento.
+  - Mis rutas y las de ejemplo en cuadrícula de dos columnas, con tarjetas que se elevan, la etiqueta (Ejemplo o Importada) en cápsula y distancia, desnivel y pendiente máxima como fichas.
+  - Manual: texto de Rutas y captura `10-rutas`. Las capturas del paisaje real (16–18, 23–25, 30–32) y del mapa (19–22) necesitan descargar datos de fuera; se rehacen al final de T23, con el resto.

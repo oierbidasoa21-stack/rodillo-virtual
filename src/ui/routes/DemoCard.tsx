@@ -15,7 +15,7 @@ export default function DemoCard({ routes }: { routes: Route[] }) {
     <article className="card demo-card">
       <div className="row1">
         <h3>Demo 3D</h3>
-        <span className="tag">Sin sensores</span>
+        <span className="pill">Sin sensores</span>
       </div>
       <p>
         Mira cómo se ve el mundo 3D: el ciclista recorre la ruta solo, a 200 W <b>simulados</b> con
