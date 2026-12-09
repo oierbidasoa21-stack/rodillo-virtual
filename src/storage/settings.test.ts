@@ -35,6 +35,6 @@ describe('backup reminder settings (T19)', () => {
     expect(defaultSettings().virtualGears).toBe(true);
     expect(normalizeSettings({}).virtualGears).toBe(true);
     expect(normalizeSettings({ virtualGears: false }).virtualGears).toBe(false);
-    expect(normalizeSettings({ virtualGears: 'no' }).virtualGears).toBe(true);
+    expect(normalizeSettings({ virtualGears: 'no' as unknown as boolean }).virtualGears).toBe(true);
   });
 });

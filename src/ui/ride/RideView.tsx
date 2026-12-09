@@ -35,6 +35,8 @@ import {
   ghostSpeedAt,
 } from '../../recording/ghost';
 import { currentRideInput } from './rideInput';
+import GearControl from './GearControl';
+import { useTrainerControl } from '../hooks/useTrainerControl';
 import { RIDE_MODE_HINT } from './rideMode';
 import { downloadOnSave, saveFinishedSession } from '../session/saveSession';
 import StravaCard from '../session/StravaCard';
@@ -173,6 +175,12 @@ export default function RideView({
   useWakeLock(running);
   // Saved every 10 s, on pause and when the tab hides, until the summary.
   useInProgressSaver(!demo && status !== 'ready' && !result, running, snapshot);
+  // A smart trainer follows the road (or the virtual gears) while riding (phase 8).
+  useTrainerControl({
+    active: running && !demo,
+    gradePct: positionAt(route, ride.distanceM).grade * 100,
+    ergTargetW: null,
+  });
 
   const close = () => {
     stopRide();
@@ -290,6 +298,8 @@ export default function RideView({
             {ghost && ghostNow && <GhostChip gapSec={ghostNow.gapSec} dateMs={ghost.dateMs} />}
           </>
         )}
+
+        {!demo && <GearControl />}
 
         <div className="ride-graphs">
           <div className="card ride-profile">

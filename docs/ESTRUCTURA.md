@@ -225,9 +225,10 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 **`gears/`** · cambios virtuales (Fase 8)
 
-| Archivo    | Para qué sirve                                                                                                                                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gears.ts` | Marchas virtuales para un rodillo de un solo piñón: la tabla de desarrollos, subir y bajar, y la potencia objetivo (ERG) que sale de la cadencia, la marcha y la pendiente. |
+| Archivo           | Para qué sirve                                                                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trainerOrder.ts` | Qué se pide al rodillo cada segundo: el ERG del bloque, la potencia de la marcha, la pendiente o soltarlo; y si ha cambiado.                                                |
+| `gears.ts`        | Marchas virtuales para un rodillo de un solo piñón: la tabla de desarrollos, subir y bajar, y la potencia objetivo (ERG) que sale de la cadencia, la marcha y la pendiente. |
 
 **En la raíz de `domain/`** · seguridad complementaria (T19)
 
