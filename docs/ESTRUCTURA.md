@@ -217,6 +217,12 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 | `buildingHeight.ts` | Altura de un edificio por sus etiquetas: `height`, plantas × 3 m o la típica de su tipo (marcada como aproximada).              |
 | `geometry.ts`       | Punto dentro de un polígono y unir los trozos de un multipolígono en anillos.                                                   |
 
+**`ftms/`** · rodillo inteligente (Fase 8)
+
+| Archivo   | Para qué sirve                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ftms.ts` | Protocolo FTMS (0x1826): leer Indoor Bike Data, las funciones del rodillo y su rango de potencia; escribir las órdenes del Control Point (control, ERG, simulación) y leer sus respuestas. |
+
 **`gears/`** · cambios virtuales (Fase 8)
 
 | Archivo    | Para qué sirve                                                                                                                                                              |
