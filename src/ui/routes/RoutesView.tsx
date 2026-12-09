@@ -21,6 +21,7 @@ export default function RoutesView() {
   const remove = useRoutesStore((s) => s.remove);
   const trainer = useSettingsStore((s) => s.settings.trainer);
   const cscStatus = useSensorsStore((s) => s.csc.status);
+  const trainerStatus = useSensorsStore((s) => s.trainer.status);
   const startRide = useUiStore((s) => s.startRide);
   const startWorkout = useUiStore((s) => s.startWorkout);
   const custom = useWorkoutsStore((s) => s.custom);
@@ -31,7 +32,7 @@ export default function RoutesView() {
   const [mapOpen, setMapOpen] = useState(false);
 
   const examples = useMemo(() => builtinRoutes(), []);
-  const readiness = rideReadiness(curveFor(trainer) !== null, cscStatus);
+  const readiness = rideReadiness(curveFor(trainer) !== null, cscStatus, trainerStatus);
 
   const importGpx = async (file: File) => {
     const tooBig = checkImportSize('gpx', file.size);

@@ -12,6 +12,7 @@ export interface SensorState<K extends SensorKind> {
 interface SensorsStore {
   hr: SensorState<'hr'>;
   csc: SensorState<'csc'>;
+  trainer: SensorState<'trainer'>;
   patch: <K extends SensorKind>(kind: K, patch: Partial<SensorState<K>>) => void;
 }
 
@@ -27,6 +28,7 @@ const idle = <K extends SensorKind>(): SensorState<K> => ({
 export const useSensorsStore = create<SensorsStore>()((set) => ({
   hr: idle<'hr'>(),
   csc: idle<'csc'>(),
+  trainer: idle<'trainer'>(),
   patch: (kind, patch) =>
     set((s) => ({ [kind]: { ...s[kind], ...patch } }) as Partial<SensorsStore>),
 }));

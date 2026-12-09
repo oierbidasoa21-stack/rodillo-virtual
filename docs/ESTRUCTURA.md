@@ -260,24 +260,28 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 ### `src/sensors/` — sensores (Web Bluetooth y simulados)
 
-| Archivo                        | Para qué sirve                                                              |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| `types.ts`                     | Interfaz común de sensor y lecturas (con su origen: real o simulado).       |
-| `sensorBase.ts`                | Gestión de estado y suscriptores, compartida por todos los sensores.        |
-| `manager.ts`                   | Un sensor por tipo; copia su estado y sus lecturas a la store.              |
-| `freshness.ts`                 | Cuándo una lectura deja de valer (si tiene más de 5 s, no se muestra).      |
-| `cscCalculator.ts`             | Velocidad y cadencia a partir de las vueltas de rueda y de biela.           |
-| `estimatedPower.ts`            | Potencia estimada con la curva del rodillo (siempre marcada como estimada). |
-| `ble/bleSensor.ts`             | Base Bluetooth: conectar, suscribirse y reconectar.                         |
-| `ble/heartRateSensor.ts`       | Banda de pulso (servicio 0x180D).                                           |
-| `ble/cscSensor.ts`             | Sensor de velocidad y cadencia (servicio 0x1816).                           |
-| `parse/heartRate.ts`           | Interpreta los mensajes de la banda (ppm, contacto, intervalos RR).         |
-| `parse/csc.ts`                 | Interpreta los mensajes del sensor de velocidad y cadencia.                 |
-| `simulated/simulatedSensor.ts` | Base de los sensores simulados.                                             |
-| `simulated/simulatedHr.ts`     | Pulso simulado que tiende al objetivo.                                      |
-| `simulated/simulatedCsc.ts`    | Velocidad y cadencia simuladas.                                             |
-| `simulated/follow.ts`          | El simulador sigue la zona o la potencia del bloque en curso.               |
-| `simulated/clock.ts`           | Reloj inyectable para que los tests controlen el tiempo.                    |
+| Archivo                         | Para qué sirve                                                                                                       |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `types.ts`                      | Interfaz común de sensor y lecturas (con su origen: real o simulado).                                                |
+| `sensorBase.ts`                 | Gestión de estado y suscriptores, compartida por todos los sensores.                                                 |
+| `manager.ts`                    | Un sensor por tipo; copia su estado y sus lecturas a la store.                                                       |
+| `freshness.ts`                  | Cuándo una lectura deja de valer (si tiene más de 5 s, no se muestra).                                               |
+| `cscCalculator.ts`              | Velocidad y cadencia a partir de las vueltas de rueda y de biela.                                                    |
+| `estimatedPower.ts`             | Potencia estimada con la curva del rodillo (siempre marcada como estimada).                                          |
+| `liveRide.ts`                   | De dónde salen la potencia, la cadencia y la velocidad: el rodillo inteligente primero (medida), si no, la estimada. |
+| `trainer/control.ts`            | Lo que la app puede pedir a un rodillo inteligente (ERG, simulación, soltar).                                        |
+| `ble/bleSensor.ts`              | Base Bluetooth: conectar, suscribirse y reconectar.                                                                  |
+| `ble/heartRateSensor.ts`        | Banda de pulso (servicio 0x180D).                                                                                    |
+| `ble/cscSensor.ts`              | Sensor de velocidad y cadencia (servicio 0x1816).                                                                    |
+| `ble/ftmsSensor.ts`             | Rodillo inteligente (FTMS, 0x1826): lecturas y órdenes en cola, con respuesta.                                       |
+| `parse/heartRate.ts`            | Interpreta los mensajes de la banda (ppm, contacto, intervalos RR).                                                  |
+| `parse/csc.ts`                  | Interpreta los mensajes del sensor de velocidad y cadencia.                                                          |
+| `simulated/simulatedSensor.ts`  | Base de los sensores simulados.                                                                                      |
+| `simulated/simulatedHr.ts`      | Pulso simulado que tiende al objetivo.                                                                               |
+| `simulated/simulatedCsc.ts`     | Velocidad y cadencia simuladas.                                                                                      |
+| `simulated/simulatedTrainer.ts` | Rodillo inteligente simulado: responde a la pendiente y al ERG.                                                      |
+| `simulated/follow.ts`           | El simulador sigue la zona o la potencia del bloque en curso.                                                        |
+| `simulated/clock.ts`            | Reloj inyectable para que los tests controlen el tiempo.                                                             |
 
 ### `src/osm/` — datos de OpenStreetMap (Fase 11)
 

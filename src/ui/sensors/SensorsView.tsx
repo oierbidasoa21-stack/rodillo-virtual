@@ -21,6 +21,7 @@ export default function SensorsView() {
       <div className="list">
         <SensorCard kind="hr" simulate={simulate} />
         <SensorCard kind="csc" simulate={simulate} />
+        <SensorCard kind="trainer" simulate={simulate} />
       </div>
 
       {simulate ? (

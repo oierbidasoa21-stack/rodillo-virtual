@@ -1,25 +1,23 @@
 import type { RideInput, RideMode } from '../../domain/route/ride';
 import { curveFor } from '../../domain/trainer/curves';
-import { estimatePowerW } from '../../sensors/estimatedPower';
-import { isFresh } from '../../sensors/freshness';
+import { liveRide } from '../../sensors/liveRide';
 import { useSensorsStore } from '../../store/sensorsStore';
 import { useSettingsStore } from '../../store/settingsStore';
 
 /**
- * What moves the rider right now: estimated power and mass (power mode) or the
- * wheel speed (wheel mode). Also returns the watts used, for recording.
+ * What moves the rider right now: power (a smart trainer's, measured, or estimated from
+ * the speed sensor) and mass in power mode, or the wheel speed in wheel mode. Also
+ * returns the watts used, for recording.
  */
 export function currentRideInput(
   mode: RideMode,
   nowMs: number,
 ): { input: RideInput; watts: number | null } {
   const { settings } = useSettingsStore.getState();
-  const { csc } = useSensorsStore.getState();
+  const live = liveRide(useSensorsStore.getState(), curveFor(settings.trainer), nowMs);
   if (mode === 'power') {
-    const watts = estimatePowerW(csc.last, curveFor(settings.trainer), nowMs);
     const massKg = settings.athlete.weightKg + settings.athlete.bikeWeightKg;
-    return { input: { mode, powerW: watts, massKg }, watts };
+    return { input: { mode, powerW: live.watts, massKg }, watts: live.watts };
   }
-  const wheelSpeedKmh = csc.last && isFresh(csc.last, nowMs) ? csc.last.speedKmh : null;
-  return { input: { mode, wheelSpeedKmh }, watts: null };
+  return { input: { mode, wheelSpeedKmh: live.speedKmh }, watts: null };
 }

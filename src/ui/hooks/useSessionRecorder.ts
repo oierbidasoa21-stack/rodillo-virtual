@@ -7,7 +7,7 @@ import {
   recorderTick,
   startRecorder,
 } from '../../recording/recorder';
-import { estimatePowerW } from '../../sensors/estimatedPower';
+import { liveRide } from '../../sensors/liveRide';
 import { isFresh } from '../../sensors/freshness';
 import { useSensorsStore } from '../../store/sensorsStore';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -27,7 +27,8 @@ export function useSessionRecorder(initial: RecorderState | null) {
    */
   const tick = (dtSec: number, route: RecorderInput['route'], cap: HrCap | null = null) => {
     const { settings } = useSettingsStore.getState();
-    const { hr, csc } = useSensorsStore.getState();
+    const sensors = useSensorsStore.getState();
+    const { hr } = sensors;
     const now = Date.now();
     let r = ref.current;
     // A new session starts on the first tick, not when the screen opened.
@@ -35,17 +36,17 @@ export function useSessionRecorder(initial: RecorderState | null) {
       r = { ...r, recording: { ...r.recording, startMs: now - dtSec * 1000 } };
     }
     const bpm = hr.last && isFresh(hr.last, now) ? hr.last.bpm : null;
-    const cscLast = csc.last && isFresh(csc.last, now) ? csc.last : null;
+    const live = liveRide(sensors, curveFor(settings.trainer), now);
     ref.current = recorderTick(
       r,
       dtSec,
       {
         bpm,
         bpmSimulated: hr.source === 'simulated',
-        watts: estimatePowerW(csc.last, curveFor(settings.trainer), now),
-        wattsSimulated: csc.source === 'simulated',
-        wheelSpeedKmh: cscLast?.speedKmh ?? null,
-        cadenceRpm: cscLast?.cadenceRpm ?? null,
+        watts: live.watts,
+        wattsSimulated: live.simulated,
+        wheelSpeedKmh: live.speedKmh,
+        cadenceRpm: live.cadenceRpm,
         route,
         cap,
       },
