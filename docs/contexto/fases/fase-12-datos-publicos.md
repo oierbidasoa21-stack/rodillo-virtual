@@ -124,7 +124,7 @@ El **color y la fachada según el uso** (residencial, industrial, agrícola, rel
 
 ## Plan
 
-Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último `closes #30`):
+Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último `closes #30`). **Cerrada el 2026-12-09.**
 
 | Orden | Qué                                                                                                                                                                                                                                                                                                                                |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -176,6 +176,7 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #30`, y el último 
 - **6**: la interfaz de la descarga dice **qué tendrá cada tramo** por kilómetros (España, Francia, los dos junto a la frontera o ninguno), con los mismos contornos que la descarga. El aviso de privacidad con los servicios ya se fue completando del 2b al 4b. Manual con tres capturas nuevas hechas con rutas inventadas (`pruebas/scripts/fase12-capturas-manual.mjs`):
   - el aviso de una ruta de 29 km que cruza de cerca de Hernani a cerca de Donibane Lohizune (España, frontera y Francia), unos 95,7 MB;
   - la tarjeta y la vista 3D de una ruta de 1,3 km por el paseo de Hendaya, sin el estadio, con 2.526 edificios oficiales.
+- **7 (cierre, 2026-12-09)**: comprobada contra GitHub Pages tras el Deploy de #165, con rutas inventadas: `fase12-edificios.mjs` (descarga en 45 s, 5.613 edificios oficiales, en 3D en 4,4 s, tabla vacía tras borrar), `fase12-relieve.mjs` (relieve fino en 4,5 s) y `fase14-csp.mjs` (sin violaciones de la CSP, service worker activo). Sin errores. **Queda la prueba del coordinador con el GPX real del usuario**, que no va al repo.
 
 ## Criterios
 

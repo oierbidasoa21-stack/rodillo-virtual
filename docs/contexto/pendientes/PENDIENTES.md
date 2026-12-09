@@ -453,7 +453,7 @@ Pedido el 2026-11-27: que la app avise si las zonas configuradas no encajan con 
 
 ### T21 · Nivel 3 del paisaje con datos públicos de España y Francia (Fase 12)
 
-**Estado (2026-12-04): servicios comprobados y plan en `fases/fase-12-datos-publicos.md`** (7 PR). Los 8 servicios responden con CORS abierto. El Catastro estatal no cubre Navarra ni el País Vasco: se usan los WFS forales de Navarra y Gipuzkoa (Bizkaia y Araba, con OSM de momento).
+**Estado (2026-12-09): hecha y cerrada la Fase 12** en 11 PR (#154–#165), comprobada contra GitHub Pages. Ortofoto, relieve fino y edificios oficiales de España (IGN, Catastro y los catastros forales de Navarra, Gipuzkoa, Bizkaia y Araba) y de Francia (Géoplateforme), unidos en la frontera, con fachadas según el uso. **Falta la prueba del coordinador con el GPX real del usuario.** Detalle en `fases/fase-12-datos-publicos.md`.
 
 Sustituye a las Photorealistic 3D Tiles de Google (bloqueadas en el EEE, ver T15). Sobre los niveles 1 y 2, cada tramo de la ruta usa los datos públicos de su país:
 

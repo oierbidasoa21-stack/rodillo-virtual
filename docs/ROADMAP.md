@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: 12 (paisaje real, nivel 3 con datos públicos de España y Francia, T21, #30).** Plan en `docs/contexto/fases/fase-12-datos-publicos.md`. T19 (seguridad complementaria, #66) va por el paso 2 (fusionado); sus pasos 3–6 quedan para el final, a petición del usuario. T13 se cerró el 2026-11-29.
+**Fase actual: T19 (seguridad complementaria, #66), pasos 3–6.** Plan en `docs/contexto/fases/t19-seguridad-complementaria.md`; los pasos 1 y 2 están hechos. La Fase 12 (paisaje real, nivel 3 con datos públicos de España y Francia) se cerró el 2026-12-09.
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -170,15 +170,22 @@ Cerrada el 2026-11-28.
 - [x] Edificios en 3D con altura aproximada
 - [x] Árboles solo donde hay bosque real; agua y carreteras de alrededor
 
-## Fase 12 — Paisaje real · nivel 3 (Google 3D, opcional)
+## Fase 12 — Paisaje real · nivel 3 (datos públicos de España y Francia) ✅ cerrada (2026-12-09)
 
-Solo si creo una clave de Google Maps Platform.
+Issue #30. Tarea T21. Las Photorealistic 3D Tiles de Google se descartaron el 2026-12-03 (en el EEE no se dan a proyectos nuevos); en su lugar, los datos públicos de cada país junto a la carretera. Plan y resultados en `docs/contexto/fases/fase-12-datos-publicos.md`.
 
-- [ ] Clave en Ajustes (solo en el navegador) y Photorealistic 3D Tiles en lugar del terreno propio
+- [x] Servicios comprobados (CORS, límites, licencias, tamaños) y plan (#154)
+- [x] Regiones con contornos con margen y proyección EPSG:25830 (#155)
+- [x] Ortofoto PNOA y BD ORTHO junto a la carretera, unidas en la frontera, por bloques cerca del ciclista (#156, #157)
+- [x] Relieve fino MDT de 5 m y RGE ALTI: lectores, unión, alturas y malla fina cerca del ciclista (#158, #159, #161)
+- [x] Edificios oficiales: Catastro, Navarra, Gipuzkoa, Bizkaia, Araba y BD TOPO, sin duplicados con OSM (#162, #163)
+- [x] Colores y fachadas según el uso (#164)
+- [x] Aviso con lo que tendrá cada tramo, manual y capturas con rutas inventadas (#165)
+- [x] Cierre: comprobada contra GitHub Pages. La prueba con el GPX real del usuario la hace el coordinador
 
 ## Fase 13 — GitHub profesional ✅ cerrada (2026-11-28)
 
-Issues #38–#45 (etiqueta `fase-13`). Tarea T7 de `docs/contexto/pendientes/PENDIENTES.md`. El repo se queda **público** (decidido el 2026-11-28), así que las reglas de rama son gratis. Lo que es un ajuste de GitHub (descripción y temas, reglas de `main`, tablero, seguridad del repo) lo hace el usuario **después de la Fase 12**: pasos en `docs/contexto/pendientes/pasos-usuario-fase-13.md`, seguimiento en #82.
+Issues #38–#45 (etiqueta `fase-13`). Tarea T7 de `docs/contexto/pendientes/PENDIENTES.md`. El repo se queda **público** (decidido el 2026-11-28), así que las reglas de rama son gratis. Lo que es un ajuste de GitHub (descripción y temas, reglas de `main`, tablero, seguridad del repo) lo hace el usuario **después de la Fase 12** (ya cerrada): pasos en `docs/contexto/pendientes/pasos-usuario-fase-13.md`, seguimiento en #82.
 
 - [x] Presentación: `README` con insignias, capturas y arranque rápido, e imagen para compartir (#80). Descripción, temas y subir la imagen: el usuario (#82)
 - [x] Archivos estándar: `LICENSE` con «todos los derechos reservados» (sin licencia libre, decidido el 2026-11-28), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md` y `CHANGELOG.md`
