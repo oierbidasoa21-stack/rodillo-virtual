@@ -422,7 +422,7 @@ Sobre la limitación «Chrome pide elegir el sensor una vez por sesión»:
 
 ### T19 · Seguridad complementaria (al final de todo)
 
-**Estado (2026-11-29): plan en `fases/t19-seguridad-complementaria.md`** (revisión, límites al importar, copia cifrada, recordatorio y trampas en Supabase; 6 PR). Nada del usuario en el repo: los tokens y el nombre de la tabla señuelo los pone él en su proyecto.
+**Estado (2026-12-09): pasos 1–5 hechos** (el 5, trampas en Supabase, con su guía `pendientes/pasos-usuario-t19.md`); falta el cierre (paso 6). **Plan (2026-11-29) en `fases/t19-seguridad-complementaria.md`** (revisión, límites al importar, copia cifrada, recordatorio y trampas en Supabase; 6 PR). Nada del usuario en el repo: los tokens y el nombre de la tabla señuelo los pone él en su proyecto.
 
 Decisión del usuario (2026-11-28): las ideas de seguridad del punto 5 del estudio se hacen **después de terminar con todo**, como algo complementario y pensado para empresa:
 
