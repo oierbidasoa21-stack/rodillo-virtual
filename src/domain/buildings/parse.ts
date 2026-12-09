@@ -91,10 +91,19 @@ interface Attributes {
   use: BuildingUse | null;
 }
 
+/**
+ * Uses whose single storey is far taller than 3 m: a factory or a barn of one floor is
+ * typically 6–8 m high. Without a measured height, their floors are not mapped, so the
+ * world uses the typical height of the kind and marks it approximate.
+ */
+const TALL_STOREY: ReadonlySet<BuildingUse> = new Set(['industrial', 'agricultural']);
+
 function tags(a: Attributes): Record<string, string> {
   const t: Record<string, string> = { building: a.use ? BUILDING_TAG[a.use] : 'yes' };
-  if (a.heightM !== null && a.heightM > 0) t.height = String(Math.round(a.heightM * 10) / 10);
-  if (a.floors !== null && a.floors > 0) t['building:levels'] = String(a.floors);
+  const measured = a.heightM !== null && a.heightM > 0;
+  if (measured) t.height = String(Math.round(a.heightM! * 10) / 10);
+  const tallStorey = !measured && a.use !== null && TALL_STOREY.has(a.use) && (a.floors ?? 0) <= 1;
+  if (a.floors !== null && a.floors > 0 && !tallStorey) t['building:levels'] = String(a.floors);
   return t;
 }
 
@@ -127,9 +136,26 @@ interface GeoJsonFeature {
   properties?: Record<string, unknown> | null;
 }
 
-/** Reads a property that may be a number, a string or `{ value }` (Navarra). */
-const valueOf = (v: unknown): number | null =>
-  v && typeof v === 'object' && 'value' in v ? num((v as { value: unknown }).value) : num(v);
+/**
+ * Reads a property that may be a number, a string, `{ value }` or INSPIRE's nesting
+ * (`{ HeightAboveGround: { value: { value: 9 } } }`, as Navarra and Araba answer).
+ */
+function valueOf(v: unknown, depth = 0): number | null {
+  if (!v || typeof v !== 'object') return num(v);
+  if (depth > 3) return null;
+  const o = v as Record<string, unknown>;
+  return valueOf(o.value ?? o.HeightAboveGround, depth + 1);
+}
+
+/** A use code from a string or an INSPIRE link (`{ '@href': '…/industrial', '@title' }`). */
+function useCode(v: unknown): string {
+  if (typeof v === 'string') return v;
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    return String(o['@href'] ?? o['@title'] ?? '');
+  }
+  return '';
+}
 
 /** Reads a use that may be a string, `{ currentUse }` or a list of them (with percentages). */
 function buildingUseOf(v: unknown): BuildingUse | null {
@@ -138,23 +164,40 @@ function buildingUseOf(v: unknown): BuildingUse | null {
   let best: { use: BuildingUse; pct: number } | null = null;
   for (const item of list) {
     if (!item || typeof item !== 'object') continue;
-    const o = item as Record<string, unknown>;
-    const use = normaliseUse(String(o.currentUse ?? o.code ?? o.value ?? ''));
+    // INSPIRE wraps each one: { CurrentUse: { currentUse: { '@href' }, percentage } }.
+    const outer = item as Record<string, unknown>;
+    const o = (
+      outer.CurrentUse && typeof outer.CurrentUse === 'object' ? outer.CurrentUse : outer
+    ) as Record<string, unknown>;
+    const use = normaliseUse(useCode(o.currentUse ?? o.code ?? o.value));
     const pct = num(o.percentage) ?? 0;
     if (use && (!best || pct > best.pct)) best = { use, pct };
   }
   return best?.use ?? null;
 }
 
+/** INSPIRE's condition of construction: a code or `{ '@href' }`, maybe wrapped. */
+function conditionOf(v: unknown): unknown {
+  if (v && typeof v === 'object' && 'ConditionOfConstruction' in v) {
+    return (v as { ConditionOfConstruction: unknown }).ConditionOfConstruction;
+  }
+  return v;
+}
+
 /** How each GeoJSON service names height, floors and use. */
 const GEOJSON_FIELDS: Partial<
   Record<BuildingSource, (p: Record<string, unknown>) => Attributes | null>
 > = {
-  navarra: (p) => ({
-    heightM: valueOf(p.heightAboveGround),
-    floors: num(p.numberOfFloorsAboveGround),
-    use: buildingUseOf(p.currentUse),
-  }),
+  // Navarra's height is always its floors × 3 m (all 837 buildings of Bera, checked on
+  // 2026-12-09), not a measurement: only the floors count. Ruins and demolished ones out.
+  navarra: (p) =>
+    /ruin|demolished|projected/.test(useCode(conditionOf(p.conditionOfConstruction)))
+      ? null
+      : {
+          heightM: null,
+          floors: num(p.numberOfFloorsAboveGround),
+          use: buildingUseOf(p.currentUse),
+        },
   araba: (p) => ({
     heightM: valueOf(p.heightAboveGround),
     floors: num(p.numberOfFloorsAboveGround),
