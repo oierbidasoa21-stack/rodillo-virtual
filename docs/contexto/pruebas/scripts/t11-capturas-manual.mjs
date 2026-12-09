@@ -19,8 +19,23 @@ const card = (page, title) =>
     .first()
     .locator('xpath=following-sibling::*[1]');
 
-const shot = (target, name, opts = {}) =>
-  target.screenshot({ path: `${OUT}/${name}.png`, ...opts });
+// En las capturas de un elemento, la barra superior fija taparía su parte de arriba al
+// desplazarse: se oculta mientras tanto (por CSSOM, porque la CSP bloquea estilos en línea).
+const setTopbar = (page, visibility) =>
+  page.evaluate((v) => {
+    const bar = document.querySelector('.topbar');
+    if (bar) bar.style.visibility = v;
+  }, visibility);
+
+async function shot(target, name, opts = {}) {
+  const page = typeof target.page === 'function' ? target.page() : null;
+  if (page) await setTopbar(page, 'hidden');
+  try {
+    await target.screenshot({ path: `${OUT}/${name}.png`, ...opts });
+  } finally {
+    if (page) await setTopbar(page, '');
+  }
+}
 
 async function finishSession(page) {
   await page.getByRole('button', { name: 'Terminar' }).click();

@@ -406,3 +406,48 @@ body {
 .table-card tbody tr.clickable:hover {
   background: var(--accent-soft);
 }
+
+/* Sensors: three cards in a row, each with its icon */
+.card-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sensor-card {
+  align-content: start;
+  transition:
+    box-shadow var(--t-med),
+    border-color var(--t-fast);
+}
+.sensor-card:hover {
+  box-shadow: var(--shadow-2);
+}
+.sensor-card.sensor-linked {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+}
+.sensor-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.sensor-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.sensor-linked .sensor-badge {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+  color: var(--ok);
+}
+.sim-tag.sim-tag-block {
+  justify-self: start;
+  align-self: start;
+  width: max-content;
+  margin-left: 0;
+}
+.sensor-card .row1 {
+  align-items: center;
+}

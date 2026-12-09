@@ -36,6 +36,12 @@ export default function SettingsView() {
 
   return (
     <>
+      <div className="page-head">
+        <div>
+          <h1>Ajustes</h1>
+          <p>Tus datos y zonas, el rodillo, el aspecto de la app y tus copias.</p>
+        </div>
+      </div>
       <div className="sectionhead">
         <h2>Tus datos</h2>
       </div>

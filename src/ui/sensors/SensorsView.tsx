@@ -9,8 +9,11 @@ export default function SensorsView() {
 
   return (
     <>
-      <div className="sectionhead">
-        <h2>Sensores</h2>
+      <div className="page-head">
+        <div>
+          <h1>Sensores</h1>
+          <p>Banda de pulso, sensor de velocidad y rodillo inteligente, por Bluetooth.</p>
+        </div>
       </div>
       {!simulate && !hasBluetooth && (
         <p className="msg error" role="alert">
@@ -18,7 +21,7 @@ export default function SensorsView() {
           simulados en Ajustes → Desarrollo.
         </p>
       )}
-      <div className="list">
+      <div className="card-grid card-grid-3">
         <SensorCard kind="hr" simulate={simulate} />
         <SensorCard kind="csc" simulate={simulate} />
         <SensorCard kind="trainer" simulate={simulate} />

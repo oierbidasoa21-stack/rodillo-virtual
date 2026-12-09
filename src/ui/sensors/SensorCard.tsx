@@ -4,7 +4,10 @@ import type { SensorKind } from '../../sensors/types';
 import { useSensorsStore } from '../../store/sensorsStore';
 import { useLiveRide } from '../hooks/useLiveRide';
 import { useNow } from '../hooks/useNow';
+import { HeartIcon, SpeedIcon, TrainerIcon } from '../icons';
 import { SENSOR_NAME, STATUS_LABEL, formatPer10s, formatSpeed } from './sensorText';
+
+const ICON = { hr: HeartIcon, csc: SpeedIcon, trainer: TrainerIcon } as const;
 
 interface Props {
   kind: SensorKind;
@@ -19,6 +22,7 @@ export default function SensorCard({ kind, simulate }: Props) {
   const busy = state.status === 'connecting';
   const linked = state.status === 'connected' || state.status === 'reconnecting';
   const fresh = isFresh(state.last, now);
+  const Icon = ICON[kind];
 
   let live: string | null = null;
   if (fresh && state.last) {
@@ -44,14 +48,17 @@ export default function SensorCard({ kind, simulate }: Props) {
   }
 
   return (
-    <article className="card sensor-card">
+    <article className={`card sensor-card${linked ? ' sensor-linked' : ''}`}>
       <div className="row1">
-        <h3>
+        <h3 className="sensor-title">
+          <span className="sensor-badge">
+            <Icon size={20} />
+          </span>
           {SENSOR_NAME[kind]}
-          {simulate && <span className="sim-tag">SIMULADO</span>}
         </h3>
         <span className={`sensor-status st-${state.status}`}>{STATUS_LABEL[state.status]}</span>
       </div>
+      {simulate && <span className="sim-tag sim-tag-block">SIMULADO</span>}
       {state.deviceName && <p>{state.deviceName}</p>}
       {linked && (
         <div className="sensor-live num" aria-live="polite">

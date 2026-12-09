@@ -83,3 +83,8 @@ Se aplica a toda la app por partes, un PR por grupo de pantallas (inicio y naveg
   - La lista de sesiones, dentro de una tarjeta, con cabecera de tabla en la superficie 2 y la fila al pasar el ratón en el acento suave.
   - El resumen y las gráficas ya tomaban los tokens (estadísticas, colores de las series y zonas): sin más cambios.
   - Manual: capturas `09-resumen`, `12-historial`, `13-detalle` y `14-graficas`.
+- **PR 5** (2026-12-09): Sensores y Ajustes.
+  - Cabeceras de sección en Sensores y Ajustes.
+  - Las tres tarjetas de sensor en fila (`card-grid-3`), cada una con su icono (el mismo de la barra) en una insignia; conectado, el borde y la insignia pasan a verde. La etiqueta SIMULADO, debajo del título.
+  - `t11-capturas-manual.mjs` oculta la barra superior fija en las capturas de un elemento, que si no tapaba la parte de arriba de las tarjetas altas.
+  - Manual: texto de Sensores y Ajustes, capturas `02`–`05`.
