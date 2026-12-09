@@ -307,7 +307,37 @@ Con _squash_ (un commit por PR):
 
 Del coordinador: `405a9ab` cierre de «Datos en Supabase» ([#141](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/141), mío, fusionado por él) y `99b5335` página de seguimiento ([#143](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/143)).
 
-- _(y el PR de cierre de la tarea, con este registro; cierra #65)_
+- `a66a0f8` · 2026-11-29 · docs(contexto): close T13, checked against GitHub Pages ([#147](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/147))
+
+## T19 — Seguridad complementaria (pasos 1 y 2; los 3–6, al final)
+
+Con _squash_ (un commit por PR):
+
+- `5ffe7b2` · 2026-11-29 · docs(contexto): plan for T19, complementary security ([#148](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/148))
+- `64594d7` · 2026-11-29 · fix(cloud): security review, with Supabase rows checked like a backup ([#150](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/150), refs #66)
+- `0b8cf15` · 2026-12-04 · feat(security): reject imported files over a size limit, before reading them ([#153](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/153), refs #66)
+
+Del coordinador: `b3d07e5` página de seguimiento ([#149](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/149)).
+
+## Fase 12 — Paisaje real · nivel 3 (datos públicos de España y Francia)
+
+Con _squash_ (un commit por PR), todos con refs #30:
+
+- `97a4c49` · 2026-12-04 · docs(contexto): phase 12 services check and plan with Spanish and French public data ([#154](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/154))
+- `a177bb7` · 2026-12-04 · feat(geo): phase 12 regions and EPSG:25830 projection ([#155](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/155))
+- `83df63b` · 2026-12-04 · feat(geo): level 3 orthophoto plan, border join and sources (phase 12, 2a) ([#156](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/156))
+- `3279027` · 2026-12-04 · feat(world): level 3 orthophoto drawn near the rider (phase 12, 2b) ([#157](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/157))
+- `2b46b49` · 2026-12-04 · feat(geo): level 3 fine relief readers, plan and border join (phase 12, 3a) ([#158](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/158))
+- `03cd16d` · 2026-12-04 · feat(world): level 3 fine relief downloaded and used in the real heights (phase 12, 3b) ([#159](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/159))
+- `76ffbd6` · 2026-12-04 · feat(world): fine ground drawn near the rider with the level 3 relief (phase 12, 3c) ([#161](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/161))
+- `73e42d1` · 2026-12-04 · feat(buildings): official building readers, plan and CSP, Bizkaia and Araba checked (phase 12, 4a) ([#162](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/162))
+- `5e119a0` · 2026-12-04 · feat(buildings): official buildings downloaded, stored and drawn with OpenStreetMap (phase 12, 4b) ([#163](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/163))
+- `a50df77` · 2026-12-04 · feat(world): building colours and façades by use (phase 12, 5) ([#164](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/164))
+- `b34551e` · 2026-12-06 · feat(ui): level 3 stretches in the landscape notice and manual screenshots (phase 12, 6) ([#165](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/165))
+
+Del coordinador: `cb86f32` precio de las 3D Tiles de Google corregido y Fase 12 con datos públicos ([#152](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/152)) y `37311ff` página de seguimiento ([#160](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/160)). De Dependabot: `bb50e3b` ([#151](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/151)).
+
+- _(y el PR de cierre de la fase, con este registro; cierra #30)_
 
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
