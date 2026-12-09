@@ -354,7 +354,7 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 
    ![Aviso antes de descargar el paisaje real](manual/17-paisaje-aviso.png)
 
-   Si la ruta pasa por España o por Francia, el aviso dice también **qué tendrá cada tramo**, por kilómetros: los datos de España, los de Francia, los dos unidos junto a la frontera, o solo los de siempre fuera de los dos. Ojo con el tamaño: en una ruta larga la ortofoto y el relieve fino suman bastante (unos 95 MB en esta ruta inventada de 29 km).
+   Si la ruta pasa por España o por Francia, el aviso dice también **qué tendrá cada tramo**, por kilómetros: los datos de España, los de Francia, los dos unidos donde el tramo cruza la frontera, o solo los de siempre fuera de los dos. Un tramo cerca de la raya que no la cruza (por ejemplo, en Bera) sale como de su país. Ojo con el tamaño: en una ruta larga la ortofoto y el relieve fino suman bastante (unos 95 MB en esta ruta inventada de 29 km).
 
    ![Aviso de una ruta inventada que cruza de España a Francia, con lo que tendrá cada tramo](manual/30-nivel3-aviso.png)
 
@@ -366,13 +366,13 @@ En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **reli
 
    ![Tarjeta de una ruta inventada en Hendaya con el paisaje descargado y sus edificios oficiales](manual/31-nivel3-tarjeta.png)
 
-   Si alguna tesela no se pudo bajar, o si el servicio de OpenStreetMap estaba ocupado o no respondió, la tarjeta lo dice. **Completar** baja solo lo que falta. La app no reintenta sola: el servicio es público y compartido.
+   Si una tesela falla por un momento (el servidor está ocupado o se corta la conexión), la app la vuelve a pedir **dos veces como mucho**, al cabo de 1 y de 3 segundos, y al IGN español le pide como mucho tres a la vez. Si aun así no se pudo bajar, o si el servicio de OpenStreetMap estaba ocupado o no respondió, la tarjeta lo dice. **Completar** baja solo lo que falta; la app no lo repite sola, porque los servicios son públicos y compartidos. Cerca de la frontera se piden las teselas a los dos países, y el IGN francés no tiene foto fuera de Francia: esas no cuentan como falta.
 
 4. Al **Rodar** o en la **Demo 3D** de esa ruta, el mundo usa el paisaje real sin que hagas nada más: la carretera sigue al GPX, el terreno de alrededor es el de verdad (hasta unos 4 km, y el horizonte hasta unos 25 km) y encima va la foto de satélite.
 
 ![Vista 3D con el paisaje real](manual/18-paisaje-3d.png)
 
-En España y Francia, cerca de la carretera la foto de satélite se cambia por la **ortofoto**: unos 0,4 m por píxel hasta 250 m de la ruta y unos 1,7 m por píxel hasta 1,5 km. Se carga por trozos a medida que avanzas, primero el que tienes debajo, así que al empezar puede tardar unos segundos en verse nítida. En la frontera, cada lado lleva la foto de su país. Fuera de España y Francia sigue la foto de satélite.
+En España y Francia, cerca de la carretera la foto de satélite se cambia por la **ortofoto**: unos 0,4 m por píxel hasta 250 m de la ruta y unos 1,7 m por píxel hasta 1,5 km. Se carga por trozos a medida que avanzas, primero el que tienes debajo, así que al empezar puede tardar unos segundos en verse nítida. En la frontera, cada lado lleva la foto de su país. Donde falta un trozo de ortofoto se ve la foto de satélite de siempre. La ortofoto es una foto desde arriba: los tejados y las cubiertas (por ejemplo, las chapas azul verdosas de las naves junto al río en Bera) se ven pintados en el suelo donde no hay edificio en 3D encima, y en las cuestas fuertes la foto se estira. Fuera de España y Francia sigue la foto de satélite.
 
 ![Vista 3D de una ruta inventada por el paseo de Hendaya: la playa en la ortofoto a un lado y los edificios oficiales con sus fachadas al otro](manual/32-nivel3-3d.png)
 
