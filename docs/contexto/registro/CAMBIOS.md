@@ -357,6 +357,19 @@ Del coordinador: `cb86f32` precio de las 3D Tiles de Google corregido y Fase 12 
 
 - `fcc68a5` · 2026-12-09 · docs(contexto): close phase 12, checked against GitHub Pages ([#170](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/170), cierra #30)
 
+## T23 — Rediseño «tipo juego»
+
+Con _squash_ (un commit por PR), todos con refs #186:
+
+- `db1958f` · 2026-12-09 · feat(ui): game-like top bar, main menu and «Rodar», dark first (T23, 1) ([#188](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/188))
+- `7d38337` · 2026-12-09 · feat(ui): sessions, editor and coach plan in the new style (T23, 2) ([#189](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/189))
+- `61b658f` · 2026-12-09 · feat(ui): routes and demo in the new style (T23, 3) ([#190](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/190))
+- `1f75058` · 2026-12-09 · feat(ui): history list and summary in the new style (T23, 4) ([#191](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/191))
+- `b9ea2b2` · 2026-12-09 · feat(ui): restyle sensors and settings for the game-like UI (T23, 5) ([#192](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/192))
+- `e92dfd4` · 2026-12-09 · feat(ui): restyle the player and race view for the game-like UI (T23, 6) ([#193](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/193))
+
+Falta el PR de las capturas finales (manual completo y `t23-final-*.png`), que cierra #186.
+
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
 Commits de Claude en la nube (tareas, decisiones, estudios y página de seguimiento) y del agente de VS Code (estado y registro), que no estaban en ninguna fase:

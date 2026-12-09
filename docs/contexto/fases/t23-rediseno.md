@@ -93,3 +93,7 @@ Se aplica a toda la app por partes, un PR por grupo de pantallas (inicio y naveg
   - Marchas virtuales en una cápsula con botones redondos, más juntas para que el player quepa en 1280×900.
   - Player: tarjeta de zona con sombra, botones de abajo más marcados y radios con los tokens; el contador de pulso desenfoca el fondo.
   - Manual: texto del HUD y capturas `07-player`, `08-contador` y `11-ruta-3d`.
+- **Capturas finales** (2026-12-09):
+  - `html { scroll-padding-top }` con la altura de la barra: lo que entra en pantalla (un enlace, un campo con el foco, una captura de un elemento) se queda por debajo de la barra fija.
+  - Las 37 capturas del manual rehechas en oscuro, con sus scripts de siempre: `t11-capturas-manual` (01–15 y 37), `fase11-osm` (16, 17 y 23, con su respuesta de Overpass inventada: Overpass real no respondía desde la nube), `fase10-paisaje` (18), `t14-mapa` y `t14-mapa-3d` (19–22), `fase11-edificios` (24), `fase11-naturaleza` (25), `fase15b-esfuerzo` y `fase15b-zonas` (26 y 27), `supabase-login` con el Supabase local de la CLI (28 y 29), `fase12-capturas-manual` (30–32), `t19-copia-cifrada` (33), `t19-recordatorio` (34), `fase8-rodillo` (35) y `fase8-control` (36). Las de elementos, a ×2.
+  - Juego final para el usuario en `pruebas/capturas/t23-final-*.png`: 18 pantallas a 1280×900 en oscuro, con `t23-capturas-final.mjs` (inicio, rodar, sesiones, editor, player, contador de pulso, resumen, rutas, ruta en 3D, historial, detalle, gráficas, sensores y ajustes) y las de mapa, paisaje 3D, nivel 3 en 3D y marchas en la ruta.
