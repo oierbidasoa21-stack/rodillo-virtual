@@ -219,7 +219,7 @@ Son siete (Z1…Z7, según Coggan) y **no son las mismas que las de pulso**. Sal
 
 ## 4. Biblioteca y editor de sesiones
 
-La sección **Sesiones** tiene, de arriba abajo: el plan del entrenador (ver [apartado 9](#9-plan-del-entrenador)), **Mis sesiones**, **Pruebas** (ramp test) y la **Biblioteca**.
+La sección **Sesiones** tiene arriba **Nueva sesión** e **Importar .zwo**, y debajo, de arriba abajo: el plan del entrenador (ver [apartado 9](#9-plan-del-entrenador)), **Mis sesiones**, **Pruebas** (ramp test) y la **Biblioteca**. Las sesiones salen como tarjetas, en dos columnas, con su duración, su perfil por zonas y los botones **Empezar**, **Editar** (o **Duplicar y editar**) y **Exportar .zwo**.
 
 La biblioteca trae 11 sesiones: 8 por pulso (Fondo Z2, Tempo 3×12′ Z3, Umbral 3×10′, Umbral 2×20′, Over-unders, VO2máx 5×3′, 30/30 y Pirámide), 2 por potencia (Sweet spot 3×12′ y Umbral 2×20′ potencia) y el **Test de umbral 30′**, que sirve para revisar tus zonas (ver [«Revisar las zonas»](#revisar-las-zonas-test-y-sugerencias)). Su bloque de 30′ va marcado en Z4, pero la idea es ir a lo más fuerte que aguantes de forma constante, aunque el pulso suba por encima. Cada tarjeta enseña el perfil con los colores de las zonas y tres botones:
 

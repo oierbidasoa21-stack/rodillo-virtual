@@ -51,14 +51,16 @@ export default function LibraryView() {
 
   return (
     <>
-      <PlanCard />
-      <div className="sectionhead">
-        <h2>Mis sesiones</h2>
+      <div className="page-head">
+        <div>
+          <h1>Sesiones</h1>
+          <p>Entrenamientos por zonas de pulso o por potencia, con avisos en cada bloque.</p>
+        </div>
         <div className="head-actions">
           <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
             Importar .zwo
           </button>
-          <button type="button" className="btn" onClick={() => openEditor(NEW_WORKOUT)}>
+          <button type="button" className="btn primary" onClick={() => openEditor(NEW_WORKOUT)}>
             Nueva sesión
           </button>
         </div>
@@ -74,6 +76,10 @@ export default function LibraryView() {
           }}
         />
       </div>
+      <PlanCard />
+      <div className="sectionhead">
+        <h2>Mis sesiones</h2>
+      </div>
       {importMsg && (
         <div className={importMsg.error ? 'msg error' : 'msg'} role="status">
           <p style={{ margin: '0 0 4px' }}>
@@ -86,7 +92,7 @@ export default function LibraryView() {
           </ul>
         </div>
       )}
-      <div className="list">
+      <div className={custom.length ? 'card-grid' : 'list'}>
         {custom.length ? (
           custom.map((w) => (
             <WorkoutCard
@@ -120,7 +126,7 @@ export default function LibraryView() {
       <div className="sectionhead">
         <h2>Biblioteca</h2>
       </div>
-      <div className="list">
+      <div className="card-grid">
         {BUILTIN_WORKOUTS.map((w) => (
           <WorkoutCard
             key={w.id}

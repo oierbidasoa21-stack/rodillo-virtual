@@ -69,3 +69,8 @@ Se aplica a toda la app por partes, un PR por grupo de pantallas (inicio y naveg
   - La franja de zonas pasa dentro de la tarjeta de Ajustes → Zonas de pulso.
   - La PWA guarda también los `.jpg` para que la escena de Inicio salga sin conexión.
   - Manual: navegación, Inicio y Rodar, con las capturas de `t11-capturas-manual.mjs` (sin movimiento) y la nueva `37-rodar.png`.
+- **PR 2** (2026-12-09): Sesiones, editor y plan.
+  - Cabecera de sección (`page-head`, reutilizable): título, una línea y las acciones principales («Nueva sesión» como botón principal e «Importar .zwo»).
+  - Mis sesiones y la Biblioteca en cuadrícula de dos columnas (`card-grid`), con tarjetas que se elevan al pasar el ratón, la duración en una cápsula y la descripción en dos líneas como mucho.
+  - Plan: días con fondo propio y el de hoy con el acento suave. Editor: filas, controles y repeticiones con los tokens (la repetición, con borde discontinuo en el acento).
+  - Manual: texto de Sesiones y capturas `01-sesiones` y `06-editor`.

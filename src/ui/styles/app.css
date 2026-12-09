@@ -199,6 +199,7 @@ th {
 input[type='number'],
 input[type='text'],
 input[type='password'],
+textarea,
 select {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -644,13 +645,15 @@ tr.clickable:hover td {
   display: grid;
   grid-template-columns: 96px 1fr auto;
   align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
 }
 .plan-days li.today {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: var(--accent-soft);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 .plan-days li.past {
