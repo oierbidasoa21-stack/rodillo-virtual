@@ -10,7 +10,7 @@
   align-items: center;
   gap: 4px;
   padding: 6px 12px;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   font-weight: 700;
   font-size: 14px;
   border: 2px solid var(--accent);
@@ -29,7 +29,7 @@
 .hud-grade {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 10px 12px;
   display: flex;
   flex-wrap: wrap;
@@ -203,9 +203,19 @@
   position: relative;
   height: min(560px, calc(100vh - 330px));
   min-height: 380px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   overflow: hidden;
   background: #cfe3f2;
+  box-shadow: var(--shadow-2);
+}
+/* Darkens the top of the scene so the HUD reads over a bright sky. */
+.world-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 190px;
+  background: linear-gradient(rgba(5, 10, 20, 0.45), transparent);
+  pointer-events: none;
 }
 .world-canvas {
   position: absolute !important;
@@ -213,6 +223,7 @@
 }
 .world-loading {
   position: absolute;
+  z-index: 1;
   inset: 0;
   display: grid;
   place-items: center;
@@ -225,6 +236,7 @@
   top: 10px;
   left: 10px;
   right: 10px;
+  z-index: 1;
   pointer-events: none;
 }
 .world-hud .hud {
@@ -232,9 +244,19 @@
   gap: 6px;
 }
 .world-hud .hud-cell {
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: blur(4px);
+  background: rgba(8, 13, 24, 0.58);
+  backdrop-filter: blur(10px);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f2f5fb;
   padding: 6px 10px;
+}
+.world-hud .hud-cell .hud-l,
+.world-hud .hud-cell .hud-u,
+.world-hud .hud-none {
+  color: rgba(242, 245, 251, 0.72);
+}
+.world-hud .hud-grade {
+  box-shadow: var(--shadow-2);
 }
 .world-hud .hud-v {
   font-size: 26px;
@@ -309,6 +331,7 @@
 /* Credit for the real landscape tiles, required by their licences. */
 .world-attribution {
   position: absolute;
+  z-index: 1;
   right: 8px;
   bottom: 6px;
   margin: 0;
@@ -336,7 +359,16 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 8px 0;
+  width: fit-content;
+  margin: 2px auto;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.gears .gear-btn {
+  border-radius: var(--r-pill);
 }
 .gear-btn {
   min-width: 64px;

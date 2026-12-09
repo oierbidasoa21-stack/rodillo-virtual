@@ -88,3 +88,8 @@ Se aplica a toda la app por partes, un PR por grupo de pantallas (inicio y naveg
   - Las tres tarjetas de sensor en fila (`card-grid-3`), cada una con su icono (el mismo de la barra) en una insignia; conectado, el borde y la insignia pasan a verde. La etiqueta SIMULADO, debajo del título.
   - `t11-capturas-manual.mjs` oculta la barra superior fija en las capturas de un elemento, que si no tapaba la parte de arriba de las tarjetas altas.
   - Manual: texto de Sensores y Ajustes, capturas `02`–`05`.
+- **PR 6** (2026-12-09): player y vista de carrera.
+  - Vista 3D: escena con el radio grande y sombra, un degradado oscuro arriba para que el HUD se lea sobre un cielo claro, y el HUD en recuadros de cristal oscuro (desenfoque y texto claro), igual con tema claro u oscuro.
+  - Marchas virtuales en una cápsula con botones redondos, más juntas para que el player quepa en 1280×900.
+  - Player: tarjeta de zona con sombra, botones de abajo más marcados y radios con los tokens; el contador de pulso desenfoca el fondo.
+  - Manual: texto del HUD y capturas `07-player`, `08-contador` y `11-ruta-3d`.

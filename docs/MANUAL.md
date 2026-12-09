@@ -361,7 +361,7 @@ Al rodar, la ruta se ve en 3D si el navegador tiene WebGL (Chrome lo tiene):
 
 - la carretera sale de la altimetría y sigue las curvas de forma suave;
 - hay paisaje (bosque, montañas, cielo con nubes), público que anima, quitamiedos y un ciclista seguido por la cámara, sobre una bici de carretera detallada (cuadro, manillar de carretera con manetas, transmisión y ruedas de 700×32). El ciclista lleva casco, gafas, maillot y culote propios (sin marcas), guantes y zapatillas. Pedalea con tu cadencia, con el tobillo acompañando la pedalada (sin sensor de cadencia, las piernas giran a un ritmo natural, solo en el dibujo), se inclina en las curvas y en las subidas se yergue y pone las manos arriba del manillar;
-- encima va el **HUD** con pendiente, velocidad, potencia, pulso, cadencia, distancia, lo que queda, desnivel y tiempo;
+- encima va el **HUD**, en recuadros de cristal oscuro sobre la escena, con pendiente, velocidad, potencia, pulso, cadencia, distancia, lo que queda, desnivel y tiempo;
 - debajo, el **perfil** con los próximos 500 m resaltados y el **recorrido** (minimapa sin mapa de fondo, funciona sin conexión).
 
 El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **Vista 2D** vuelve a la vista plana. **Pantalla completa** (o **F**) funciona igual que en el player. La parte 3D se descarga la primera vez y después funciona sin conexión.
