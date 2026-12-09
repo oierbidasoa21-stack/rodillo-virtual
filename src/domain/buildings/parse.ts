@@ -148,7 +148,7 @@ function valueOf(v: unknown, depth = 0): number | null {
 }
 
 /** A use code from a string or an INSPIRE link (`{ '@href': '…/industrial', '@title' }`). */
-function useCode(v: unknown): string {
+function codeOf(v: unknown): string {
   if (typeof v === 'string') return v;
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
@@ -169,7 +169,7 @@ function buildingUseOf(v: unknown): BuildingUse | null {
     const o = (
       outer.CurrentUse && typeof outer.CurrentUse === 'object' ? outer.CurrentUse : outer
     ) as Record<string, unknown>;
-    const use = normaliseUse(useCode(o.currentUse ?? o.code ?? o.value));
+    const use = normaliseUse(codeOf(o.currentUse ?? o.code ?? o.value));
     const pct = num(o.percentage) ?? 0;
     if (use && (!best || pct > best.pct)) best = { use, pct };
   }
@@ -191,7 +191,7 @@ const GEOJSON_FIELDS: Partial<
   // Navarra's height is always its floors × 3 m (all 837 buildings of Bera, checked on
   // 2026-12-09), not a measurement: only the floors count. Ruins and demolished ones out.
   navarra: (p) =>
-    /ruin|demolished|projected/.test(useCode(conditionOf(p.conditionOfConstruction)))
+    /ruin|demolished|projected/.test(codeOf(conditionOf(p.conditionOfConstruction)))
       ? null
       : {
           heightM: null,
