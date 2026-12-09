@@ -1,72 +1,126 @@
-/* Colour and type tokens. Light by default; dark follows the system unless
-   a theme is forced with data-theme on <html>. */
+/* Design system (T23): sober neutrals, one accent colour, zone colours that work as
+   data but sit quietly with the rest, a type scale, spacing, radii and soft shadows.
+   Light by default; dark follows the system unless forced with data-theme on <html>.
+   The accent has two proposals (data-palette on <html>): «slate» (blue, the default)
+   and «teal», for the user to choose. */
 :root {
-  --bg: #f2f4f7;
+  /* Neutrals */
+  --bg: #f5f6f8;
   --surface: #ffffff;
-  --ink: #16202b;
-  --muted: #5b6977;
-  --line: #d8dee5;
-  --accent: #1f5fd1;
+  --surface-2: #f0f2f5;
+  --ink: #141a22;
+  --muted: #667180;
+  --line: #e2e6eb;
+  /* Accent (slate blue) */
+  --accent: #3461c9;
   --accent-ink: #ffffff;
-  --z1: #6b8fb5;
-  --z2: #2b9888;
-  --z3: #c2aa1a;
-  --z4: #e07b1f;
-  --z5: #d6461e;
-  --z6: #ad1650;
-  --ok: #22865a;
-  --warn: #c0661a;
-  --bad: #c23030;
+  --accent-soft: #e8eefb;
+  /* Zones Z1–Z6: functional, a little less saturated, always told apart */
+  --z1: #7f9bbb;
+  --z2: #3f9a88;
+  --z3: #cdb03f;
+  --z4: #df8738;
+  --z5: #d4583c;
+  --z6: #a83866;
+  /* States */
+  --ok: #2f8a5f;
+  --warn: #b8691f;
+  --bad: #c03a3a;
   /* Fitness chart series (validated for colour-blind separation). */
-  --series-condition: #1f5fd1;
-  --series-fatigue: #c0661a;
+  --series-condition: #3461c9;
+  --series-fatigue: #b8691f;
+  /* Type: Barlow for text and headings, Barlow Condensed for the big numbers */
   --f-display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --f-head: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  /* Spacing (4 px grid), radii and shadows */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 6%);
+  --shadow-2: 0 4px 12px rgb(16 24 40 / 8%);
   color-scheme: light;
+}
+
+:root[data-palette='teal'] {
+  --accent: #127a70;
+  --accent-soft: #e3f2ef;
+  --series-condition: #127a70;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0f151c;
-    --surface: #18212b;
-    --ink: #e7ecf1;
-    --muted: #93a1b0;
-    --line: #2a3643;
-    --accent: #6f9fff;
+    --bg: #0e1217;
+    --surface: #151a21;
+    --surface-2: #1b2129;
+    --ink: #e6ebf0;
+    --muted: #8d99a6;
+    --line: #262e38;
+    --accent: #7ea2f2;
     --accent-ink: #0b1220;
-    --z1: #84a7ce;
-    --z2: #38b6a4;
-    --z3: #d4bf38;
-    --z4: #f08f37;
-    --z5: #f0623a;
-    --z6: #de3f78;
-    --ok: #41b57e;
-    --warn: #e58b3c;
-    --bad: #ec5a5a;
-    --series-condition: #5b8cf0;
-    --series-fatigue: #d27a30;
+    --accent-soft: #1c2740;
+    --z1: #8ea8c6;
+    --z2: #4fb3a0;
+    --z3: #d6bd52;
+    --z4: #ec9649;
+    --z5: #e56b4f;
+    --z6: #c95283;
+    --ok: #4fb383;
+    --warn: #e09447;
+    --bad: #e76464;
+    --series-condition: #7ea2f2;
+    --series-fatigue: #e09447;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 30%);
+    --shadow-2: 0 4px 14px rgb(0 0 0 / 35%);
     color-scheme: dark;
+  }
+  :root[data-palette='teal']:not([data-theme='light']) {
+    --accent: #4cc2b2;
+    --accent-soft: #15302d;
+    --series-condition: #4cc2b2;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #0f151c;
-  --surface: #18212b;
-  --ink: #e7ecf1;
-  --muted: #93a1b0;
-  --line: #2a3643;
-  --accent: #6f9fff;
+  --bg: #0e1217;
+  --surface: #151a21;
+  --surface-2: #1b2129;
+  --ink: #e6ebf0;
+  --muted: #8d99a6;
+  --line: #262e38;
+  --accent: #7ea2f2;
   --accent-ink: #0b1220;
-  --z1: #84a7ce;
-  --z2: #38b6a4;
-  --z3: #d4bf38;
-  --z4: #f08f37;
-  --z5: #f0623a;
-  --z6: #de3f78;
-  --ok: #41b57e;
-  --warn: #e58b3c;
-  --bad: #ec5a5a;
-  --series-condition: #5b8cf0;
-  --series-fatigue: #d27a30;
+  --accent-soft: #1c2740;
+  --z1: #8ea8c6;
+  --z2: #4fb3a0;
+  --z3: #d6bd52;
+  --z4: #ec9649;
+  --z5: #e56b4f;
+  --z6: #c95283;
+  --ok: #4fb383;
+  --warn: #e09447;
+  --bad: #e76464;
+  --series-condition: #7ea2f2;
+  --series-fatigue: #e09447;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-2: 0 4px 14px rgb(0 0 0 / 35%);
   color-scheme: dark;
+}
+:root[data-theme='dark'][data-palette='teal'] {
+  --accent: #4cc2b2;
+  --accent-soft: #15302d;
+  --series-condition: #4cc2b2;
 }
