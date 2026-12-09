@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-09 (Fase 8 con rodillo simulado)._
+_Última actualización: 2026-12-09 (T23, rediseño «tipo juego», terminado)._
 
 **Forma de trabajar:** en automático, sin pedir aprobación. El coordinador (Claude en la nube) reparte las tareas al agente de cambios, que trabaja con una rama y un PR por issue; el coordinador revisa y fusiona con _squash_. Desde la Fase 13 nadie sube directo a `main`. **Solo ordenador**: no hay móvil.
 
@@ -31,6 +31,7 @@ Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.gi
 | Supabase        | Datos en Supabase: copia sincronizada en el proyecto del usuario (RLS en todas las tablas), enlace mágico, cola sin conexión                                         | ✅ Cerrada (2026-11-29) · falta que el usuario entre con su correo y cierre el registro              |
 | 12              | Paisaje real, nivel 3: ortofoto, relieve fino y edificios oficiales de España y Francia junto a la carretera, unidos en la frontera, con fachadas según el uso       | ✅ Cerrada (2026-12-09) · comprobada en GitHub Pages; falta la prueba con el GPX del usuario         |
 | T19             | Seguridad complementaria: revisión, límites al importar, copia cifrada, recordatorio de copia y trampas en Supabase (solo el mecanismo)                              | ✅ Cerrada (2026-12-09) · comprobada en GitHub Pages; falta que el usuario ponga y pruebe su señuelo |
+| T23             | Rediseño «tipo juego»: barra superior fija, menú principal con escena 3D y tarjetas, sección Rodar, oscuro por defecto y todas las pantallas con los nuevos tokens   | ✅ Hecha (2026-12-09) · capturas finales para el usuario en `pruebas/capturas/t23-final-*.png`       |
 | ~~9 (antigua)~~ | ~~Pruebas en móvil~~                                                                                                                                                 | ❌ Descartada (solo ordenador)                                                                       |
 
 GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**, con las pruebas que faltan. Los milestones de las fases 9, 13, 14, 15a, 15b, Datos en Supabase y Tareas sueltas los crea el workflow `Milestones`, que coloca cada issue según su etiqueta `fase-*`. Las tareas pendientes están como **issues** dentro de su milestone.
@@ -47,7 +48,7 @@ GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**
 - Vista 3D al rodar (carretera desde la altimetría, terreno, árboles, un ciclista detallado sobre una bici de carretera de 700×32 y cámara) con el HUD encima, y **Demo 3D** sin sensores en Rutas.
 - **Crear una ruta en el mapa**: puntos sobre un mapa de calles, recorrido por carreteras con BRouter (aviso antes), altitud del relieve real y guardada como una ruta importada.
 - **Paisaje real** en rutas GPX: relieve y foto de satélite de la zona en la vista 3D, a petición (aviso de privacidad), sin conexión una vez bajado y con atribución. Encima, lo que tiene **OpenStreetMap**: edificios con su altura (o aproximada), árboles solo en los bosques del mapa, lagos, ríos y carreteras de alrededor.
-- Pestaña **Inicio**: próxima sesión del plan, semana y forma. Pulso máximo por sesión o bloque con aviso inmediato. Descarga del TCX al guardar y botón para subirlo a Strava. Calidad del 3D en Ajustes.
+- **Inicio** «tipo juego» (T23): escena 3D, «Empezar a rodar», sesión libre y tarjetas de workout, ruta y semana; barra superior fija con las secciones e iconos de sensores; tema oscuro por defecto. Pulso máximo por sesión o bloque con aviso inmediato. Descarga del TCX al guardar y botón para subirlo a Strava. Calidad del 3D en Ajustes.
 - **FIT** (por defecto) o TCX de cada sesión, para Strava, Garmin Connect o el entrenador. **¿Cómo de duro ha sido?** (1–10) al terminar. **Test de umbral 30′** y **sugerencias de zonas** en Ajustes, que nunca se aplican solas.
 - **Cuenta y sincronización** (Ajustes): con el enlace mágico al correo, los datos se copian en el proyecto de Supabase del usuario y se recuperan en otro ordenador; sin sesión o sin conexión, todo sigue en el navegador.
 - Grabación segundo a segundo de cada sesión; «Sesión sin terminar» para retomar o guardar lo que se cerró a medias; detalle en el historial con gráficas, exportar TCX y borrar; importar y exportar `.zwo`.

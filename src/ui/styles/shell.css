@@ -6,6 +6,10 @@
 body {
   background: var(--bg);
 }
+/* Whatever scrolls into view (a link, a focused field, a screenshot) stops below the bar. */
+html {
+  scroll-padding-top: calc(var(--topbar-h) + var(--sp-3));
+}
 
 /* Top bar */
 .topbar {
