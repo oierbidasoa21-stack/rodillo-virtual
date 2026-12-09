@@ -2,13 +2,15 @@
  * Largest size accepted for each kind of file the app imports (T19). The check runs on
  * the file's size before reading it, so a huge or wrong file never hangs the tab.
  */
-export type ImportKind = 'backup' | 'gpx' | 'zwo' | 'plan' | 'athlete';
+export type ImportKind = 'backup' | 'backupEncrypted' | 'gpx' | 'zwo' | 'plan' | 'athlete';
 
 const MB = 1024 * 1024;
 
 export const IMPORT_LIMIT_BYTES: Record<ImportKind, number> = {
   // Recordings take about 400 KB per hour: 200 hours of riding fit with room to spare.
   backup: 200 * MB,
+  // The same backup encrypted, in base64: a third more.
+  backupEncrypted: 270 * MB,
   // A 300 km route with a point every second is about 5 MB.
   gpx: 20 * MB,
   // A real .zwo is a few KB.
@@ -21,6 +23,7 @@ export const IMPORT_LIMIT_BYTES: Record<ImportKind, number> = {
 
 const LABEL: Record<ImportKind, string> = {
   backup: 'una copia de seguridad',
+  backupEncrypted: 'una copia de seguridad cifrada',
   gpx: 'un GPX',
   zwo: 'un .zwo',
   plan: 'un plan',

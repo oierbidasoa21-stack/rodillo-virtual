@@ -30,6 +30,14 @@ describe('import size limits', () => {
     expect(checkImportSize('athlete', 2 * 1024)).toBeNull();
   });
 
+  it('gives the encrypted backup a third more room: the same data in base64', () => {
+    expect(IMPORT_LIMIT_BYTES.backupEncrypted).toBe(270 * MB);
+    expect(checkImportSize('backupEncrypted', 260 * MB)).toBeNull();
+    expect(checkImportSize('backupEncrypted', 271 * MB)).toMatch(
+      /copia de seguridad cifrada es 270 MB/,
+    );
+  });
+
   it('formats sizes in Spanish', () => {
     expect(formatBytes(200 * MB)).toBe('200 MB');
     expect(formatBytes(1.5 * MB)).toBe('1,5 MB');
