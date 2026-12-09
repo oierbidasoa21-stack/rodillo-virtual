@@ -5,7 +5,7 @@ Marca `[x]` al completar cada tarea.
 
 Los criterios de «hecho» se comprueban en el **ordenador (Chrome en Windows)**, con la web publicada. La app es solo para ordenador: no hay fase de móvil.
 
-**Fase actual: T19 (seguridad complementaria, #66), pasos 3–6.** Plan en `docs/contexto/fases/t19-seguridad-complementaria.md`; los pasos 1 y 2 están hechos. La Fase 12 (paisaje real, nivel 3 con datos públicos de España y Francia) se cerró el 2026-12-09.
+**Fase actual: ninguna. Todo el orden de ejecución está hecho:** T19 (seguridad complementaria, #66) se cerró el 2026-12-09, igual que la Fase 12. Queda en espera la Fase 8 (rodillo inteligente FTMS), que empieza cuando llegue el rodillo, y las pruebas del usuario con su equipo y sus datos (ver `docs/contexto/pendientes/`).
 
 **Orden de ejecución:** 9 → 13 → 14 → 15a → 10 → T14 → 11 → 12 → 15b → Datos en Supabase → T13 → T19. Los números no cambian; la 8 entra cuando llegue el rodillo inteligente. Las tareas Tn y el porqué del orden están en `docs/contexto/pendientes/PENDIENTES.md` (T2).
 
@@ -244,7 +244,7 @@ Issues #64–#66 (etiqueta `tareas-sueltas`).
 
 - [x] T14 · Crear una ruta eligiendo puntos en un mapa (hecha el 2026-11-28)
 - [x] T13 · Ciclista realista: modelo 3D propio generado en código (hecha el 2026-11-29)
-- [ ] T19 · Seguridad complementaria: copia cifrada, recordatorio de copia, límites al importar y señuelos (lo último de todo; necesita los datos en Supabase)
+- [x] T19 · Seguridad complementaria: revisión, límites al importar, copia cifrada, recordatorio de copia y trampas en Supabase (hecha el 2026-12-09; falta que el usuario ponga su señuelo y lo pruebe una vez)
 
 ## En espera o en estudio (sin número)
 

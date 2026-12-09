@@ -422,7 +422,7 @@ Sobre la limitación «Chrome pide elegir el sensor una vez por sesión»:
 
 ### T19 · Seguridad complementaria (al final de todo)
 
-**Estado (2026-12-09): pasos 1–5 hechos** (el 5, trampas en Supabase, con su guía `pendientes/pasos-usuario-t19.md`); falta el cierre (paso 6). **Plan (2026-11-29) en `fases/t19-seguridad-complementaria.md`** (revisión, límites al importar, copia cifrada, recordatorio y trampas en Supabase; 6 PR). Nada del usuario en el repo: los tokens y el nombre de la tabla señuelo los pone él en su proyecto.
+**Estado (2026-12-09): hecha y cerrada** en #150, #153 y #171–#173, más el cierre; pasos 2–4 comprobados contra GitHub Pages. Solo falta lo del usuario: poner su señuelo en su proyecto de Supabase y probarlo una vez (guía `pendientes/pasos-usuario-t19.md`). **Plan (2026-11-29) en `fases/t19-seguridad-complementaria.md`** (revisión, límites al importar, copia cifrada, recordatorio y trampas en Supabase; 6 PR). Nada del usuario en el repo: los tokens y el nombre de la tabla señuelo los pone él en su proyecto.
 
 Decisión del usuario (2026-11-28): las ideas de seguridad del punto 5 del estudio se hacen **después de terminar con todo**, como algo complementario y pensado para empresa:
 
@@ -465,6 +465,13 @@ Sustituye a las Photorealistic 3D Tiles de Google (bloqueadas en el EEE, ver T15
 Antes del plan, el agente comprueba para cada servicio: CORS desde Pages, límites de uso, licencia y atribución, y tamaño de descarga por ruta. Prueba de 2026-12-03 (coordinador): la ortofoto PNOA (WMTS del IGN, `GoogleMapsCompatible`) se descarga bien y se ve mucho más nítida que Sentinel-2 en la misma zona; el CORS desde una web no está comprobado.
 
 Inconvenientes frente a las 3D Tiles de Google: los edificios no llevan la foto real de su fachada, los árboles son genéricos, solo funciona en España y Francia, y las descargas por ruta serán más grandes.
+
+### T22 · Ortofoto en ángulos rasantes (a la espera del usuario)
+
+**Estado (2026-12-09): apuntada, sin empezar.** Desde la cámara de persecución, a 2–3 m del suelo, la ortofoto de las laderas se ve con ondas azul verdosas, como si fuera agua (prueba del coordinador en Bera). No es un desfase: desde arriba cae en su sitio (#175). Es el filtrado de la textura en ángulos muy rasantes, y en Chrome sin pantalla (SwiftShader) el anisótropo apenas actúa.
+
+- **Primero**, que el usuario lo mire en su Chrome con GPU en Windows, con una ruta suya por España o Francia.
+- **Si allí también queda feo**: fundir la ortofoto con la foto de satélite de siempre según el ángulo de visión (o la distancia), en el shader de la ortofoto, para que en rasante mande la foto de menos detalle. Se decide entonces el umbral, viéndolo en su GPU.
 
 ### T10 · Pasar las tareas a issues de GitHub (después)
 
