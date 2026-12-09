@@ -521,6 +521,17 @@ Si marcas **Cifrar con contraseña**, la copia se guarda cifrada: sin la contras
 - Se cifra en tu navegador (AES-GCM de 256 bits, con la clave sacada de la contraseña con PBKDF2 y 600 000 vueltas). Puede tardar un momento en cifrar o abrir.
 - Las copias sin cifrar siguen funcionando igual.
 
+#### Recordatorio de copia
+
+Si tienes sesiones en el historial y llevas **30 días sin exportar una copia** (ni sincronizar con tu cuenta de Supabase), la app te lo recuerda con un aviso en **Inicio** y en **Ajustes → Copia de seguridad**:
+
+![Recordatorio de copia en Inicio](manual/34-recordatorio-copia.png)
+
+- **Exportar ahora** (en Inicio) te lleva a la copia de seguridad, en Ajustes.
+- **Ahora no** lo esconde **7 días**; si para entonces sigues sin copia, vuelve.
+- Al exportar una copia (cifrada o no) desaparece, y no vuelve hasta que pasen otros 30 días. Si sincronizas con Supabase, también cuenta como copia.
+- Con el historial vacío no sale: no hay nada que perder.
+
 Sirve para pasar tus datos a otro ordenador o recuperarlos. **El paisaje real no va en la copia** (son imágenes que se pueden volver a bajar): en el otro ordenador, vuelve a pulsar **Descargar paisaje real** en cada ruta. La copia lleva datos personales (peso, zonas y entrenamientos): guárdala en un sitio tuyo, nunca en el repositorio.
 
 ### Tamaño máximo de lo que importas

@@ -118,6 +118,7 @@ Un PR por paso, cada uno desde `main` y sin encadenar (`refs #66`, y el último 
 - **1** (#150): revisión de seguridad y sus arreglos pequeños; regla de ESLint contra el HTML inyectado.
 - **2** (#153): límites de tamaño al importar, antes de leer el archivo.
 - **3** (2026-12-09): copia cifrada con contraseña. `src/storage/encryptedBackup.ts` con WebCrypto: PBKDF2-SHA-256 de 600 000 iteraciones, sal de 16 bytes, AES-GCM de 256 bits con IV de 12 bytes y un sobre JSON. Contraseña de al menos 8 caracteres, escrita dos veces, que se borra del formulario al exportar y no se guarda en ningún sitio. Al importar, la app reconoce el sobre y pide la contraseña; una mal escrita y un archivo manipulado dan el mismo mensaje (GCM no los distingue). Límite de importación de 270 MB para la cifrada; la normal sigue en 200 MB. Probado en el navegador con `pruebas/scripts/t19-copia-cifrada.mjs`.
+- **4** (2026-12-09): recordatorio de copia. Función pura `src/domain/backupReminder.ts` (sale con sesiones en el historial y sin copia exportada ni sincronización correcta en 30 días; «Ahora no» lo esconde 7 días) y aviso `src/ui/BackupReminder.tsx` en Inicio y en Ajustes → Copia de seguridad. Dos campos opcionales en los ajustes (`lastBackupExportMs`, `backupReminderSnoozedUntilMs`), sin subir la versión de Dexie. Exportar, cifrada o no, apunta la fecha. Probado en el navegador con `pruebas/scripts/t19-recordatorio.mjs`.
 
 ## Criterios
 

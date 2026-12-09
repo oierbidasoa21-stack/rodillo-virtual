@@ -28,6 +28,10 @@ export interface AppSettings {
    * a slightly different proposal from the same test.
    */
   handledZoneSuggestion: string | null;
+  /** When the last backup was exported (T19), for the reminder; null if never. */
+  lastBackupExportMs: number | null;
+  /** «Ahora no» on the backup reminder hides it until then (T19). */
+  backupReminderSnoozedUntilMs: number | null;
 }
 
 function exampleAthlete(): AthleteConfig {
@@ -48,8 +52,12 @@ export function defaultSettings(): AppSettings {
     graphicsQuality: 'high',
     downloadOnSave: true,
     handledZoneSuggestion: null,
+    lastBackupExportMs: null,
+    backupReminderSnoozedUntilMs: null,
   };
 }
+
+const finiteOrNull = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 const finite = (v: unknown, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? v : fallback;
@@ -96,5 +104,8 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
       typeof stored.downloadOnSave === 'boolean' ? stored.downloadOnSave : defaults.downloadOnSave,
     handledZoneSuggestion:
       typeof stored.handledZoneSuggestion === 'string' ? stored.handledZoneSuggestion : null,
+    // Older settings simply do not have these (no Dexie version needed).
+    lastBackupExportMs: finiteOrNull(stored.lastBackupExportMs),
+    backupReminderSnoozedUntilMs: finiteOrNull(stored.backupReminderSnoozedUntilMs),
   };
 }

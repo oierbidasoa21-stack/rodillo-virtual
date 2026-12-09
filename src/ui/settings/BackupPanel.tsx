@@ -17,7 +17,9 @@ import {
 } from '../../storage/encryptedBackup';
 import { storage } from '../../storage/repositories';
 import { loadAll } from '../../store/loadAll';
+import { useSettingsStore } from '../../store/settingsStore';
 import { useUiStore } from '../../store/uiStore';
+import BackupReminder from '../BackupReminder';
 import ConfirmButton from '../ConfirmButton';
 import { downloadJson, readJsonFile } from '../download';
 
@@ -41,6 +43,7 @@ export default function BackupPanel() {
   const [unlockWith, setUnlockWith] = useState('');
   const [busy, setBusy] = useState(false);
   const showToast = useUiStore((s) => s.showToast);
+  const updateSettings = useSettingsStore((s) => s.update);
 
   const passwordProblem = !encrypt
     ? null
@@ -53,17 +56,22 @@ export default function BackupPanel() {
   const exportAll = async () => {
     const now = Date.now();
     const backup = await exportBackup(storage, now);
-    if (!encrypt) return downloadJson(backupFileName(now), backup);
-    if (passwordProblem) return;
-    setBusy(true);
-    try {
-      downloadJson(encryptedFileName(backupFileName(now)), await encryptBackup(backup, password));
-      setPassword('');
-      setRepeat('');
-      showToast('Copia cifrada exportada');
-    } finally {
-      setBusy(false);
+    if (!encrypt) {
+      downloadJson(backupFileName(now), backup);
+    } else {
+      if (passwordProblem) return;
+      setBusy(true);
+      try {
+        downloadJson(encryptedFileName(backupFileName(now)), await encryptBackup(backup, password));
+        setPassword('');
+        setRepeat('');
+        showToast('Copia cifrada exportada');
+      } finally {
+        setBusy(false);
+      }
     }
+    // For the reminder (T19): a backup was just made.
+    await updateSettings({ lastBackupExportMs: now });
   };
 
   const accept = (json: unknown) => {
@@ -116,6 +124,7 @@ export default function BackupPanel() {
 
   return (
     <>
+      <BackupReminder where="settings" />
       <div className="field">
         <label htmlFor="backup-encrypt">Cifrar con contraseña</label>
         <input
