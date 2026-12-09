@@ -42,51 +42,6 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-header.top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-header.top h1 {
-  font-size: var(--fs-2xl);
-  line-height: 1.1;
-}
-header.top p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-nav.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 16px;
-}
-nav.tabs button {
-  background: none;
-  border: 0;
-  padding: var(--sp-3) var(--sp-3);
-  font-family: var(--f-head);
-  font-size: var(--fs-md);
-  font-weight: 500;
-  color: var(--muted);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  transition: color 0.15s;
-}
-nav.tabs button:hover {
-  color: var(--ink);
-}
-nav.tabs button[aria-selected='true'] {
-  color: var(--ink);
-  font-weight: 600;
-  border-color: var(--accent);
-}
-
 .zonestrip {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -776,77 +731,6 @@ a.btn {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-}
-
-/* Home panel */
-.home-next {
-  grid-column: 1 / -1;
-}
-.home-next-what {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.home-next-what b {
-  font-family: var(--f-display);
-  font-size: 26px;
-  line-height: 1.1;
-}
-.home-next .btn.primary,
-.home-next .row1 > .btn:not(.ghost) {
-  padding: 12px 22px;
-  font-size: 17px;
-}
-.home-rest {
-  font-weight: 600;
-}
-.week-days {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-}
-.week-days li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.week-bar {
-  width: 100%;
-  height: 64px;
-  display: flex;
-  align-items: flex-end;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.week-bar i {
-  width: 100%;
-  background: var(--accent);
-}
-.week-days li.future .week-bar {
-  border-style: dashed;
-}
-.week-letter {
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 600;
-}
-.week-days li.today .week-letter {
-  color: var(--accent);
-}
-@media (max-width: 860px) {
-  .home {
-    grid-template-columns: 1fr;
-  }
-}
-.home .fitness-tiles b {
-  font-size: 26px;
-  white-space: nowrap;
 }
 
 /* Real landscape of a GPX route (phase 10) */

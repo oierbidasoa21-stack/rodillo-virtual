@@ -68,6 +68,8 @@ async function seedHistory(page) {
 
 export default async function run(page) {
   await page.setViewportSize({ width: 1280, height: 900 });
+  // Without the section fade-in (T23): the screenshots show each screen at rest.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install();
   await page.reload();
   await page.clock.runFor(1_500);
@@ -155,6 +157,11 @@ export default async function run(page) {
   await tab(page, 'Inicio').click();
   await page.clock.runFor(500);
   await shot(page, '15-inicio');
+
+  // 9 · Rodar (T23): las formas de empezar
+  await tab(page, 'Rodar').click();
+  await page.clock.runFor(500);
+  await shot(page, '37-rodar');
 
   return { seeded };
 }

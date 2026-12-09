@@ -357,37 +357,39 @@ Qué hay en cada carpeta y para qué sirve cada archivo. Las rutas son relativas
 
 **Generales**
 
-| Archivo                          | Para qué sirve                                                    |
-| -------------------------------- | ----------------------------------------------------------------- |
-| `App.tsx`                        | Pestañas y qué pantalla se ve (reproductor, ruta, demo, editor…). |
-| `Tabs.tsx`                       | Barra de pestañas.                                                |
-| `Toast.tsx`                      | Mensajes breves.                                                  |
-| `ConfirmButton.tsx`              | Botón que pide una segunda pulsación para acciones que borran.    |
-| `BackupReminder.tsx`             | Recordatorio de copia de seguridad (T19), en Inicio y en Ajustes. |
-| `NumberInput.tsx`                | Campo numérico con límites.                                       |
-| `WorkoutProfile.tsx`             | Perfil de bloques de una sesión, coloreado por zona.              |
-| `ZoneStrip.tsx`                  | Franja con las zonas de pulso.                                    |
-| `format.ts`                      | Formato de tiempos, minutos y zonas.                              |
-| `download.ts`                    | Descargar archivos (TCX, .zwo, copia de seguridad, informe).      |
-| `zoneStyle.ts`, `targetStyle.ts` | Colores por zona y por tipo de objetivo.                          |
+| Archivo                          | Para qué sirve                                                                           |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `App.tsx`                        | Pestañas y qué pantalla se ve (reproductor, ruta, demo, editor…).                        |
+| `TopBar.tsx`                     | Barra superior fija (T23): marca, secciones, iconos de los sensores, Sensores y Ajustes. |
+| `icons.tsx`                      | Iconos propios en SVG, monocromo (pulso, velocidad, rodillo, ajustes…).                  |
+| `Toast.tsx`                      | Mensajes breves.                                                                         |
+| `ConfirmButton.tsx`              | Botón que pide una segunda pulsación para acciones que borran.                           |
+| `BackupReminder.tsx`             | Recordatorio de copia de seguridad (T19), en Inicio y en Ajustes.                        |
+| `NumberInput.tsx`                | Campo numérico con límites.                                                              |
+| `WorkoutProfile.tsx`             | Perfil de bloques de una sesión, coloreado por zona.                                     |
+| `ZoneStrip.tsx`                  | Franja con las zonas de pulso (en Ajustes → Zonas de pulso).                             |
+| `format.ts`                      | Formato de tiempos, minutos y zonas.                                                     |
+| `download.ts`                    | Descargar archivos (TCX, .zwo, copia de seguridad, informe).                             |
+| `zoneStyle.ts`, `targetStyle.ts` | Colores por zona y por tipo de objetivo.                                                 |
 
 **Pantallas y piezas**
 
 | Carpeta     | Para qué sirve                                                                                                                                                                                                                                                            |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `library/`  | Pestaña Sesiones: `LibraryView` (lista, importar y exportar `.zwo`) y `WorkoutCard` (cada sesión).                                                                                                                                                                        |
+| `home/`     | Inicio como menú principal (T23): escena 3D de la app (`hero.jpg`), «Empezar a rodar» y tarjetas (`HomeTile`) hacia sesión libre, workout, ruta y semana.                                                                                                                 |
+| `library/`  | Sección Sesiones: `LibraryView` (lista, importar y exportar `.zwo`) y `WorkoutCard` (cada sesión).                                                                                                                                                                        |
 | `plan/`     | `PlanCard`: plan del entrenador (copiar informe, instrucciones, importar plan, empezar cada día).                                                                                                                                                                         |
 | `editor/`   | Editor de sesiones: `EditorSheet`, `BlockRow`, `RepeatGroup`, `ItemControls`, `TargetInput`.                                                                                                                                                                              |
 | `player/`   | Reproductor de sesiones: `Player`, métricas en vivo, contador de pulso de 10″, alertas de sensores y resumen final.                                                                                                                                                       |
 | `ramp/`     | Test de rampa: tarjeta para empezarlo y resultado con el FTP estimado.                                                                                                                                                                                                    |
-| `routes/`   | Pestaña Rutas: `RoutesView`, `RouteCard` (cada ruta, importar GPX) , `LandscapeControl` (descargar, completar y borrar el paisaje real de una ruta GPX, con su aviso) y `DemoCard` (demo 3D).                                                                             |
+| `routes/`   | Sección Rutas: `RoutesView`, `RouteCard` (cada ruta, importar GPX) , `LandscapeControl` (descargar, completar y borrar el paisaje real de una ruta GPX, con su aviso) y `DemoCard` (demo 3D).                                                                             |
 | `map/`      | Crear una ruta en el mapa (T14): `MapCanvas` (mapa propio en canvas, sin librerías) y `RouteMapSheet` (puntos, aviso, cálculo con BRouter, perfil y guardar).                                                                                                             |     |
-| `ride/`     | Rodar una ruta: `RideView`, HUD, perfil, minimapa, franja 2D, etiqueta del fantasma, modo y resumen.                                                                                                                                                                      |
+| `ride/`     | Rodar una ruta: `RideView`, HUD, perfil, minimapa, franja 2D, etiqueta del fantasma, modo y resumen., la sección Rodar (`RideHubView`) y las marchas virtuales (`GearControl`).                                                                                           |
 | `world/`    | Vista 3D (Three.js): escena, terreno, horizonte, carretera, árboles, matorrales, público, quitamiedos, cielo, sol, ciclista y, con paisaje real descargado, terreno y horizonte reales con la foto de satélite encima (sin árboles ni rocas inventados). Se carga aparte. |
-| `history/`  | Pestaña Historial: lista, panel de forma, gráficas de condición y fatiga y de carga semanal, y detalle de cada sesión.                                                                                                                                                    |
-| `sensors/`  | Pestaña Sensores: conectar banda y sensor, y sensores simulados para desarrollar.                                                                                                                                                                                         |
-| `settings/` | Pestaña Ajustes: atleta y zonas, rodillo, copia de seguridad y archivo de atleta.                                                                                                                                                                                         |
+| `history/`  | Sección Historial: lista, panel de forma, gráficas de condición y fatiga y de carga semanal, y detalle de cada sesión.                                                                                                                                                    |
+| `sensors/`  | Sección Sensores: conectar banda y sensor, y sensores simulados para desarrollar.                                                                                                                                                                                         |
+| `settings/` | Sección Ajustes: atleta y zonas, rodillo, copia de seguridad y archivo de atleta.                                                                                                                                                                                         |
 | `session/`  | Guardar una sesión al terminar y aviso para retomar una sin terminar.                                                                                                                                                                                                     |
 | `pwa/`      | Registro del service worker y aviso de actualización de la PWA, que espera si hay una sesión en marcha.                                                                                                                                                                   |
-| `hooks/`    | Hooks: reloj del reproductor, grabación, guardado continuo, voz, pantalla siempre encendida, tema, ancho de un elemento…                                                                                                                                                  |
-| `styles/`   | CSS: `tokens.css` (colores de los temas claro y oscuro), `app.css`, `player.css`, `ride.css`, `editor.css`.                                                                                                                                                               |
+| `hooks/`    | Hooks: reloj del reproductor, grabación, guardado continuo, voz, pantalla siempre encendida, tema, ancho de un elemento…, control del rodillo (`useTrainerControl`), sesión libre (`useQuickRide`).                                                                       |
+| `styles/`   | CSS: `tokens.css` (sistema de diseño de T23: neutros, un acento, zonas, tipografía, espaciado, radios, sombras y movimiento; oscuro por defecto y claro), `shell.css` (barra superior, menú principal y transiciones), `app.css`, `player.css`, `ride.css`, `editor.css`. |

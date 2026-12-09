@@ -164,8 +164,8 @@ export default function SettingsView() {
         />
       </div>
       <ZoneSuggestionCard />
-      <ZoneStrip />
       <div className="card">
+        <ZoneStrip />
         <ZonesTable
           key={JSON.stringify(athlete.hrZonesPer10s)}
           zones={athlete.hrZonesPer10s}

@@ -60,3 +60,12 @@ Visto de paso: un efecto de React que devolvía el resultado de `window.scrollTo
 ## Después del visto bueno
 
 Se aplica a toda la app por partes, un PR por grupo de pantallas (inicio y navegación; sesiones y editor; player; rutas y vista de carrera; historial y resumen; sensores y ajustes), con el manual y sus capturas al día. Se termina de llevar cada pantalla al nuevo sistema (tarjetas, botones, tablas, editor, rutas, historial, sensores y ajustes).
+
+## Hecho
+
+- **Aprobado por el usuario el 2026-12-09**, tal cual, con las tres decisiones del agente.
+- **PR 1** (2026-12-09): barra superior, Inicio, Rodar y tokens.
+  - Fuera las tarjetas antiguas de Inicio (próxima sesión, semana y forma: su información está en la tarjeta Workout, en Mi semana y en el Historial), la cabecera, las pestañas, las píldoras de sensores y su CSS.
+  - La franja de zonas pasa dentro de la tarjeta de Ajustes → Zonas de pulso.
+  - La PWA guarda también los `.jpg` para que la escena de Inicio salga sin conexión.
+  - Manual: navegación, Inicio y Rodar, con las capturas de `t11-capturas-manual.mjs` (sin movimiento) y la nueva `37-rodar.png`.
