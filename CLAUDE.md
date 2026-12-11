@@ -33,7 +33,7 @@ Aplicación web de entrenamiento en rodillo para **uso personal**, inspirada en 
 
 - **Vite + React + TypeScript** (modo `strict`).
 - Estado: **Zustand**. Persistencia local: **Dexie** (IndexedDB). Nada de `localStorage` para datos importantes.
-- Tests: **Vitest** para la lógica de dominio.
+- Tests: **Vitest** para la lógica de dominio y **Playwright** para la prueba de extremo a extremo (`e2e/`, desde T25), con todos los servicios externos contestados con datos inventados; corre en CI y hace fallar el PR si se rompe.
 - Calidad: **ESLint + Prettier**.
 - Sensores: **Web Bluetooth** (Chrome en el ordenador). Requiere HTTPS o `localhost`.
 - 3D (solo a partir de la Fase 7): **Three.js** con **@react-three/fiber**.
@@ -131,6 +131,7 @@ Cada fórmula vive en `domain/` con tests que incluyan al menos un caso calculad
 ```
 npm run dev       # servidor local (localhost, válido para Web Bluetooth)
 npm run test      # Vitest
+npm run test:e2e  # Playwright, contra el build (npm run build antes)
 npm run lint      # ESLint
 npm run build     # build de producción
 ```
