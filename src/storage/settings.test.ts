@@ -44,4 +44,11 @@ describe('backup reminder settings (T19)', () => {
     expect(normalizeSettings({ autoQuality: false }).autoQuality).toBe(false);
     expect(normalizeSettings({ autoQuality: 1 as unknown as boolean }).autoQuality).toBe(true);
   });
+
+  it('have the fps counter off by default, also for older settings, and keep a choice', () => {
+    expect(defaultSettings().showFps).toBe(false);
+    expect(normalizeSettings({}).showFps).toBe(false);
+    expect(normalizeSettings({ showFps: true }).showFps).toBe(true);
+    expect(normalizeSettings({ showFps: 'yes' as unknown as boolean }).showFps).toBe(false);
+  });
 });

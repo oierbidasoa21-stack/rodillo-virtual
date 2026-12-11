@@ -83,6 +83,7 @@ export default function RideView({
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('morning');
   const graphicsQuality = useSettingsStore((s) => s.settings.graphicsQuality);
   const autoQuality = useSettingsStore((s) => s.settings.autoQuality);
+  const showFps = useSettingsStore((s) => s.settings.showFps);
 
   const [status, setStatus] = useState<Status>(demo ? 'running' : resume ? 'paused' : 'ready');
   const [ride, setRide] = useState<RideState>(() => resume?.ride ?? startRide());
@@ -286,6 +287,7 @@ export default function RideView({
                 timeOfDay={timeOfDay}
                 quality={graphicsQuality}
                 autoQuality={autoQuality}
+                showFps={showFps}
                 ghost={ghostNow}
               />
             </Suspense>

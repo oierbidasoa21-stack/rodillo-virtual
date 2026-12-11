@@ -164,6 +164,19 @@ export default function SettingsView() {
             vuelve a subir.
           </span>
         </div>
+        <div className="field">
+          <label htmlFor="show-fps">Mostrar fps</label>
+          <input
+            id="show-fps"
+            type="checkbox"
+            checked={settings.showFps}
+            onChange={(e) => void update({ showFps: e.target.checked })}
+          />
+          <span className="note">
+            Imágenes por segundo en una esquina de la vista 3D, y lo que haya cambiado la calidad
+            automática.
+          </span>
+        </div>
       </div>
 
       <div className="sectionhead">

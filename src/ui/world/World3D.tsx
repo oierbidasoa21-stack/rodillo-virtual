@@ -16,6 +16,7 @@ import {
 } from '../../domain/world/realTerrain';
 import { indexRoad } from '../../domain/world/terrain';
 import type { Texture } from 'three';
+import FpsBadge from './FpsBadge';
 import FrameRate from './FrameRate';
 import WorldBuildings from './WorldBuildings';
 import WorldFineGround from './WorldFineGround';
@@ -59,6 +60,8 @@ interface Props {
   quality?: GraphicsQuality;
   /** Ajustes → Calidad automática (T24): lower resolution and level when it cannot keep up. */
   autoQuality?: boolean;
+  /** Ajustes → Mostrar fps (T24): frames per second in a corner of the view. */
+  showFps?: boolean;
   /** Your best earlier ride on this route, replayed. */
   ghost?: { distanceM: number; speedMs: number; label?: string } | null;
 }
@@ -89,6 +92,7 @@ export default function World3D({
   timeOfDay = 'morning',
   quality: chosen = 'high',
   autoQuality = false,
+  showFps = false,
   ghost = null,
 }: Props) {
   const light = LIGHTING[timeOfDay];
@@ -106,7 +110,11 @@ export default function World3D({
     applied.ceiling === chosen
       ? applied
       : { ceiling: chosen, quality: fresh.quality, dpr: fresh.dpr };
+  // The fps counter re-renders on its own: World3D only hands it each second's figure.
+  const fpsSink = useRef<((fps: number) => void) | null>(null);
   const onSecond = (fps: number) => {
+    fpsSink.current?.(fps);
+    if (!autoQuality) return;
     const prev = autoRef.current?.ceiling === chosen ? autoRef.current : startAuto(chosen);
     const next = stepAutoQuality(prev, fps);
     autoRef.current = next;
@@ -209,7 +217,7 @@ export default function World3D({
         camera={{ fov: 58, near: 0.5, far: farM }}
         aria-label={`Vista 3D de ${route.name}`}
       >
-        {autoQuality && <FrameRate onSecond={onSecond} />}
+        {(autoQuality || showFps) && <FrameRate onSecond={onSecond} />}
         <color attach="background" args={[light.horizon]} />
         <fog attach="fog" args={[light.horizon, real ? 600 : 250, fogEndM]} />
         <hemisphereLight args={light.hemi} />
@@ -305,6 +313,18 @@ export default function World3D({
           />
         )}
       </Canvas>
+      {showFps && (
+        <FpsBadge
+          sinkRef={fpsSink}
+          auto={
+            autoQuality &&
+            (current.quality !== chosen ||
+              current.dpr !== initialAutoQuality(chosen, deviceDpr()).dpr)
+              ? { quality: current.quality, dpr: current.dpr }
+              : null
+          }
+        />
+      )}
       {/* The tile licences require visible credit while their data is on screen. */}
       {real && (
         <p className="world-attribution">

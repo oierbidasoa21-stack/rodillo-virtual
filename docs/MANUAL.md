@@ -370,6 +370,8 @@ El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **
 
 **Calidad automática** (Ajustes → Tus datos, activada de entrada): la vista 3D mide cuántas imágenes por segundo dibuja. Si se queda por debajo de unas 30 durante unos segundos, primero dibuja menos píxeles (la imagen se ve un poco más suave, los datos de encima no cambian) y, si no basta, baja un nivel de calidad; al cambiar de nivel la vista se vuelve a montar y da un pequeño salto. Si va sobrada durante un rato, vuelve a subir, como mucho hasta la calidad que hayas elegido. Si ha tenido que dejar un nivel, tarda más en volver a probarlo y, si lo deja dos veces, ya no vuelve a él en esa salida. La siguiente salida empieza donde terminó la anterior mientras no cierres la app. Apágala si prefieres que se quede siempre en la calidad elegida.
 
+**Mostrar fps** (Ajustes → Tus datos, apagado de entrada): abajo a la izquierda de la vista 3D sale un recuadro pequeño con las **imágenes por segundo**, que se actualiza cada segundo. Cuando la calidad automática ha cambiado algo, debajo dice lo que está dibujando ahora, por ejemplo «Auto: Media · 80 %» (el nivel y la resolución, en tanto por ciento de la de tu pantalla). Sirve para ver cómo va tu portátil; no estorba al HUD ni a los créditos.
+
 ![Vista 3D al rodar una ruta](manual/11-ruta-3d.png)
 
 ### Fantasma
