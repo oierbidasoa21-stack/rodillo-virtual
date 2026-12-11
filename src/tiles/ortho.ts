@@ -32,6 +32,7 @@ export async function loadOrthoBlock(block: OrthoBlock): Promise<OffscreenCanvas
             return blob ? createImageBitmap(blob) : null;
           }),
         );
+        const composeStart = performance.now();
         const [first, second] = bitmaps;
         if (t.sources.length === 2 && first && second) {
           // Sources come Spain first, France second (see level3Sources).
@@ -50,6 +51,8 @@ export async function loadOrthoBlock(block: OrthoBlock): Promise<OffscreenCanvas
           }
         }
         for (const b of bitmaps) b?.close();
+        // T24: how long laying one tile on the block takes (a border tile joins two photos).
+        performance.measure('rv:ortho-tile', { start: composeStart, end: performance.now() });
       } catch {
         // A broken tile stays transparent.
       }

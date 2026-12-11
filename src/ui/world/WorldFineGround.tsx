@@ -26,6 +26,7 @@ import { type RealGrid, type RealHeights, gridHeight } from '../../domain/world/
 import type { RiderMotion } from './WorldRider';
 import { type FineMask, setFineMask } from './fineMask';
 import { paintBySlope } from './landColor';
+import { timed } from './timed';
 import type { MosaicTexture } from './useMosaicTexture';
 
 /** How often the blocks around the rider are checked, in ms. */
@@ -103,23 +104,25 @@ export default function WorldFineGround({
     if (!blocks.length) return;
     if (now - lastCheck.current >= CHECK_MS) {
       lastCheck.current = now;
-      const p = pointAt(path, motion.current?.distanceM ?? 0);
-      const keep = new Set(
-        fineBlocksNear(blocks, rh.frame, p.x, p.z, radiusM * KEEP_FACTOR).map(fineBlockKey),
-      );
-      let changed = false;
-      for (const [k, b] of live.current) {
-        if (keep.has(k)) continue;
-        group.current?.remove(b.group);
-        freeBlock(b);
-        live.current.delete(k);
-        changed = true;
-      }
-      queue.current = fineBlocksNear(blocks, rh.frame, p.x, p.z, radiusM).filter(
-        (t) => !live.current.has(fineBlockKey(t)),
-      );
-      if (changed) reblend(live.current);
-      for (const b of live.current.values()) syncOverlays(b, textures);
+      timed('fine-check', () => {
+        const p = pointAt(path, motion.current?.distanceM ?? 0);
+        const keep = new Set(
+          fineBlocksNear(blocks, rh.frame, p.x, p.z, radiusM * KEEP_FACTOR).map(fineBlockKey),
+        );
+        let changed = false;
+        for (const [k, b] of live.current) {
+          if (keep.has(k)) continue;
+          group.current?.remove(b.group);
+          freeBlock(b);
+          live.current.delete(k);
+          changed = true;
+        }
+        queue.current = fineBlocksNear(blocks, rh.frame, p.x, p.z, radiusM).filter(
+          (t) => !live.current.has(fineBlockKey(t)),
+        );
+        if (changed) reblend(live.current);
+        for (const b of live.current.values()) syncOverlays(b, textures);
+      });
     }
     // Build from the queue, nearest first, within the frame's budget.
     const start = performance.now();
@@ -127,13 +130,13 @@ export default function WorldFineGround({
     while (queue.current.length && performance.now() - start < BUILD_BUDGET_MS) {
       const tile = queue.current.shift();
       if (!tile || live.current.has(fineBlockKey(tile))) continue;
-      const b = buildBlock(tile, rh, grid, height, cells, photo);
+      const b = timed('fine-build', () => buildBlock(tile, rh, grid, height, cells, photo));
       live.current.set(fineBlockKey(tile), b);
       group.current?.add(b.group);
       syncOverlays(b, textures);
       built = true;
     }
-    if (built) reblend(live.current);
+    if (built) timed('fine-reblend', () => reblend(live.current));
     if (built || now === lastCheck.current) {
       setFineMask(
         mask,

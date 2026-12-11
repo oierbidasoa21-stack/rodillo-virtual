@@ -108,6 +108,7 @@ export default async function run(page) {
   await page.evaluate(() => {
     const w = window;
     w.__frames = [];
+    w.__t0 = performance.now();
     w.__long = [];
     let last = performance.now();
     const tick = (t) => {
@@ -126,7 +127,13 @@ export default async function run(page) {
     const w = window;
     cancelAnimationFrame(w.__raf);
     w.__obs.disconnect();
-    return { frames: w.__frames.slice(1), long: w.__long };
+    // The app's own measures of each piece of work (`rv:…`, T24), by name.
+    const work = {};
+    for (const m of performance.getEntriesByType('measure')) {
+      if (!m.name.startsWith('rv:') || m.startTime < w.__t0) continue;
+      (work[m.name.slice(3)] ??= []).push(m.duration);
+    }
+    return { frames: w.__frames.slice(1), long: w.__long, work };
   });
   let top = null;
   if (cdp) {
@@ -150,6 +157,7 @@ export default async function run(page) {
     distance,
     frames: stats(raw.frames),
     longTasks: { count: raw.long.length, ...stats(raw.long) },
+    work: Object.fromEntries(Object.entries(raw.work).map(([k, v]) => [k, stats(v)])),
     top,
     errors,
   };
