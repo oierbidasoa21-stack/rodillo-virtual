@@ -14,8 +14,9 @@ import { ORTHO, orthoBlockKey } from '../../domain/geo/ortho';
 import {
   type FineBlockData,
   type OpenSides,
+  type FineBlockBuilder,
   blendFineBlock,
-  fineBlockData,
+  fineBlockBuilder,
   fineBlockKey,
   fineBlockRect,
   fineBlocksNear,
@@ -33,8 +34,15 @@ import type { MosaicTexture } from './useMosaicTexture';
 const CHECK_MS = 700;
 /** Blocks are dropped a little further out than they are drawn, so they do not flicker. */
 const KEEP_FACTOR = 1.3;
-/** Time spent building blocks in one frame, in ms: the rest of the frame is the 3D view's. */
-const BUILD_BUDGET_MS = 12;
+/**
+ * Time spent working out block heights in one frame, in ms (T24: it was 12 ms, and a
+ * block takes about 10, so two could land in one frame). The rest of a 60 Hz frame,
+ * about 12 ms, is the 3D view's. A block's mesh is made in a frame of its own, and its
+ * neighbours' edges are re-eased in another one.
+ */
+const BUILD_BUDGET_MS = 4;
+/** Rows of vertices worked out between two looks at the clock. */
+const ROWS_PER_STEP = 2;
 /** Orthophoto over the fine ground: zoom 18 above zoom 16, a few centimetres up. */
 const LIFT_M = { [ORTHO.nearZ]: 0.06, [ORTHO.midZ]: 0.03 } as const;
 
@@ -88,6 +96,10 @@ export default function WorldFineGround({
   const live = useRef(new Map<string, Block>());
   const queue = useRef<TileId[]>([]);
   const lastCheck = useRef(-Infinity);
+  /** The block being worked out, a few rows a frame. */
+  const pending = useRef<{ tile: TileId; builder: FineBlockBuilder } | null>(null);
+  /** Neighbours' edges to re-ease, in a frame of their own. */
+  const reblendDue = useRef(false);
 
   // Everything is rebuilt when what it depends on changes.
   useEffect(() => {
@@ -95,6 +107,8 @@ export default function WorldFineGround({
     return () => {
       for (const b of map.values()) freeBlock(b);
       map.clear();
+      pending.current = null;
+      reblendDue.current = false;
       setFineMask(mask, []);
     };
   }, [blocks, height, photo, cells, mask]);
@@ -124,19 +138,46 @@ export default function WorldFineGround({
         for (const b of live.current.values()) syncOverlays(b, textures);
       });
     }
-    // Build from the queue, nearest first, within the frame's budget.
-    const start = performance.now();
+    // One piece of work a frame: finish a complete block, or re-ease edges, or work out
+    // more rows of the next block, nearest first.
     let built = false;
-    while (queue.current.length && performance.now() - start < BUILD_BUDGET_MS) {
-      const tile = queue.current.shift();
-      if (!tile || live.current.has(fineBlockKey(tile))) continue;
-      const b = timed('fine-build', () => buildBlock(tile, rh, grid, height, cells, photo));
-      live.current.set(fineBlockKey(tile), b);
-      group.current?.add(b.group);
-      syncOverlays(b, textures);
-      built = true;
+    const job = pending.current;
+    if (job && job.builder.rowsDone > cells) {
+      pending.current = null;
+      if (!live.current.has(fineBlockKey(job.tile))) {
+        const b = timed('fine-finish', () => finishBlock(job.tile, job.builder, rh, photo));
+        live.current.set(fineBlockKey(job.tile), b);
+        group.current?.add(b.group);
+        syncOverlays(b, textures);
+        built = true;
+        reblendDue.current = true;
+      }
+    } else if (reblendDue.current) {
+      reblendDue.current = false;
+      timed('fine-reblend', () => reblend(live.current));
+    } else {
+      let work = pending.current;
+      while (!work && queue.current.length) {
+        const tile = queue.current.shift();
+        if (!tile || live.current.has(fineBlockKey(tile))) continue;
+        work = {
+          tile,
+          builder: fineBlockBuilder(tile, rh.frame, cells, height, (x, z) =>
+            gridHeight(grid, x, z),
+          ),
+        };
+        pending.current = work;
+      }
+      if (work) {
+        const w = work;
+        timed('fine-build', () => {
+          const start = performance.now();
+          while (!w.builder.step(ROWS_PER_STEP)) {
+            if (performance.now() - start >= BUILD_BUDGET_MS) break;
+          }
+        });
+      }
     }
-    if (built) timed('fine-reblend', () => reblend(live.current));
     if (built || now === lastCheck.current) {
       setFineMask(
         mask,
@@ -148,15 +189,14 @@ export default function WorldFineGround({
   return <group ref={group} />;
 }
 
-function buildBlock(
+/** A worked-out block's mesh: eased into the near terrain on every side, with its photo. */
+function finishBlock(
   tile: TileId,
+  builder: FineBlockBuilder,
   rh: RealHeights,
-  grid: RealGrid,
-  height: (x: number, z: number) => number,
-  cells: number,
   photo: MosaicTexture | null,
 ): Block {
-  const data = fineBlockData(tile, rh.frame, cells, height, (x, z) => gridHeight(grid, x, z));
+  const data = builder.data;
   const open = openSides(tile, new Set());
   blendFineBlock(data, open);
   const position = new BufferAttribute(data.positions, 3);

@@ -108,24 +108,75 @@ export function fineBlockData(
   height: (x: number, z: number) => number,
   coarse: (x: number, z: number) => number | null,
 ): FineBlockData {
+  const builder = fineBlockBuilder(tile, frame, cells, height, coarse);
+  while (!builder.step(cells + 1));
+  return builder.data;
+}
+
+export interface FineBlockBuilder {
+  /** Rows of vertices worked out so far (of `cells + 1`). */
+  readonly rowsDone: number;
+  /** Works out up to `rows` more rows; true once the block is complete. */
+  step(rows: number): boolean;
+  /** The block: complete only once `step` has returned true. */
+  readonly data: FineBlockData;
+}
+
+/**
+ * `fineBlockData` a few rows at a time (T24): a block of 64 cells takes about 10 ms on a
+ * modest laptop, so the view spreads it over several frames instead of stalling one.
+ */
+export function fineBlockBuilder(
+  tile: Pick<TileId, 'x' | 'y'>,
+  frame: LocalFrame,
+  cells: number,
+  height: (x: number, z: number) => number,
+  coarse: (x: number, z: number) => number | null,
+): FineBlockBuilder {
   const n = cells + 1;
-  const positions = new Float32Array(n * n * 3);
-  const uvs = new Float32Array(n * n * 2);
-  const fineY = new Float32Array(n * n);
-  const coarseY = new Float32Array(n * n);
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
-      const k = j * n + i;
-      const p = vertexAt(tile, frame, cells, i, j);
-      const h = height(p.x, p.z);
-      positions[k * 3] = p.x;
-      positions[k * 3 + 2] = p.z;
-      uvs[k * 2] = i / cells;
-      uvs[k * 2 + 1] = j / cells;
-      fineY[k] = h;
-      coarseY[k] = coarse(p.x, p.z) ?? h;
-    }
-  }
+  const data: FineBlockData = {
+    cells,
+    positions: new Float32Array(n * n * 3),
+    uvs: new Float32Array(n * n * 2),
+    indices: gridIndicesFor(cells),
+    fineY: new Float32Array(n * n),
+    coarseY: new Float32Array(n * n),
+  };
+  let j = 0;
+  return {
+    get rowsDone() {
+      return j;
+    },
+    data,
+    step(rows: number) {
+      const stop = Math.min(n, j + Math.max(1, Math.floor(rows)));
+      for (; j < stop; j++) {
+        for (let i = 0; i < n; i++) {
+          const k = j * n + i;
+          const p = vertexAt(tile, frame, cells, i, j);
+          const h = height(p.x, p.z);
+          data.positions[k * 3] = p.x;
+          data.positions[k * 3 + 2] = p.z;
+          data.uvs[k * 2] = i / cells;
+          data.uvs[k * 2 + 1] = j / cells;
+          data.fineY[k] = h;
+          data.coarseY[k] = coarse(p.x, p.z) ?? h;
+        }
+      }
+      return j >= n;
+    },
+  };
+}
+
+/**
+ * Triangles of a block of `cells` per side: the same for every block of that size, so
+ * worked out once and shared (read only).
+ */
+const indicesBySize = new Map<number, Uint32Array>();
+function gridIndicesFor(cells: number): Uint32Array {
+  const have = indicesBySize.get(cells);
+  if (have) return have;
+  const n = cells + 1;
   const indices = new Uint32Array(cells * cells * 6);
   let q = 0;
   for (let j = 0; j < cells; j++) {
@@ -135,7 +186,8 @@ export function fineBlockData(
       q += 6;
     }
   }
-  return { cells, positions, uvs, indices, fineY, coarseY };
+  indicesBySize.set(cells, indices);
+  return indices;
 }
 
 /**

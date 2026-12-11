@@ -4,6 +4,7 @@ import { TILE_SIZE, lonLatToTile } from '../geo/mercator';
 import {
   FINE_GROUND,
   blendFineBlock,
+  fineBlockBuilder,
   fineBlockData,
   fineBlockKey,
   fineBlockRect,
@@ -32,6 +33,24 @@ describe('fine ground blocks', () => {
     expect(r.maxZ - r.minZ).toBeCloseTo(448.2, -1);
     // The spot is inside its block.
     expect(r.minX <= 0 && 0 <= r.maxX && r.minZ <= 0 && 0 <= r.maxZ).toBe(true);
+  });
+
+  it('builds a block a few rows at a time, the same as all at once (T24)', () => {
+    const whole = fineBlockData(tile, frame, 16, fineH, coarseH);
+    const b = fineBlockBuilder(tile, frame, 16, fineH, coarseH);
+    // 17 rows of vertices: 5 + 5 + 5 + 2.
+    expect(b.step(5)).toBe(false);
+    expect(b.rowsDone).toBe(5);
+    expect(b.step(5)).toBe(false);
+    expect(b.step(5)).toBe(false);
+    expect(b.step(5)).toBe(true);
+    expect(b.rowsDone).toBe(17);
+    expect(b.data.positions).toEqual(whole.positions);
+    expect(b.data.fineY).toEqual(whole.fineY);
+    expect(b.data.coarseY).toEqual(whole.coarseY);
+    expect(b.data.uvs).toEqual(whole.uvs);
+    // Blocks of the same size share their triangles.
+    expect(b.data.indices).toBe(whole.indices);
   });
 
   it('builds a grid of cells² × 2 upward triangles with uv from 0 to 1', () => {
