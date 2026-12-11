@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BUILDING_LIMITS, fetchOfficialBuildings } from '../../buildings/download';
 import { buildingsPlan } from '../../domain/buildings/official';
 import { estimateBytes, landscapeTiles } from '../../domain/geo/landscape';
@@ -12,6 +12,7 @@ import type { DownloadProgress } from '../../tiles/download';
 import { OSM_ATTRIBUTION, fetchOsm } from '../../osm/overpass';
 import { downloadLandscape } from '../../tiles/landscape';
 import ConfirmButton from '../ConfirmButton';
+import { hasGaps, landscapeGaps } from './landscapeGaps';
 
 const mb = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 const toMb = (bytes: number) => `${mb.format(bytes / 1_000_000)} MB`;
@@ -114,7 +115,15 @@ export default function LandscapeControl({ route }: { route: Route }) {
     (level3.spain ? 1 : 0) +
     (level3.france ? 1 : 0) +
     buildingSources.filter((s) => s !== 'bdtopo').length;
-  const [asking, setAsking] = useState(false);
+  const [askingHere, setAsking] = useState(false);
+  // «Completar en Rutas» from the 3D view (T25) opens this route's notice.
+  const askedFromView = useUiStore((s) => s.completeLandscapeFor === route.id);
+  const askToComplete = useUiStore((s) => s.askToCompleteLandscape);
+  const asking = askingHere || askedFromView;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (askedFromView) box.current?.scrollIntoView({ block: 'center' });
+  }, [askedFromView]);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [askingOsm, setAskingOsm] = useState(false);
   const [buildingsProgress, setBuildingsProgress] = useState<{
@@ -123,8 +132,13 @@ export default function LandscapeControl({ route }: { route: Route }) {
   } | null>(null);
   const abort = useRef<AbortController | null>(null);
 
-  const start = async () => {
+  const stopAsking = () => {
     setAsking(false);
+    if (askedFromView) askToComplete(null);
+  };
+
+  const start = async () => {
+    stopAsking();
     const ctrl = new AbortController();
     abort.current = ctrl;
     setProgress({ done: 0, total: tiles.length, bytes: 0, failed: 0, noData: 0 });
@@ -226,7 +240,12 @@ export default function LandscapeControl({ route }: { route: Route }) {
 
   if (asking) {
     return (
-      <div className="landscape landscape-ask" role="group" aria-label="Descargar paisaje real">
+      <div
+        ref={box}
+        className="landscape landscape-ask"
+        role="group"
+        aria-label="Descargar paisaje real"
+      >
         <p>
           Se piden a {NUMBER_WORD[services] ?? services} servicios externos los datos de esta zona
           (unos <b>{toMb(estimate)}</b> de imágenes y relieve, más los datos de OpenStreetMap):
@@ -295,7 +314,7 @@ export default function LandscapeControl({ route }: { route: Route }) {
           <button type="button" className="btn primary" onClick={() => void start()}>
             Descargar
           </button>
-          <button type="button" className="btn" onClick={() => setAsking(false)}>
+          <button type="button" className="btn" onClick={stopAsking}>
             Cancelar
           </button>
         </div>
@@ -345,10 +364,7 @@ export default function LandscapeControl({ route }: { route: Route }) {
             )}
           </span>
           <span className="actions">
-            {(landscape.failed > 0 ||
-              !landscape.osm ||
-              (buildingRequests.length > 0 &&
-                (!landscape.buildings || landscape.buildings.failed > 0))) && (
+            {hasGaps(landscapeGaps(landscape, buildingRequests.length > 0)) && (
               <button type="button" className="btn" onClick={() => setAsking(true)}>
                 Completar
               </button>

@@ -44,9 +44,13 @@ import { isSimulatedSession, sessionFile } from '../../recording/sessionFile';
 import { downloadText } from '../download';
 import { hasWebGL } from '../world/webgl';
 import { TIME_OF_DAY_LABEL, type TimeOfDay } from '../world/timeOfDay';
+import { buildingsPlan } from '../../domain/buildings/official';
+import { useRoutesStore } from '../../store/routesStore';
+import { gapsText, landscapeGaps } from '../routes/landscapeGaps';
 
 // Three.js is big: the 3D view loads only when it is first shown.
 const World3D = lazy(() => import('../world/World3D'));
+
 const HOURS: TimeOfDay[] = ['morning', 'noon', 'evening'];
 const GHOST_DAY = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
 
@@ -83,6 +87,16 @@ export default function RideView({
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('morning');
   const graphicsQuality = useSettingsStore((s) => s.settings.graphicsQuality);
   const autoQuality = useSettingsStore((s) => s.settings.autoQuality);
+  // Real landscape or the invented world (T25), and what the landscape is missing.
+  const landscape = useRoutesStore((s) =>
+    route.source === 'gpx' ? s.landscapes[route.id] : undefined,
+  );
+  const askToCompleteLandscape = useUiStore((s) => s.askToCompleteLandscape);
+  const needsBuildings = useMemo(
+    () => route.source === 'gpx' && buildingsPlan(route.points).length > 0,
+    [route],
+  );
+  const missing = landscape ? gapsText(landscapeGaps(landscape, needsBuildings)) : null;
   const showFps = useSettingsStore((s) => s.settings.showFps);
 
   const [status, setStatus] = useState<Status>(demo ? 'running' : resume ? 'paused' : 'ready');
@@ -230,7 +244,14 @@ export default function RideView({
     <div className="overlay" ref={fullscreenRef}>
       <div className={in3d ? 'sheet ride ride-3d' : 'sheet ride'}>
         <div className="sheet-top">
-          <h2>{route.name}</h2>
+          <h2>
+            {route.name}
+            {in3d && (
+              <span className={`pill world-kind${landscape ? ' world-real' : ''}`}>
+                {landscape ? 'Paisaje real' : 'Mundo inventado'}
+              </span>
+            )}
+          </h2>
           <span className="ride-badges">
             {demo ? (
               <span className="mode-badge mode-demo" role="status">
@@ -272,6 +293,26 @@ export default function RideView({
         {!demo && status === 'ready' && <p className="note">{RIDE_MODE_HINT[mode]}</p>}
         {!webgl && <p className="note">Este navegador no puede mostrar la vista 3D (sin WebGL).</p>}
         {demo && ride.finished && <p className="note">Demo terminada: has llegado al final.</p>}
+
+        {in3d && missing && (
+          <p className="note world-missing">
+            {missing}{' '}
+            {demo ? (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  stopRide();
+                  askToCompleteLandscape(route.id);
+                }}
+              >
+                Completar en Rutas
+              </button>
+            ) : (
+              'Puedes completarlo en Rutas, al terminar.'
+            )}
+          </p>
+        )}
 
         {!demo && <SensorAlerts />}
 
