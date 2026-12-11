@@ -21,3 +21,7 @@ config/*.local.json
 .env
 .env.*
 !.env.example
+
+# Playwright (T25)
+/test-results/
+/playwright-report/
