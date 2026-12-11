@@ -25,6 +25,8 @@ export interface AppSettings {
    * it cannot keep up, and goes back up to `graphicsQuality` when it can. On by default.
    */
   autoQuality: boolean;
+  /** Frames per second in a corner of the 3D view (T24). Off by default. */
+  showFps: boolean;
   /** Download the session's file when it is saved, to upload it to Strava. On by default. */
   downloadOnSave: boolean;
   /**
@@ -61,6 +63,7 @@ export function defaultSettings(): AppSettings {
     trainer: { ...DEFAULT_TRAINER_CHOICE },
     graphicsQuality: 'high',
     autoQuality: true,
+    showFps: false,
     downloadOnSave: true,
     handledZoneSuggestion: null,
     lastBackupExportMs: null,
@@ -114,6 +117,7 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
       : defaults.graphicsQuality,
     autoQuality:
       typeof stored.autoQuality === 'boolean' ? stored.autoQuality : defaults.autoQuality,
+    showFps: typeof stored.showFps === 'boolean' ? stored.showFps : defaults.showFps,
     downloadOnSave:
       typeof stored.downloadOnSave === 'boolean' ? stored.downloadOnSave : defaults.downloadOnSave,
     handledZoneSuggestion:
