@@ -473,6 +473,14 @@ Inconvenientes frente a las 3D Tiles de Google: los edificios no llevan la foto 
 - **Primero**, que el usuario lo mire en su Chrome con GPU en Windows, con una ruta suya por España o Francia.
 - **Si allí también queda feo**: fundir la ortofoto con la foto de satélite de siempre según el ángulo de visión (o la distancia), en el shader de la ortofoto, para que en rasante mande la foto de menos detalle. Se decide entonces el umbral, viéndolo en su GPU.
 
+### T24 · Rendimiento del 3D (en curso)
+
+**Pedida el 2026-12-11.** El paisaje real y los edificios funcionan en el Chrome del usuario, pero la vista 3D va a tirones en su portátil. Issue #196, plan en `fases/t24-rendimiento-3d.md`: calidad automática (hecha, #197), contador de fps, quitar los tirones puntuales (suelo fino y ortofoto repartidos entre fotogramas), nivel «Muy baja» si hace falta y un botón de Ajustes que se reconozca.
+
+### T25 · Mejoras generales (después de T24)
+
+**Pedida el 2026-12-11** («haz todas las mejoras que se puedan, en cualquier cosa»). En orden: demo clara (ruta con paisaje por defecto y etiqueta «Paisaje real» / «Mundo inventado»), prueba de extremo a extremo en CI, asistente de primera vez, fantasma más visible, importar KML y TCX, colores de edificios OSM, atajos de teclado y accesibilidad, árboles mejores y ligeros, rendimiento de carga, y errores y estados vacíos en todas las pantallas. Fuera: T22 (espera la prueba del usuario), subida a Strava (el usuario tiene que crear una app en Strava) y lo que necesite hardware real.
+
 ### T10 · Pasar las tareas a issues de GitHub (después)
 
 **Hecha el 2026-11-28** (el usuario dejó que decidiera Claude): issues #37–#66 con etiquetas por fase. Los milestones los creará un workflow de la Fase 13 (#43), porque desde la sesión en la nube no se pueden crear.
