@@ -371,3 +371,11 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · Iconos propios en SVG**, sin librería de iconos: son seis y se dibujan en unas líneas.
 - **Técnica · `useTheme` pone siempre `data-theme`** («sistema» se resuelve a claro u oscuro con `matchMedia` y cambia con Windows). Así el CSS tiene un solo juego de valores por tema, en vez de repetir el oscuro en una media query.
 - **Técnica · Las capturas del manual, sin movimiento**: el script emula «movimiento reducido» (la app ya lo respeta), porque con el reloj congelado del script las secciones se quedaban a medio fundido.
+
+## 2026-12-11 — T24 · Rendimiento del 3D
+
+- **Usuario · El 3D va a tirones en su portátil** (el paisaje real y los edificios sí funcionan): se pide calidad automática, un contador de fps, quitar los picos y, si sigue haciendo falta, un nivel «Muy baja» (issue #196).
+- **Técnica · Controlador propio y puro en `domain/`, no el `PerformanceMonitor` de drei**: sin dependencia nueva (drei es grande para usar una sola pieza), con tests en Node y reglas a medida. Primero la resolución, porque cambiarla no rehace el lienzo; después el nivel, porque cambiarlo sí (sombras y antialiasing se fijan al crear el lienzo) y da un salto.
+- **Técnica · El nivel elegido en Ajustes es el techo**: la calidad automática nunca dibuja más de lo que el usuario eligió. Así «Calidad del 3D» sigue teniendo sentido con la automática encendida.
+- **Técnica · Histéresis**: banda muerta entre 30 y 50 fps, 3 s seguidos para bajar y 8 s para subir, 5 s de enfriamiento tras cada cambio; 30 s para volver a un nivel que ya tuvo que dejar y ninguno tras dejarlo dos veces en la misma salida.
+- **Técnica · Lo aprendido dura mientras la app está abierta**, no se guarda: la siguiente salida empieza en el nivel en que acabó la anterior. Guardarlo en los ajustes haría que un día malo (otra pestaña pesada abierta) dejara la calidad baja para siempre.

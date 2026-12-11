@@ -3,6 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../../domain/route/route';
 import { projectRoute } from '../../domain/world/path';
 import { type GraphicsQuality, QUALITY_PRESETS } from '../../domain/world/quality';
+import {
+  type AutoQualityState,
+  initialAutoQuality,
+  stepAutoQuality,
+} from '../../domain/world/autoQuality';
 import { fineBlocks, fineGroundSampler } from '../../domain/world/fineGround';
 import {
   type RealGrid,
@@ -11,6 +16,7 @@ import {
 } from '../../domain/world/realTerrain';
 import { indexRoad } from '../../domain/world/terrain';
 import type { Texture } from 'three';
+import FrameRate from './FrameRate';
 import WorldBuildings from './WorldBuildings';
 import WorldFineGround from './WorldFineGround';
 import WorldHorizon from './WorldHorizon';
@@ -49,10 +55,25 @@ interface Props {
   cadenceRpm: number | null;
   running: boolean;
   timeOfDay?: TimeOfDay;
-  /** Ajustes → Calidad del 3D. */
+  /** Ajustes → Calidad del 3D: with `autoQuality`, the highest level it may use. */
   quality?: GraphicsQuality;
+  /** Ajustes → Calidad automática (T24): lower resolution and level when it cannot keep up. */
+  autoQuality?: boolean;
   /** Your best earlier ride on this route, replayed. */
   ghost?: { distanceM: number; speedMs: number; label?: string } | null;
+}
+
+/**
+ * Where the automatic quality ended on the last ride, so the next one starts there
+ * instead of stuttering again at the chosen level. Only while the app is open.
+ */
+let lastAuto: { ceiling: GraphicsQuality; quality: GraphicsQuality } | null = null;
+
+const deviceDpr = () => (typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1);
+
+function startAuto(ceiling: GraphicsQuality): AutoQualityState {
+  const from = lastAuto?.ceiling === ceiling ? lastAuto.quality : ceiling;
+  return initialAutoQuality(ceiling, deviceDpr(), from);
 }
 
 /**
@@ -66,10 +87,35 @@ export default function World3D({
   cadenceRpm,
   running,
   timeOfDay = 'morning',
-  quality = 'high',
+  quality: chosen = 'high',
+  autoQuality = false,
   ghost = null,
 }: Props) {
   const light = LIGHTING[timeOfDay];
+  // Automatic quality (T24): the controller runs every second in a ref; the view only
+  // re-renders when it changes the level or the resolution.
+  const autoRef = useRef<AutoQualityState | null>(null);
+  const fresh = useMemo(() => startAuto(chosen), [chosen]);
+  const [applied, setApplied] = useState({
+    ceiling: chosen,
+    quality: fresh.quality,
+    dpr: fresh.dpr,
+  });
+  // A new level in Ajustes starts again from it.
+  const current =
+    applied.ceiling === chosen
+      ? applied
+      : { ceiling: chosen, quality: fresh.quality, dpr: fresh.dpr };
+  const onSecond = (fps: number) => {
+    const prev = autoRef.current?.ceiling === chosen ? autoRef.current : startAuto(chosen);
+    const next = stepAutoQuality(prev, fps);
+    autoRef.current = next;
+    if (next.quality !== prev.quality || next.dpr !== prev.dpr) {
+      lastAuto = { ceiling: next.ceiling, quality: next.quality };
+      setApplied({ ceiling: next.ceiling, quality: next.quality, dpr: next.dpr });
+    }
+  };
+  const quality = autoQuality ? current.quality : chosen;
   const preset = QUALITY_PRESETS[quality];
   const path = useMemo(() => projectRoute(route), [route]);
   const index = useMemo(() => indexRoad(path), [path]);
@@ -149,7 +195,9 @@ export default function World3D({
         // a new level means a new canvas.
         key={`${quality}-${real ? 'real' : 'usual'}`}
         className="world-canvas"
-        dpr={[1, preset.maxDpr]}
+        data-quality={quality}
+        data-dpr={autoQuality ? current.dpr : undefined}
+        dpr={autoQuality ? current.dpr : [1, preset.maxDpr]}
         shadows={preset.shadows}
         gl={{
           antialias: preset.antialias,
@@ -161,6 +209,7 @@ export default function World3D({
         camera={{ fov: 58, near: 0.5, far: farM }}
         aria-label={`Vista 3D de ${route.name}`}
       >
+        {autoQuality && <FrameRate onSecond={onSecond} />}
         <color attach="background" args={[light.horizon]} />
         <fog attach="fog" args={[light.horizon, real ? 600 : 250, fogEndM]} />
         <hemisphereLight args={light.hemi} />

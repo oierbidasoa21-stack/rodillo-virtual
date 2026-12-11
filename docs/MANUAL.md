@@ -368,6 +368,8 @@ El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **
 
 **Calidad del 3D** (Ajustes → Tus datos): **Alta** (la de siempre), **Media** o **Baja**. En baja no hay sombras, se dibujan algo más de un tercio de los árboles, matorrales y rocas y menos de un tercio del público, y el horizonte queda más cerca. La bici se dibuja con menos detalle en media y en baja. Úsala si el 3D va a tirones en tu portátil; la carretera, el ciclista y los datos son los mismos.
 
+**Calidad automática** (Ajustes → Tus datos, activada de entrada): la vista 3D mide cuántas imágenes por segundo dibuja. Si se queda por debajo de unas 30 durante unos segundos, primero dibuja menos píxeles (la imagen se ve un poco más suave, los datos de encima no cambian) y, si no basta, baja un nivel de calidad; al cambiar de nivel la vista se vuelve a montar y da un pequeño salto. Si va sobrada durante un rato, vuelve a subir, como mucho hasta la calidad que hayas elegido. Si ha tenido que dejar un nivel, tarda más en volver a probarlo y, si lo deja dos veces, ya no vuelve a él en esa salida. La siguiente salida empieza donde terminó la anterior mientras no cierres la app. Apágala si prefieres que se quede siempre en la calidad elegida.
+
 ![Vista 3D al rodar una ruta](manual/11-ruta-3d.png)
 
 ### Fantasma
