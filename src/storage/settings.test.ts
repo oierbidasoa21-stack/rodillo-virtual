@@ -37,4 +37,11 @@ describe('backup reminder settings (T19)', () => {
     expect(normalizeSettings({ virtualGears: false }).virtualGears).toBe(false);
     expect(normalizeSettings({ virtualGears: 'no' as unknown as boolean }).virtualGears).toBe(true);
   });
+
+  it('have automatic 3D quality on by default, also for older settings, and keep a choice', () => {
+    expect(defaultSettings().autoQuality).toBe(true);
+    expect(normalizeSettings({}).autoQuality).toBe(true);
+    expect(normalizeSettings({ autoQuality: false }).autoQuality).toBe(false);
+    expect(normalizeSettings({ autoQuality: 1 as unknown as boolean }).autoQuality).toBe(true);
+  });
 });

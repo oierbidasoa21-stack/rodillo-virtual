@@ -50,12 +50,13 @@ export const TrainerIcon = ({ size = 18 }: IconProps) =>
 export const SensorsIcon = ({ size = 20 }: IconProps) =>
   svg(size, <path d="M7 7l10 10-5 4V3l5 4L7 17" />);
 
+/** A cog with eight teeth (T24: the old rays read as a sun, not as settings). */
 export const SettingsIcon = ({ size = 20 }: IconProps) =>
   svg(
     size,
     <>
+      <path d="M18.81 9.66 L21.82 10.09 L21.82 13.91 L18.81 14.34 L18.47 15.16 L20.29 17.59 L17.59 20.29 L15.16 18.47 L14.34 18.81 L13.91 21.82 L10.09 21.82 L9.66 18.81 L8.84 18.47 L6.41 20.29 L3.71 17.59 L5.53 15.16 L5.19 14.34 L2.18 13.91 L2.18 10.09 L5.19 9.66 L5.53 8.84 L3.71 6.41 L6.41 3.71 L8.84 5.53 L9.66 5.19 L10.09 2.18 L13.91 2.18 L14.34 5.19 L15.16 5.53 L17.59 3.71 L20.29 6.41 L18.47 8.84Z" />
       <circle cx="12" cy="12" r="3" />
-      <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
     </>,
   );
 

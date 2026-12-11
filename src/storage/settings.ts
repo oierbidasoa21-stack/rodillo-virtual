@@ -20,6 +20,11 @@ export interface AppSettings {
   trainer: TrainerChoice;
   /** How much the 3D view draws. 'high' by default (what it drew before there was a choice). */
   graphicsQuality: GraphicsQuality;
+  /**
+   * Automatic quality (T24): the 3D view lowers its resolution and then its level when
+   * it cannot keep up, and goes back up to `graphicsQuality` when it can. On by default.
+   */
+  autoQuality: boolean;
   /** Download the session's file when it is saved, to upload it to Strava. On by default. */
   downloadOnSave: boolean;
   /**
@@ -55,6 +60,7 @@ export function defaultSettings(): AppSettings {
     simulateSensors: false,
     trainer: { ...DEFAULT_TRAINER_CHOICE },
     graphicsQuality: 'high',
+    autoQuality: true,
     downloadOnSave: true,
     handledZoneSuggestion: null,
     lastBackupExportMs: null,
@@ -106,6 +112,8 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
     graphicsQuality: isGraphicsQuality(stored.graphicsQuality)
       ? stored.graphicsQuality
       : defaults.graphicsQuality,
+    autoQuality:
+      typeof stored.autoQuality === 'boolean' ? stored.autoQuality : defaults.autoQuality,
     downloadOnSave:
       typeof stored.downloadOnSave === 'boolean' ? stored.downloadOnSave : defaults.downloadOnSave,
     handledZoneSuggestion:

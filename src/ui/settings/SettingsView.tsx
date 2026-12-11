@@ -147,8 +147,21 @@ export default function SettingsView() {
             ))}
           </select>
           <span className="note">
-            Baja: sin sombras, menos árboles y público, y menos distancia. Úsala si el 3D va a
-            tirones.
+            Baja: sin sombras, menos árboles y público, y menos distancia. Con la calidad
+            automática, es la más alta que se usa.
+          </span>
+        </div>
+        <div className="field">
+          <label htmlFor="auto-quality">Calidad automática</label>
+          <input
+            id="auto-quality"
+            type="checkbox"
+            checked={settings.autoQuality}
+            onChange={(e) => void update({ autoQuality: e.target.checked })}
+          />
+          <span className="note">
+            Si el 3D va a tirones, baja la resolución y después la calidad; si va sobrado, las
+            vuelve a subir.
           </span>
         </div>
       </div>

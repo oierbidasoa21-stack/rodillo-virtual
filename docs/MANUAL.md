@@ -33,7 +33,7 @@ Arriba hay una **barra fija** con todo lo que se puede hacer:
 
 - en el centro, las secciones: **Inicio**, **Rodar**, **Sesiones**, **Rutas** e **Historial**;
 - a la derecha, tres iconos pequeños para los sensores (pulso, velocidad y rodillo) que se **encienden** cuando el sensor está conectado y mandando datos (con un punto naranja si son simulados). Pulsarlos lleva a Sensores;
-- y dos botones de icono: **Sensores** y **Ajustes**.
+- y dos botones con su icono y su nombre: **Sensores** (el símbolo de Bluetooth) y **Ajustes** (el engranaje).
 
 La app se ve en **oscuro** la primera vez; en **Ajustes → Tema** se cambia a claro o a «sistema» (el que tenga Windows). Tus zonas de pulso, con sus colores, están en **Ajustes → Zonas de pulso**.
 
@@ -129,7 +129,7 @@ La app lee por Bluetooth:
 
 ### Emparejar
 
-1. **Sensores** (el icono de la barra) → **Conectar** en el sensor que quieras.
+1. **Sensores** (el botón de la barra con el símbolo de Bluetooth) → **Conectar** en el sensor que quieras.
 2. Chrome abre una lista: elige tu sensor. **No lo emparejes antes** en la configuración Bluetooth de Windows.
 3. Cuando conecta, la tarjeta pasa a **Conectado**: su borde y su icono se ponen en verde y enseña lo que marca.
 
@@ -367,6 +367,8 @@ Al rodar, la ruta se ve en 3D si el navegador tiene WebGL (Chrome lo tiene):
 El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **Vista 2D** vuelve a la vista plana. **Pantalla completa** (o **F**) funciona igual que en el player. La parte 3D se descarga la primera vez y después funciona sin conexión.
 
 **Calidad del 3D** (Ajustes → Tus datos): **Alta** (la de siempre), **Media** o **Baja**. En baja no hay sombras, se dibujan algo más de un tercio de los árboles, matorrales y rocas y menos de un tercio del público, y el horizonte queda más cerca. La bici se dibuja con menos detalle en media y en baja. Úsala si el 3D va a tirones en tu portátil; la carretera, el ciclista y los datos son los mismos.
+
+**Calidad automática** (Ajustes → Tus datos, activada de entrada): la vista 3D mide cuántas imágenes por segundo dibuja. Si se queda por debajo de unas 30 durante unos segundos, primero dibuja menos píxeles (la imagen se ve un poco más suave, los datos de encima no cambian) y, si no basta, baja un nivel de calidad; al cambiar de nivel la vista se vuelve a montar y da un pequeño salto. Si va sobrada durante un rato, vuelve a subir, como mucho hasta la calidad que hayas elegido. Si ha tenido que dejar un nivel, tarda más en volver a probarlo y, si lo deja dos veces, ya no vuelve a él en esa salida. La siguiente salida empieza donde terminó la anterior mientras no cierres la app. Apágala si prefieres que se quede siempre en la calidad elegida.
 
 ![Vista 3D al rodar una ruta](manual/11-ruta-3d.png)
 
