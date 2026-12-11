@@ -3,13 +3,12 @@ import { type RefObject, useEffect, useMemo, useRef } from 'react';
 import {
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   ClampToEdgeWrapping,
   type Group,
   Mesh,
   MeshLambertMaterial,
   SRGBColorSpace,
-  type Texture,
+  Texture,
 } from 'three';
 import {
   ORTHO,
@@ -26,6 +25,7 @@ import type { RealGrid, RealHeights } from '../../domain/world/realTerrain';
 import { ORTHO_PAD_PX, loadOrthoBlock } from '../../tiles/ortho';
 import type { RiderMotion } from './WorldRider';
 import { type FineMask, maskMaterial } from './fineMask';
+import { timed } from './timed';
 
 /**
  * Height over the drawn ground: zoom 18 above zoom 16 above the level 1 photo, all well
@@ -39,6 +39,11 @@ const CHECK_MS = 1000;
 /** Blocks are dropped a little further out than they are loaded, so they do not flicker. */
 const KEEP_FACTOR = 1.3;
 const MAX_LOADING = 2;
+/**
+ * Blocks put on the ground and sent to the graphics card per frame (T24): one, so two
+ * pictures that finish loading together do not both land in the same frame.
+ */
+const ADD_PER_FRAME = 1;
 
 const blockKey = orthoBlockKey;
 
@@ -85,6 +90,8 @@ export default function WorldOrtho({
   const live = useRef(new Map<string, Mesh | 'loading'>());
   const drawnSources = useRef(new Set<OrthoSource>());
   const lastCheck = useRef(-Infinity);
+  /** Pictures loaded and waiting for their turn to be put on the ground. */
+  const ready = useRef<{ key: string; block: OrthoBlock; picture: ImageBitmap | null }[]>([]);
 
   useEffect(() => {
     const map = live.current;
@@ -94,10 +101,51 @@ export default function WorldOrtho({
         if (v !== 'loading') free(v);
       }
       map.clear();
+      for (const r of ready.current) r.picture?.close();
+      ready.current = [];
     };
   }, [blocks, grid, textures]);
 
   useFrame(() => {
+    // One loaded picture a frame: its mesh, and its upload to the graphics card now,
+    // measured, instead of unseen inside the render.
+    for (let n = 0; n < ADD_PER_FRAME && ready.current.length; n++) {
+      const r = ready.current.shift();
+      if (!r) break;
+      if (live.current.get(r.key) !== 'loading') {
+        r.picture?.close();
+        continue;
+      }
+      const picture = r.picture;
+      const mesh = picture
+        ? timed('ortho-mesh', () =>
+            blockMesh(r.block, picture, rh, grid, gl.capabilities.getMaxAnisotropy(), mask),
+          )
+        : null;
+      if (!mesh) {
+        // Nothing downloaded there: remember it as done, an empty group.
+        picture?.close();
+        live.current.set(r.key, new Mesh());
+        continue;
+      }
+      live.current.set(r.key, mesh);
+      const m = mesh.material;
+      if (m instanceof MeshLambertMaterial && m.map) {
+        const map = m.map;
+        timed('ortho-upload', () => gl.initTexture(map));
+        textures.set(r.key, map);
+      }
+      group.current?.add(mesh);
+      let added = false;
+      for (const t of r.block.tiles)
+        for (const src of t.sources)
+          if (!drawnSources.current.has(src)) {
+            drawnSources.current.add(src);
+            added = true;
+          }
+      if (added) onSources?.([...drawnSources.current]);
+    }
+
     const now = performance.now();
     if (now - lastCheck.current < CHECK_MS || !blocks.length) return;
     lastCheck.current = now;
@@ -132,26 +180,8 @@ export default function WorldOrtho({
       void loadOrthoBlock(b).then((canvas) => {
         // Dropped (rider moved on, or the view closed) while it loaded.
         if (live.current.get(k) !== 'loading') return;
-        const mesh = canvas
-          ? blockMesh(b, canvas, rh, grid, gl.capabilities.getMaxAnisotropy(), mask)
-          : null;
-        if (!mesh) {
-          // Nothing downloaded there: remember it as done, an empty group.
-          live.current.set(k, new Mesh());
-          return;
-        }
-        live.current.set(k, mesh);
-        group.current?.add(mesh);
-        const m = mesh.material;
-        if (m instanceof MeshLambertMaterial && m.map) textures.set(k, m.map);
-        let added = false;
-        for (const t of b.tiles)
-          for (const s of t.sources)
-            if (!drawnSources.current.has(s)) {
-              drawnSources.current.add(s);
-              added = true;
-            }
-        if (added) onSources?.([...drawnSources.current]);
+        // Handed over as a bitmap: no copy, and the fastest kind of picture to upload.
+        ready.current.push({ key: k, block: b, picture: canvas?.transferToImageBitmap() ?? null });
       });
     }
   });
@@ -162,7 +192,7 @@ export default function WorldOrtho({
 /** A block's mesh on the drawn ground, with its picture as texture. Null if no cell has ground. */
 function blockMesh(
   b: OrthoBlock,
-  canvas: OffscreenCanvas,
+  picture: ImageBitmap,
   rh: RealHeights,
   grid: RealGrid,
   anisotropy: number,
@@ -175,7 +205,8 @@ function blockMesh(
   geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
   geometry.setIndex(new BufferAttribute(data.indices, 1));
   geometry.computeVertexNormals();
-  const texture = new CanvasTexture(canvas);
+  const texture = new Texture(picture);
+  texture.needsUpdate = true;
   texture.colorSpace = SRGBColorSpace;
   // v grows south from the block's top row (see orthoBlockMesh): no flip.
   texture.flipY = false;
@@ -183,7 +214,7 @@ function blockMesh(
   texture.wrapT = ClampToEdgeWrapping;
   texture.anisotropy = anisotropy;
   // The uvs run 0–1 over the block, the picture has a transparent border round it.
-  const pad = ORTHO_PAD_PX / canvas.width;
+  const pad = ORTHO_PAD_PX / picture.width;
   texture.repeat.set(1 - 2 * pad, 1 - 2 * pad);
   texture.offset.set(pad, pad);
   const material = maskMaterial(
@@ -203,7 +234,11 @@ function free(mesh: Mesh) {
   mesh.geometry.dispose();
   const m = mesh.material;
   for (const mat of Array.isArray(m) ? m : [m]) {
-    if (mat instanceof MeshLambertMaterial) mat.map?.dispose();
+    if (mat instanceof MeshLambertMaterial && mat.map) {
+      const img: unknown = mat.map.image;
+      if (img instanceof ImageBitmap) img.close();
+      mat.map.dispose();
+    }
     mat.dispose();
   }
 }

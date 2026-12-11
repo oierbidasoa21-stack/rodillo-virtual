@@ -2,7 +2,7 @@ import { Canvas } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../../domain/route/route';
 import { projectRoute } from '../../domain/world/path';
-import { type GraphicsQuality, QUALITY_PRESETS } from '../../domain/world/quality';
+import { type GraphicsQuality, QUALITY_PRESETS, livePreset } from '../../domain/world/quality';
 import {
   type AutoQualityState,
   initialAutoQuality,
@@ -18,6 +18,7 @@ import { indexRoad } from '../../domain/world/terrain';
 import type { Texture } from 'three';
 import FpsBadge from './FpsBadge';
 import FrameRate from './FrameRate';
+import WorldLive from './WorldLive';
 import WorldBuildings from './WorldBuildings';
 import WorldFineGround from './WorldFineGround';
 import WorldHorizon from './WorldHorizon';
@@ -124,7 +125,10 @@ export default function World3D({
     }
   };
   const quality = autoQuality ? current.quality : chosen;
-  const preset = QUALITY_PRESETS[quality];
+  // A level the automatic quality runs changes only what is drawn (see livePreset).
+  const preset = livePreset(chosen, quality);
+  /** What the canvas is created with: the level chosen in Ajustes. */
+  const created = QUALITY_PRESETS[chosen];
   const path = useMemo(() => projectRoute(route), [route]);
   const index = useMemo(() => indexRoad(path), [path]);
   // Real relief, when this GPX route's landscape was downloaded (phase 10).
@@ -199,16 +203,17 @@ export default function World3D({
   return (
     <>
       <Canvas
-        // Shadows, antialiasing and the camera are set when the canvas is created:
-        // a new level means a new canvas.
-        key={`${quality}-${real ? 'real' : 'usual'}`}
+        // Antialiasing and the shadow map are set when the canvas is created, from the
+        // level chosen in Ajustes. The automatic quality (T24) changes level on the same
+        // canvas: shadows and the far plane are set live (WorldLive), the rest are props.
+        key={`${chosen}-${real ? 'real' : 'usual'}`}
         className="world-canvas"
         data-quality={quality}
         data-dpr={autoQuality ? current.dpr : undefined}
         dpr={autoQuality ? current.dpr : [1, preset.maxDpr]}
-        shadows={preset.shadows}
+        shadows={created.shadows}
         gl={{
-          antialias: preset.antialias,
+          antialias: created.antialias,
           powerPreference: 'high-performance',
           // Tens of km of real horizon and a road a metre away: a linear depth
           // buffer would make far slopes flicker through each other.
@@ -218,10 +223,11 @@ export default function World3D({
         aria-label={`Vista 3D de ${route.name}`}
       >
         {(autoQuality || showFps) && <FrameRate onSecond={onSecond} />}
+        <WorldLive shadows={created.shadows && preset.shadows} farM={farM} />
         <color attach="background" args={[light.horizon]} />
         <fog attach="fog" args={[light.horizon, real ? 600 : 250, fogEndM]} />
         <hemisphereLight args={light.hemi} />
-        <WorldSun light={light} shadowMapPx={preset.shadowMapPx} />
+        <WorldSun light={light} shadowMapPx={created.shadowMapPx} />
         <WorldSky light={light} />
         {real ? (
           <>

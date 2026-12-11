@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { GRAPHICS_QUALITIES, QUALITY_PRESETS, isGraphicsQuality, thin } from './quality';
+import {
+  GRAPHICS_QUALITIES,
+  QUALITY_PRESETS,
+  isGraphicsQuality,
+  livePreset,
+  thin,
+} from './quality';
 
 describe('graphics quality presets', () => {
   it('draw more from low to high', () => {
@@ -72,5 +78,33 @@ describe('thin', () => {
     const low = new Set(thin(items, 0.35));
     const medium = new Set(thin(items, 0.65));
     for (const i of low) expect(medium.has(i)).toBe(true);
+  });
+});
+
+describe('livePreset', () => {
+  it('is the chosen preset when the level is the chosen one', () => {
+    for (const q of GRAPHICS_QUALITIES) expect(livePreset(q, q)).toEqual(QUALITY_PRESETS[q]);
+  });
+
+  it('takes from the running level only what changes without rebuilding', () => {
+    const p = livePreset('high', 'low');
+    const { high, low } = QUALITY_PRESETS;
+    // Drawn: from «Baja».
+    expect(p.shadows).toBe(false);
+    expect(p.realFarM).toBe(low.realFarM);
+    expect(p.fineGroundM).toBe(low.fineGroundM);
+    expect(p.orthoNearM).toBe(low.orthoNearM);
+    expect(p.crowdDensity).toBe(low.crowdDensity);
+    // Built: still «Alta», so nothing is rebuilt.
+    expect(p.realTerrainVertices).toBe(high.realTerrainVertices);
+    expect(p.imageryMaxPx).toBe(high.imageryMaxPx);
+    expect(p.fineGroundCells).toBe(high.fineGroundCells);
+    expect(p.maxBuildings).toBe(high.maxBuildings);
+    expect(p.shadowMapPx).toBe(high.shadowMapPx);
+    expect(p.antialias).toBe(high.antialias);
+  });
+
+  it('never turns shadows on above what the canvas was made with', () => {
+    expect(livePreset('low', 'high').shadows).toBe(false);
   });
 });

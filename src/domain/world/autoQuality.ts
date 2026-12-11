@@ -3,7 +3,7 @@ import { GRAPHICS_QUALITIES, type GraphicsQuality, QUALITY_PRESETS } from './qua
 /**
  * Automatic quality of the 3D view (T24). Fed one frames-per-second sample a second,
  * it lowers the resolution first (cheap: the canvas just draws fewer pixels) and the
- * quality level after (a new level means a new canvas and a short hitch), and goes back
+ * quality level after (it draws less: shadows, distance, crowd; see `livePreset`), and goes back
  * up when there is room to spare. Never above the level chosen in Ajustes.
  *
  * Against flip-flopping: a dead band between `LOW_FPS` and `HIGH_FPS`, several seconds
@@ -22,7 +22,7 @@ export const LOW_RUN_S = 3;
 export const HIGH_RUN_S = 8;
 /** …to go back to a level it already had to leave once. */
 export const RETRY_RUN_S = 30;
-/** Seconds ignored after each change (a new canvas compiles shaders and uploads textures). */
+/** Seconds ignored after each change (materials recompile when the shadows go). */
 export const COOL_DOWN_S = 5;
 /** Lowest resolution: 0.6 of the screen's pixels a side, still readable behind the HUD. */
 export const MIN_DPR = 0.6;
