@@ -119,6 +119,13 @@ html {
     background-color var(--t-fast),
     color var(--t-fast);
 }
+.icon-btn.icon-btn-text {
+  width: auto;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
 .icon-btn:hover,
 .icon-btn[aria-selected='true'] {
   background: var(--surface);

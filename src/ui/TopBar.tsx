@@ -88,23 +88,21 @@ export default function TopBar({ ready }: { ready: boolean }) {
               type="button"
               role="tab"
               aria-selected={tab === 'sensors'}
-              className="icon-btn"
-              aria-label="Sensores"
-              title="Sensores"
+              className="icon-btn icon-btn-text"
               onClick={() => setTab('sensors')}
             >
               <SensorsIcon />
+              <span>Sensores</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'settings'}
-              className="icon-btn"
-              aria-label="Ajustes"
-              title="Ajustes"
+              className="icon-btn icon-btn-text"
               onClick={() => setTab('settings')}
             >
               <SettingsIcon />
+              <span>Ajustes</span>
             </button>
           </div>
         )}
