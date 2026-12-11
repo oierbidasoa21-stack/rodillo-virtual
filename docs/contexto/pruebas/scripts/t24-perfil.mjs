@@ -92,6 +92,10 @@ export default async function run(page) {
   await page.getByLabel('Ruta de la demo').selectOption({ label: NAME });
   await page.getByRole('button', { name: 'Ver demo 3D' }).click();
   await page.locator('canvas').first().waitFor({ timeout: 60_000 });
+  // Software 3D in headless Chrome takes most of a second a frame at 1280×900, hiding
+  // the spikes: PERF_VIEW=WxH measures with a smaller window (the canvas follows it).
+  const view = /^(\d+)x(\d+)$/.exec(process.env.PERF_VIEW ?? '');
+  if (view) await page.setViewportSize({ width: Number(view[1]), height: Number(view[2]) });
   // Let the first blocks and textures settle before measuring.
   await page.waitForTimeout(8_000);
 
@@ -141,6 +145,7 @@ export default async function run(page) {
 
   return {
     seconds: SECONDS,
+    view: process.env.PERF_VIEW ?? '1280x900',
     landscape,
     distance,
     frames: stats(raw.frames),
