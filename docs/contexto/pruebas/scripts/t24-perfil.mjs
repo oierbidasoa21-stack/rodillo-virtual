@@ -123,6 +123,8 @@ export default async function run(page) {
     w.__obs.observe({ type: 'longtask', buffered: false });
   });
   await page.waitForTimeout(SECONDS * 1000);
+  // PERF_SHOT=<file.png>: a picture of the view, to see that it still draws everything.
+  if (process.env.PERF_SHOT) await page.screenshot({ path: process.env.PERF_SHOT });
   const raw = await page.evaluate(() => {
     const w = window;
     cancelAnimationFrame(w.__raf);

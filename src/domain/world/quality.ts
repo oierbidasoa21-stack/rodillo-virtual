@@ -121,6 +121,35 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
   },
 };
 
+/**
+ * The preset drawn when the automatic quality runs `level` under the `chosen` one.
+ *
+ * What a level changes while the view runs (T24): these only change what is drawn, or
+ * what is added and dropped as the rider moves, so the automatic quality can move them
+ * without rebuilding anything. The rest (terrain vertices, photo size, fine ground cells,
+ * how many buildings and trees are made, façades, the rider's detail, the canvas's shadow
+ * map and antialiasing) stay as the level chosen in Ajustes: changing them rebuilds the
+ * landscape and, meanwhile, holes and black ground showed.
+ */
+export function livePreset(chosen: GraphicsQuality, level: GraphicsQuality): QualityPreset {
+  const built = QUALITY_PRESETS[chosen];
+  const live = QUALITY_PRESETS[level];
+  return {
+    ...built,
+    // Never more shadows than the canvas was created with.
+    shadows: live.shadows && built.shadows,
+    propDensity: live.propDensity,
+    crowdDensity: live.crowdDensity,
+    farM: live.farM,
+    fogEndM: live.fogEndM,
+    realFarM: live.realFarM,
+    realFogEndM: live.realFogEndM,
+    orthoNearM: live.orthoNearM,
+    orthoMidM: live.orthoMidM,
+    fineGroundM: live.fineGroundM,
+  };
+}
+
 export function isGraphicsQuality(v: unknown): v is GraphicsQuality {
   return v === 'low' || v === 'medium' || v === 'high';
 }
