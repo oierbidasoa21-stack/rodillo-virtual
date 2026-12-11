@@ -42,6 +42,12 @@ interface UiStore {
   toast: { id: number; text: string } | null;
   showToast: (text: string) => void;
   hideToast: () => void;
+  /**
+   * A route whose landscape the user wants to complete, from the 3D view (T25): Rutas
+   * opens its notice and scrolls to it. Null otherwise.
+   */
+  completeLandscapeFor: string | null;
+  askToCompleteLandscape: (routeId: string | null) => void;
 }
 
 /** Transient UI state. Not persisted. */
@@ -68,4 +74,9 @@ export const useUiStore = create<UiStore>()((set) => ({
   toast: null,
   showToast: (text) => set({ toast: { id: Date.now(), text } }),
   hideToast: () => set({ toast: null }),
+  completeLandscapeFor: null,
+  askToCompleteLandscape: (routeId) =>
+    set(
+      routeId ? { completeLandscapeFor: routeId, tab: 'routes' } : { completeLandscapeFor: null },
+    ),
 }));

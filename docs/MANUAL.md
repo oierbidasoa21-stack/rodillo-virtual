@@ -385,6 +385,10 @@ Al repetir una ruta, rueda contigo tu **salida más rápida en ella** (sale de s
 
 **Rutas → Demo 3D**: elige una ruta y pulsa **Ver demo 3D** para ver el mundo sin ningún sensor. El ciclista avanza solo a 200 W **simulados**. Va marcada como DEMO y no se graba nada.
 
+Si tienes rutas con el **paisaje real** descargado, salen primero en la lista («Con paisaje real») y la demo elige por defecto la última que descargaste; si no, el puerto de ejemplo.
+
+En la vista 3D, junto al nombre de la ruta, una etiqueta dice qué estás viendo: **Paisaje real** (relieve, fotos y edificios de verdad) o **Mundo inventado** (el de siempre). Si al paisaje le falta algo (edificios oficiales en parte de la ruta, los datos de OpenStreetMap o algunas teselas), lo dice debajo del título. En la demo, **Completar en Rutas** te lleva a la tarjeta de esa ruta con el aviso de descarga abierto; en una salida de verdad solo lo dice, para no cortarla.
+
 ### Paisaje real
 
 En las rutas **GPX importadas** puedes ver en 3D el paisaje de verdad: el **relieve real**, la **foto de satélite** de la zona y, en España y Francia, la **ortofoto** junto a la carretera (foto aérea mucho más nítida). La misma descarga trae también los **datos de OpenStreetMap** de alrededor (edificios, bosques, agua y carreteras). La vista 3D los dibuja encima del relieve. Las rutas de ejemplo son inventadas y no tienen paisaje real.
