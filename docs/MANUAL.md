@@ -33,7 +33,7 @@ Arriba hay una **barra fija** con todo lo que se puede hacer:
 
 - en el centro, las secciones: **Inicio**, **Rodar**, **Sesiones**, **Rutas** e **Historial**;
 - a la derecha, tres iconos pequeños para los sensores (pulso, velocidad y rodillo) que se **encienden** cuando el sensor está conectado y mandando datos (con un punto naranja si son simulados). Pulsarlos lleva a Sensores;
-- y dos botones de icono: **Sensores** y **Ajustes**.
+- y dos botones con su icono y su nombre: **Sensores** (el símbolo de Bluetooth) y **Ajustes** (el engranaje).
 
 La app se ve en **oscuro** la primera vez; en **Ajustes → Tema** se cambia a claro o a «sistema» (el que tenga Windows). Tus zonas de pulso, con sus colores, están en **Ajustes → Zonas de pulso**.
 
@@ -129,7 +129,7 @@ La app lee por Bluetooth:
 
 ### Emparejar
 
-1. **Sensores** (el icono de la barra) → **Conectar** en el sensor que quieras.
+1. **Sensores** (el botón de la barra con el símbolo de Bluetooth) → **Conectar** en el sensor que quieras.
 2. Chrome abre una lista: elige tu sensor. **No lo emparejes antes** en la configuración Bluetooth de Windows.
 3. Cuando conecta, la tarjeta pasa a **Conectado**: su borde y su icono se ponen en verde y enseña lo que marca.
 
