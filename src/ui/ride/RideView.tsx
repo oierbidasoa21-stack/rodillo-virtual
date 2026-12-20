@@ -22,6 +22,8 @@ import MiniMap from './MiniMap';
 import ModeBadge from './ModeBadge';
 import FullscreenButton from '../FullscreenButton';
 import { useFullscreen } from '../hooks/useFullscreen';
+import { usePlayerKeys } from '../hooks/usePlayerKeys';
+import KeysHelp from '../player/KeysHelp';
 import GhostChip from './GhostChip';
 import RideHud from './RideHud';
 import { storage } from '../../storage/repositories';
@@ -198,6 +200,21 @@ export default function RideView({
     ergTargetW: null,
   });
 
+  // Keyboard shortcuts (T25): «?» lists them.
+  const [keysHelp, setKeysHelp] = useState(false);
+  usePlayerKeys({
+    play: () => {
+      if (result) return;
+      unlockAudio();
+      setStatus((s) => (s === 'running' ? 'paused' : 'running'));
+    },
+    view: () => {
+      if (!result && webgl) setView((v) => (v === '3d' ? '2d' : '3d'));
+    },
+    help: () => setKeysHelp((v) => !v),
+    close: () => setKeysHelp(false),
+  });
+
   const close = () => {
     stopRide();
     setTab('routes');
@@ -274,6 +291,15 @@ export default function RideView({
                 ))}
               </select>
             )}
+            <button
+              type="button"
+              className="btn"
+              aria-label="Atajos de teclado"
+              title="Atajos de teclado (?)"
+              onClick={() => setKeysHelp(true)}
+            >
+              ?
+            </button>
             <FullscreenButton
               active={fullscreenOn}
               supported={fullscreenSupported}
@@ -390,6 +416,7 @@ export default function RideView({
           )}
         </div>
       </div>
+      {keysHelp && <KeysHelp where="ride" onClose={() => setKeysHelp(false)} />}
     </div>
   );
 }

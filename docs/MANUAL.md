@@ -291,6 +291,25 @@ De arriba abajo:
 
 Mientras corre una sesión, la pantalla del ordenador no se apaga sola.
 
+### Atajos de teclado
+
+En el player y al rodar una ruta, sin quitar las manos del manillar más de lo justo:
+
+| Tecla       | Qué hace                                          |
+| ----------- | ------------------------------------------------- |
+| **Espacio** | Empezar, pausar o reanudar                        |
+| **↑ / +**   | Marcha más dura (cambios virtuales)               |
+| **↓ / −**   | Marcha más suave                                  |
+| **C**       | Contar el pulso (en el player, bloques por pulso) |
+| **V**       | Cambiar entre la vista 2D y la 3D (en una ruta)   |
+| **F**       | Pantalla completa                                 |
+| **?**       | La lista de atajos (también el botón **?**)       |
+| **Esc**     | Cerrar la lista o el contador                     |
+
+**Terminar** no tiene tecla a propósito, para que no se acabe una sesión sin querer. Las teclas no hacen nada mientras escribes en un campo.
+
+![Atajos de teclado](manual/39-atajos.png)
+
 ### Contador de pulso de 10″
 
 Para quien entrena sin banda. **Contar pulso → Empezar**: cuenta atrás 3-2-1, un pitido para empezar a contar, 10 segundos, doble pitido para parar, y después un teclado para meter el número. El resumen enseña cada conteo y si estaba en zona. Los pitidos del contador suenan siempre, aunque estén apagados en Ajustes, porque el conteo depende de ellos.

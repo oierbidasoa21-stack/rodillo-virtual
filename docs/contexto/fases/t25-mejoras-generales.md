@@ -48,3 +48,14 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
   - **Sin altitud**, también un GPX sin `<ele>` (que antes se rechazaba): un aviso pide permiso, porque se manda la zona a AWS Terrain Tiles. La altitud sale con `lineHeights` del relieve, como en «Crear en el mapa», y la ruta queda con la descripción «Altitud del relieve: el archivo no la traía».
   - **Interfaz**: el botón pasa a «Importar ruta».
   - **Prueba**: `pruebas/scripts/t25-kml-tcx.mjs`, con el relieve contestado con una tesela inventada.
+- **7 · Atajos de teclado y accesibilidad** (2026-12-20).
+  - **Atajos**:
+    - Espacio empieza, pausa o reanuda; C cuenta el pulso; V cambia entre 2D y 3D; «?» abre la ayuda; Esc la cierra. F (pantalla completa) y ↑/↓ (marchas) ya existían.
+    - Terminar no tiene tecla.
+    - El mapeo es puro (`ui/player/keys.ts`, con test) y lo escucha `usePlayerKeys`. Espacio cancela su efecto por defecto, para que no pulse también el botón que tiene el foco.
+    - Ayuda en un diálogo (`KeysHelp`) y botón «?» junto a «Pantalla completa».
+  - **Accesibilidad**:
+    - El foco visible ya existía (`:focus-visible` con el acento).
+    - Contraste AA en los dos temas: medidos todos los tokens de texto. En claro, `--ok` y `--warn` no llegaban a 4,5:1 y se han oscurecido (#297a54 y #a15c1b, 4,6–5,2:1).
+    - Barra: Sensores y Ajustes pasan a su propia lista de pestañas (un `role="tab"` debe estar dentro de una), y el botón de los iconos de sensores dice el estado de cada uno.
+  - **Prueba**: `pruebas/scripts/t25-atajos.mjs`.
