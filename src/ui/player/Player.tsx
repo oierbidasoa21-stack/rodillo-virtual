@@ -42,6 +42,8 @@ import { formatClock, zoneBpmText, zoneRangeText } from '../format';
 import { useInProgressSaver } from '../hooks/useInProgressSaver';
 import { useVoiceCoach } from '../hooks/useVoiceCoach';
 import { useFullscreen } from '../hooks/useFullscreen';
+import { usePlayerKeys } from '../hooks/usePlayerKeys';
+import KeysHelp from './KeysHelp';
 import FullscreenButton from '../FullscreenButton';
 import { usePlayerClock } from '../hooks/usePlayerClock';
 import { useTrainerControl } from '../hooks/useTrainerControl';
@@ -223,6 +225,26 @@ export default function Player({
     useSimulationStore.getState().set({ targetBpm: zoneMidBpm(stepZone) });
   }, [simulate, followZone, stepZone]);
 
+  // Keyboard shortcuts (T25): «?» lists them.
+  const [keysHelp, setKeysHelp] = useState(false);
+  usePlayerKeys({
+    play: () => {
+      if (result) return;
+      unlockAudio();
+      apply(togglePlay(playerRef.current));
+    },
+    count: () => {
+      if (result || !zone) return;
+      unlockAudio();
+      setCountTarget(zone);
+    },
+    help: () => setKeysHelp((v) => !v),
+    close: () => {
+      setKeysHelp(false);
+      setCountTarget(null);
+    },
+  });
+
   const close = () => {
     stopPlayer();
     setTab('library');
@@ -271,11 +293,22 @@ export default function Player({
             Bloque {player.index + 1}/{player.steps.length} · Quedan{' '}
             <b>{formatClock(p.remainingTotalSec)}</b>
           </span>
-          <FullscreenButton
-            active={fullscreenOn}
-            supported={fullscreenSupported}
-            onToggle={toggleFullscreen}
-          />
+          <span className="ride-badges">
+            <button
+              type="button"
+              className="btn"
+              aria-label="Atajos de teclado"
+              title="Atajos de teclado (?)"
+              onClick={() => setKeysHelp(true)}
+            >
+              ?
+            </button>
+            <FullscreenButton
+              active={fullscreenOn}
+              supported={fullscreenSupported}
+              onToggle={toggleFullscreen}
+            />
+          </span>
         </div>
 
         <SensorAlerts />
@@ -423,6 +456,7 @@ export default function Player({
           onClose={() => setCountTarget(null)}
         />
       )}
+      {keysHelp && <KeysHelp where="player" onClose={() => setKeysHelp(false)} />}
     </div>
   );
 }
