@@ -51,4 +51,12 @@ describe('backup reminder settings (T19)', () => {
     expect(normalizeSettings({ showFps: true }).showFps).toBe(true);
     expect(normalizeSettings({ showFps: 'yes' as unknown as boolean }).showFps).toBe(false);
   });
+
+  it('show the first-time guide only on a new install (T25)', () => {
+    expect(defaultSettings().onboardingDone).toBe(false);
+    expect(normalizeSettings(undefined).onboardingDone).toBe(false);
+    // Settings saved before the guide existed: someone already using the app.
+    expect(normalizeSettings({}).onboardingDone).toBe(true);
+    expect(normalizeSettings({ onboardingDone: false }).onboardingDone).toBe(false);
+  });
 });

@@ -42,6 +42,9 @@ interface UiStore {
   toast: { id: number; text: string } | null;
   showToast: (text: string) => void;
   hideToast: () => void;
+  /** Step of the first-time guide in Inicio (T25), kept while the user visits Sensores. */
+  onboardingStep: number;
+  setOnboardingStep: (step: number) => void;
   /**
    * A route whose landscape the user wants to complete, from the 3D view (T25): Rutas
    * opens its notice and scrolls to it. Null otherwise.
@@ -74,6 +77,8 @@ export const useUiStore = create<UiStore>()((set) => ({
   toast: null,
   showToast: (text) => set({ toast: { id: Date.now(), text } }),
   hideToast: () => set({ toast: null }),
+  onboardingStep: 0,
+  setOnboardingStep: (step) => set({ onboardingStep: step }),
   completeLandscapeFor: null,
   askToCompleteLandscape: (routeId) =>
     set(
