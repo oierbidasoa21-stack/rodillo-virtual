@@ -76,7 +76,7 @@ describe('Overpass answer', () => {
         {
           type: 'way',
           id: 1,
-          tags: { building: 'house', 'building:levels': '2', name: 'Casa' },
+          tags: { building: 'house', 'building:levels': '2', name: 'Casa', shop: 'bakery' },
           geometry: g(0, 0, 0.001, 0, 0.001, 0.001, 0, 0.001, 0, 0),
         },
         {
@@ -111,7 +111,12 @@ describe('Overpass answer', () => {
       tree: 1,
     });
     // Only the tags the world uses are kept (no names).
-    expect(r.features[0]!.tags).toEqual({ building: 'house', 'building:levels': '2' });
+    // The shop says the building's use (T25), for its colour.
+    expect(r.features[0]!.tags).toEqual({
+      building: 'house',
+      'building:levels': '2',
+      shop: 'bakery',
+    });
     const wood = r.features[1]!;
     expect(wood.kind === 'wood' && wood.polygons).toEqual([
       { outer: [0, 0, 1, 0, 1, 1, 0, 1, 0, 0], holes: [[0.4, 0.4, 0.6, 0.4, 0.6, 0.6, 0.4, 0.4]] },

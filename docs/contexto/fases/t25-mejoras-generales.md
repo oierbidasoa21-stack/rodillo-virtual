@@ -41,3 +41,8 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
   - **`onboardingDone` en los ajustes**, con test. Solo sale en una instalación nueva.
   - **Capturas:** `t11-capturas-manual.mjs` saca la captura `38-primera-vez` y salta el asistente.
   - **Prueba:** `pruebas/scripts/t25-primera-vez.mjs`.
+- **6 · Colores de los edificios de OSM por uso** (2026-12-20).
+  - **Etiquetas**: el lector de Overpass guarda también `building:use`, `amenity`, `shop`, `office`, `craft`, `tourism`, `leisure`, `religion` y `man_made`.
+  - **`buildingClass`**: si `building` no dice el uso (casi siempre `yes`), lo deduce de esas etiquetas, con las mismas clases, colores y fachadas que los oficiales. Tiene tests.
+  - **Paisajes anteriores**: no guardaron esas etiquetas; el manual dice que hay que volver a descargarlos.
+  - **Comprobado** con el pueblo inventado de `fase11-edificios`, con usos variados.

@@ -62,6 +62,17 @@ export const KEPT_TAGS = [
   'water',
   'waterway',
   'intermittent',
+  // What a building is used for, when its `building` tag only says «yes» (T25): its
+  // colour and façade then follow the same rules as the official buildings'.
+  'building:use',
+  'amenity',
+  'shop',
+  'office',
+  'craft',
+  'tourism',
+  'leisure',
+  'religion',
+  'man_made',
 ] as const;
 
 export type OsmCounts = Record<OsmKind, number>;
