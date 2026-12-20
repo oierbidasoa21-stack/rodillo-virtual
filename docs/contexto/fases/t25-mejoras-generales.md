@@ -48,3 +48,14 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
   - **Sin altitud**, también un GPX sin `<ele>` (que antes se rechazaba): un aviso pide permiso, porque se manda la zona a AWS Terrain Tiles. La altitud sale con `lineHeights` del relieve, como en «Crear en el mapa», y la ruta queda con la descripción «Altitud del relieve: el archivo no la traía».
   - **Interfaz**: el botón pasa a «Importar ruta».
   - **Prueba**: `pruebas/scripts/t25-kml-tcx.mjs`, con el relieve contestado con una tesela inventada.
+- **8 · Árboles mejores y ligeros** (2026-12-20).
+  - **Cerca del ciclista** (250 m): modelo más detallado, con sombra. Pinos de tres pisos de 12 lados, frondosos con tres copas y troncos de 7 lados. Se recalcula cada 0,8 s si el ciclista se ha movido 15 m, con `nearIndices` en `domain/world/lod.ts` (con test).
+  - **Lejos**: impostores, dos planos cruzados con la silueta de cada tipo dibujada en un canvas (8 triángulos, sin sombra). Se colocan una sola vez para todos los árboles, y el shader los oculta a menos de 225 m de la cámara; la franja de 25 m evita huecos.
+  - **Árboles de OpenStreetMap**: usan el mismo componente.
+  - **Medida** (`pruebas/scripts/t25-arboles.mjs`): con el contador de fps de T24, demo del puerto de ejemplo en «Alta», sin calidad automática y 40 s.
+    - Ventana de 480×420: de 4,0 a 5,8 fps de media (+45 %).
+    - Ventana de 1280×900: de 3 a 4 fps.
+
+    En headless el 3D va por software y manda el número de vértices, justo lo que ahorran los impostores.
+
+  - **Nota técnica**: con `DoubleSide`, three.js invierte la normal de la cara trasera y esa cara salía negra. Por eso los impostores son de una cara, con los planos duplicados en el otro sentido.

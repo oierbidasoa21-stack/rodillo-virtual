@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { type RefObject, useEffect, useMemo } from 'react';
 import type { OsmFeature } from '../../domain/osm/types';
 import { forestTrees, lineRibbons, waterMesh } from '../../domain/world/osmNature';
 import type { WorldPath } from '../../domain/world/path';
@@ -10,6 +10,7 @@ import {
 } from '../../domain/world/realTerrain';
 import { type RoadIndex, VERGE_M, roadNear } from '../../domain/world/terrain';
 import WorldTrees from './WorldTrees';
+import type { RiderMotion } from './WorldRider';
 import { toGeometry } from './geometry';
 
 /** Trees nearer than this to the road are drawn at full density; beyond, they thin out. */
@@ -30,6 +31,7 @@ export default function WorldOsmNature({
   grid,
   fineAt,
   maxTrees,
+  motion,
 }: {
   features: readonly OsmFeature[];
   path: WorldPath;
@@ -40,6 +42,8 @@ export default function WorldOsmNature({
   /** The fine ground (phase 12), where it can be drawn: things lie on it there. */
   fineAt?: ((x: number, z: number) => number | null) | null;
   maxTrees: number;
+  /** Where the rider is: the trees near it are drawn in full (T25). */
+  motion?: RefObject<RiderMotion>;
 }) {
   const opts = useMemo(
     () => ({
@@ -84,7 +88,7 @@ export default function WorldOsmNature({
           <meshLambertMaterial vertexColors polygonOffset polygonOffsetFactor={-3} />
         </mesh>
       )}
-      {trees.length > 0 && <WorldTrees path={path} index={index} placed={trees} />}
+      {trees.length > 0 && <WorldTrees path={path} index={index} placed={trees} motion={motion} />}
     </>
   );
 }
