@@ -382,3 +382,8 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · La calidad automática cambia de nivel sin crear otro lienzo** (PR 3): el lienzo se crea con el nivel elegido; un nivel más bajo cambia en vivo solo lo que se dibuja (`livePreset`) y deja lo construido como está. Con el lienzo nuevo, el paisaje real se volvía a cargar entero y se veía el cielo vacío unos segundos en cada cambio.
 - **Técnica · Repartir el trabajo entre fotogramas en vez de llevarlo a un worker**: el suelo fino se calcula con la función de altura de la vista (relieve, carretera y distancias), que no se puede pasar a un worker sin copiar todo el relieve; repartido por filas con 4 ms por fotograma basta. La ortofoto se entrega como `ImageBitmap` y se sube una por fotograma.
 - **Técnica · Sin nivel «Muy baja» por ahora**: tras los PR 1–3 los picos medidos caben en un fotograma de 60 Hz; se hará si el usuario lo necesita.
+
+## 2026-12-11 — T25 · Mejoras generales
+
+- **Usuario · «Todas las mejoras posibles, en cualquier área»** (a través del coordinador): diez puntos en orden, un issue y un PR cada uno (#202–#211). Fuera: T22, la subida a Strava y lo que necesite hardware.
+- **Técnica · Prueba de extremo a extremo con `@playwright/test`, fijado a 1.63.0** (dependencia de desarrollo, T25.2): es la herramienta con la que ya se hacían todas las pruebas en el navegador, y fijar la versión hace que CI instale el mismo Chromium. Ningún servicio externo de verdad: relieve, foto y Overpass se contestan con datos inventados (`e2e/fixtures.ts`, con un PNG hecho a mano), en una ruta inventada fuera de España y Francia para no necesitar los servicios del nivel 3. Así la prueba no falla porque un servidor ajeno esté caído.
