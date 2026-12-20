@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatGrade, formatKm, gradeColor } from './rideFormat';
+import { formatGap, formatGrade, formatKm, gradeColor } from './rideFormat';
 
 describe('ride formats', () => {
   it('formats distance and gradient in Spanish', () => {
@@ -16,5 +16,13 @@ describe('ride formats', () => {
     expect(gradeColor(0.1)).toBe('var(--z5)');
     // 4.9999 % from floating point is still 5 %
     expect(gradeColor(0.049999)).toBe('var(--z4)');
+  });
+});
+
+describe('formatGap', () => {
+  it('says how far the ghost is, in whole seconds', () => {
+    expect(formatGap(7.6)).toBe('+8 s');
+    expect(formatGap(-12.2)).toBe('−12 s');
+    expect(formatGap(0.3)).toBe('a la par');
   });
 });

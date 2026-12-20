@@ -1,12 +1,14 @@
 import { useFrame } from '@react-three/fiber';
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
+  BackSide,
   CanvasTexture,
   DoubleSide,
   type Group,
   type Mesh,
-  type PerspectiveCamera,
   Mesh as ThreeMesh,
+  MeshBasicMaterial,
+  type PerspectiveCamera,
   SRGBColorSpace,
   Vector3,
 } from 'three';
@@ -76,6 +78,39 @@ const FRAME = '#c8312b';
 
 /** Colour of the ghost rider and of its marks on the profile. */
 export const GHOST_COLOUR = '#22c7f0';
+
+/** Width of the ghost's outline: this many metres up close… */
+const GHOST_OUTLINE_M = 0.02;
+/** …plus this much per metre away from the camera, so it still reads far ahead. */
+const GHOST_OUTLINE_PER_M = 0.003;
+
+/**
+ * The ghost's outline (T25): each part drawn again from the back, pushed out along its
+ * normals in the shader, in one plain colour. Only the edge shows round the ghost, like
+ * a cartoon's, whatever is behind it.
+ */
+function ghostOutlineMaterial(): MeshBasicMaterial {
+  const m = new MeshBasicMaterial({
+    color: '#ffffff',
+    side: BackSide,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+  });
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      [
+        '#include <begin_vertex>',
+        '  float ghostDepth = -(modelViewMatrix * vec4(position, 1.0)).z;',
+        `  transformed += normalize(normal) * (${GHOST_OUTLINE_M.toFixed(3)} + ${GHOST_OUTLINE_PER_M.toFixed(4)} * ghostDepth);`,
+      ].join('\n'),
+    );
+  };
+  // One program for every outline, not one per part.
+  m.customProgramCacheKey = () => 'ghost-outline';
+  return m;
+}
 
 /** A rounded label drawn on a canvas, used as a sprite texture. */
 function labelCanvasTexture(text: string): CanvasTexture {
@@ -164,10 +199,30 @@ export default function WorldRider({
   );
   useEffect(() => () => Object.values(kit).forEach((t) => t.dispose()), [kit]);
   // Every part of the rider and bike casts a shadow on the road.
+  // The ghost's outline (T25): an edge child on each of its parts.
+  useLayoutEffect(() => {
+    if (!ghost || !bike.current) return;
+    const outline = ghostOutlineMaterial();
+    const parts: ThreeMesh[] = [];
+    bike.current.traverse((o) => {
+      if (o instanceof ThreeMesh && !o.userData.outline) parts.push(o);
+    });
+    const edges = parts.map((part) => {
+      const edge = new ThreeMesh(part.geometry, outline);
+      edge.userData.outline = true;
+      edge.renderOrder = -1;
+      part.add(edge);
+      return edge;
+    });
+    return () => {
+      for (const edge of edges) edge.removeFromParent();
+      outline.dispose();
+    };
+  }, [ghost, geo, body]);
   useLayoutEffect(() => {
     bike.current?.traverse((o) => {
       o.castShadow = !ghost;
-      if (ghost && o instanceof ThreeMesh) {
+      if (ghost && o instanceof ThreeMesh && !o.userData.outline) {
         // One colour of its own, lit from inside, so it stands out from the
         // scenery and from your rider even a long way ahead.
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
@@ -310,7 +365,7 @@ export default function WorldRider({
       {labelTexture && (
         // On top, facing the camera and the same size on screen however far
         // ahead the ghost is (no size attenuation), so it always reads.
-        <sprite position={[0, 2.3, 0]} scale={[0.14, 0.035, 1]} renderOrder={10}>
+        <sprite position={[0, 2.3, 0]} scale={[0.2, 0.05, 1]} renderOrder={10}>
           <spriteMaterial
             map={labelTexture}
             depthTest={false}

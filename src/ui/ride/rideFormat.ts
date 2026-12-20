@@ -24,3 +24,10 @@ export function gradeColor(raw: number): string {
   if (grade < 0.08) return 'var(--z4)';
   return 'var(--z5)';
 }
+
+/** «+8 s» (you are behind), «−8 s» (ahead) or «a la par». */
+export function formatGap(gapSec: number): string {
+  const s = Math.round(Math.abs(gapSec));
+  if (s === 0) return 'a la par';
+  return `${gapSec > 0 ? '+' : '−'}${s} s`;
+}

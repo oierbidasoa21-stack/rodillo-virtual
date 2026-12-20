@@ -34,3 +34,9 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
     - En la demo, el botón abre Rutas con el aviso de esa ruta abierto (`completeLandscapeFor` en el store de la interfaz) y lo centra en pantalla.
     - En una salida de verdad solo lo dice, para no cortarla.
   - **Prueba:** `pruebas/scripts/t25-demo-clara.mjs`, con una ruta inventada en Hendaya y Overpass contestado con un error para que falte OpenStreetMap.
+- **4 · Fantasma más visible** (2026-12-20). Ya tenía color propio, etiqueta flotante y barra de diferencia en el perfil, y se le añade:
+  - **Contorno blanco**: cada pieza se dibuja otra vez por detrás, empujada hacia fuera en el shader (2 cm + 3 mm por metro de distancia a la cámara), con un solo programa para todas.
+  - **Etiqueta** algo más grande.
+  - **Cifra en el perfil**: la diferencia en segundos junto a la marca del fantasma («Fantasma +8 s»), con `formatGap` (con test).
+  - **Prueba**: `pruebas/scripts/t25-fantasma.mjs` siembra una salida inventada (el fantasma nunca sale de una salida simulada) y abre la demo.
+  - **Nota técnica**: `MeshBasicMaterial` solo tiene `objectNormal` con mapa de entorno o skinning, así que el contorno usa el atributo `normal`.
