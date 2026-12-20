@@ -317,13 +317,21 @@ La sesión en curso se guarda cada 10 segundos, al pausar y al cambiar de pesta�
 
 ## 6. Rutas y vista 3D
 
-En **Rutas** hay, arriba, **Crear en el mapa** e **Importar GPX**; debajo, la **Demo 3D**, tus rutas y tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas). Cada ruta sale como una tarjeta, en dos columnas, con su distancia, su desnivel y su pendiente máxima, el perfil y **Rodar** o **Con una sesión…**.
+En **Rutas** hay, arriba, **Crear en el mapa** e **Importar ruta**; debajo, la **Demo 3D**, tus rutas y tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas). Cada ruta sale como una tarjeta, en dos columnas, con su distancia, su desnivel y su pendiente máxima, el perfil y **Rodar** o **Con una sesión…**.
 
 ![Rutas](manual/10-rutas.png)
 
-### Importar un GPX
+### Importar una ruta (GPX, KML o TCX)
 
-**Importar GPX** carga una ruta con altitud (de una salida tuya o de una ruta hecha en gpx.studio, Strava, Komoot o RideWithGPS). Se guarda **solo en este navegador**. La app la remuestrea cada 10 m y suaviza la altitud, para que el ruido del GPS no dé pendientes falsas.
+**Importar ruta** carga una ruta de una salida tuya o hecha en gpx.studio, Strava, Komoot, RideWithGPS, Google Earth o My Maps. Sirven tres formatos:
+
+- **GPX**, el más común;
+- **KML**, el de Google Earth y My Maps (la primera línea del archivo);
+- **TCX**, el de los cursos y salidas de Garmin. Una salida en rodillo no lleva posición, así que no sirve como ruta.
+
+Se guarda **solo en este navegador**. La app la remuestrea cada 10 m y suaviza la altitud, para que el ruido del GPS no dé pendientes falsas.
+
+Si el archivo **no trae altitud** (pasa a menudo con los KML), la app avisa antes de hacer nada: puede sacarla del **relieve**, pidiendo a AWS Terrain Tiles las teselas de relieve de la zona (solo la zona, nada de tus datos), como al descargar el paisaje. Con **Pedir la altitud** se importa y su tarjeta dice «Altitud del relieve: el archivo no la traía»; con **Cancelar** no se importa nada.
 
 ### Crear una ruta en el mapa
 

@@ -41,3 +41,10 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
   - **`onboardingDone` en los ajustes**, con test. Solo sale en una instalación nueva.
   - **Capturas:** `t11-capturas-manual.mjs` saca la captura `38-primera-vez` y salta el asistente.
   - **Prueba:** `pruebas/scripts/t25-primera-vez.mjs`.
+- **5 · KML y TCX** (2026-12-20).
+  - **Lector**: `domain/route/trackFile.ts`, con tests, reconoce el formato por el contenido.
+    - KML: `LineString` o `gx:Track`. Una línea con todas las altitudes a 0 se toma como sin altitud.
+    - TCX: los `Trackpoint` con posición, y el nombre del `Course`. Si el TCX es de rodillo, sin posiciones, da un error que lo explica.
+  - **Sin altitud**, también un GPX sin `<ele>` (que antes se rechazaba): un aviso pide permiso, porque se manda la zona a AWS Terrain Tiles. La altitud sale con `lineHeights` del relieve, como en «Crear en el mapa», y la ruta queda con la descripción «Altitud del relieve: el archivo no la traía».
+  - **Interfaz**: el botón pasa a «Importar ruta».
+  - **Prueba**: `pruebas/scripts/t25-kml-tcx.mjs`, con el relieve contestado con una tesela inventada.
