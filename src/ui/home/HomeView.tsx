@@ -11,6 +11,7 @@ import { formatMinutes } from '../format';
 import { useQuickRide } from '../hooks/useQuickRide';
 import hero from './hero.jpg';
 import HomeTile from './HomeTile';
+import Onboarding from './Onboarding';
 
 /**
  * The main menu (T23): a large scene from the app's own 3D world with «Empezar a rodar»,
@@ -33,6 +34,7 @@ export default function HomeView() {
 
   return (
     <div className="home">
+      <Onboarding />
       <BackupReminder where="home" />
       <section className="hero" aria-labelledby="hero-title">
         <img className="hero-img" src={hero} alt="" />

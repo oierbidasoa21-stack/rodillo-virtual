@@ -462,3 +462,44 @@ html {
 .sensor-card .row1 {
   align-items: center;
 }
+
+/* First-time guide (T25): a card above the scene, three short steps. */
+.onboarding {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: var(--shadow-2);
+}
+.onboarding h2 {
+  margin: var(--sp-1) 0 0;
+}
+.onboarding p {
+  margin: 0;
+  max-width: 70ch;
+}
+.onboarding-steps {
+  display: flex;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.onboarding-steps li {
+  counter-increment: step;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.onboarding-steps li::before {
+  content: counter(step) '. ';
+}
+.onboarding-steps li.now {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.onboarding-steps li.past {
+  color: var(--ink);
+}

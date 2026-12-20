@@ -30,10 +30,12 @@ test('importar, paisaje, demo 3D, salida, resumen e historial', async ({ page })
   await expect(card.getByText('descargado el')).toBeVisible({ timeout: 120_000 });
   await expect(card.locator('.landscape')).toContainText('4 edificios');
 
-  // 3. The 3D demo of it, with its real landscape credited (and OpenStreetMap's buildings).
-  await page.getByLabel('Ruta de la demo').selectOption({ label: ROUTE_NAME });
+  // 3. The 3D demo of it: real landscape, credited (and OpenStreetMap's buildings).
+  // The demo picks the route with the latest real landscape by default (T25, 1).
+  await expect(page.getByLabel('Ruta de la demo').locator('option:checked')).toHaveText(ROUTE_NAME);
   await page.getByRole('button', { name: 'Ver demo 3D' }).click();
   await expect(page.locator('.world-canvas canvas')).toBeVisible();
+  await expect(page.locator('.world-kind')).toHaveText(/paisaje real/i);
   await expect(page.locator('.world-attribution')).toContainText('OpenStreetMap');
   await page.waitForTimeout(3_000);
   await page.getByRole('button', { name: 'Salir de la demo' }).click();

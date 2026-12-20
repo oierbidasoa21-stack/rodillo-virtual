@@ -40,7 +40,7 @@ Hazlo **después** de que estén fusionados los PR de commitlint (#42) y CodeQL 
    - **Restrict deletions**;
    - **Require linear history**;
    - **Require a pull request before merging**. Dentro: **Required approvals: 0** (el coordinador revisa, pero GitHub no deja aprobar tu propio PR, y los agentes trabajan con tu cuenta); marca **Dismiss stale pull request approvals when new commits are pushed** y, en **Allowed merge methods**, deja solo **Squash**;
-   - **Require status checks to pass**. Marca **Require branches to be up to date before merging** y, con **Add checks**, añade: `Lint, test and build`, `Docker image builds`, `Conventional Commits` y `CodeQL`. Si alguna no sale al buscarla, es que todavía no se ha ejecutado nunca: espera a que pase en un PR y vuelve;
+   - **Require status checks to pass**. Marca **Require branches to be up to date before merging** y, con **Add checks**, añade: `Lint, test and build`, `End-to-end (Playwright)` (la prueba de extremo a extremo, desde T25), `Docker image builds`, `Conventional Commits` y `CodeQL`. Si alguna no sale al buscarla, es que todavía no se ha ejecutado nunca: espera a que pase en un PR y vuelve;
    - **Block force pushes**.
 7. Pulsa **Create**.
 

@@ -37,6 +37,18 @@ Arriba hay una **barra fija** con todo lo que se puede hacer:
 
 La app se ve en **oscuro** la primera vez; en **Ajustes → Tema** se cambia a claro o a «sistema» (el que tenga Windows). Tus zonas de pulso, con sus colores, están en **Ajustes → Zonas de pulso**.
 
+### La primera vez
+
+En una instalación nueva, Inicio empieza con un asistente corto de tres pasos:
+
+1. **Tus datos**: tu peso y el de la bici. Las zonas de pulso empiezan con las de ejemplo; las pones a tu medida en **Ajustes → Zonas de pulso**.
+2. **Sensores**: **Conectar mis sensores** te lleva a Sensores (al volver a Inicio sigues en el mismo paso), o **Usar sensores simulados** para probar la app sin nada.
+3. **Primera ruta**: **Ver la demo 3D** o **Importar una ruta** tuya en GPX.
+
+Puedes **Saltar** en cualquier momento. Al terminarlo o saltarlo no vuelve a salir. Si ya usabas la app antes, no sale.
+
+![Asistente de la primera vez](manual/38-primera-vez.png)
+
 ### Inicio
 
 La app se abre en **Inicio**, como el menú principal de un juego: una escena del propio mundo 3D de la app con **Empezar a rodar** (lleva a [Rodar](#rodar)) y **Sesión libre**, y debajo cuatro tarjetas que te llevan a cada parte:

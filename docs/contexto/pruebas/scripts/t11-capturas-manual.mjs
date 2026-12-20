@@ -89,6 +89,13 @@ export default async function run(page) {
   await page.reload();
   await page.clock.runFor(1_500);
 
+  // 0 · Primera vez (T25): el asistente de Inicio en una instalación nueva; después se salta.
+  const guide = page.locator('.onboarding');
+  if (await guide.count()) {
+    await shot(guide, '38-primera-vez');
+    await guide.getByRole('button', { name: 'Saltar' }).click();
+  }
+
   // 1 · Sesiones (la app se abre en Inicio, que se captura al final, con historial)
   await tab(page, 'Sesiones').click();
   await shot(page, '01-sesiones');
