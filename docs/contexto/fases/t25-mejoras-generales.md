@@ -34,3 +34,10 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
     - En la demo, el botón abre Rutas con el aviso de esa ruta abierto (`completeLandscapeFor` en el store de la interfaz) y lo centra en pantalla.
     - En una salida de verdad solo lo dice, para no cortarla.
   - **Prueba:** `pruebas/scripts/t25-demo-clara.mjs`, con una ruta inventada en Hendaya y Overpass contestado con un error para que falte OpenStreetMap.
+- **2 · Prueba de extremo a extremo** (#213, 2026-12-11): `e2e/flujo.spec.ts` con `@playwright/test` 1.63.0, servicios externos contestados con datos inventados (`e2e/fixtures.ts`) y job «End-to-end (Playwright)» en CI, en la lista de obligatorios desde el punto 3.
+- **3 · Primera vez** (2026-12-20):
+  - **Asistente** en Inicio, `ui/home/Onboarding.tsx`. Tres pasos: peso y bici, sensores (conectar o simulados) y primera ruta (demo 3D o importar). Se puede saltar y no vuelve a salir.
+  - **El paso actual** se guarda en el store de la interfaz, así que se sigue en el mismo paso tras visitar Sensores.
+  - **`onboardingDone` en los ajustes**, con test. Solo sale en una instalación nueva.
+  - **Capturas:** `t11-capturas-manual.mjs` saca la captura `38-primera-vez` y salta el asistente.
+  - **Prueba:** `pruebas/scripts/t25-primera-vez.mjs`.

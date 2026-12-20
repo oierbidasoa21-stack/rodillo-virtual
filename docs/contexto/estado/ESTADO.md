@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-09 (T23, rediseño «tipo juego», terminado)._
+_Última actualización: 2026-12-20 (T24 cerrada; T25, mejoras generales, en curso)._
 
 **Forma de trabajar:** en automático, sin pedir aprobación. El coordinador (Claude en la nube) reparte las tareas al agente de cambios, que trabaja con una rama y un PR por issue; el coordinador revisa y fusiona con _squash_. Desde la Fase 13 nadie sube directo a `main`. **Solo ordenador**: no hay móvil.
 
@@ -32,6 +32,8 @@ Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.gi
 | 12              | Paisaje real, nivel 3: ortofoto, relieve fino y edificios oficiales de España y Francia junto a la carretera, unidos en la frontera, con fachadas según el uso       | ✅ Cerrada (2026-12-09) · comprobada en GitHub Pages; falta la prueba con el GPX del usuario         |
 | T19             | Seguridad complementaria: revisión, límites al importar, copia cifrada, recordatorio de copia y trampas en Supabase (solo el mecanismo)                              | ✅ Cerrada (2026-12-09) · comprobada en GitHub Pages; falta que el usuario ponga y pruebe su señuelo |
 | T23             | Rediseño «tipo juego»: barra superior fija, menú principal con escena 3D y tarjetas, sección Rodar, oscuro por defecto y todas las pantallas con los nuevos tokens   | ✅ Hecha (2026-12-09) · capturas finales para el usuario en `pruebas/capturas/t23-final-*.png`       |
+| T24             | Rendimiento del 3D: calidad automática (resolución y nivel en vivo), contador de fps, picos de trabajo repartidos entre fotogramas, botones de la barra con nombre   | ✅ Cerrada (2026-12-11) · falta verla en el portátil del usuario con el contador de fps              |
+| T25             | Mejoras generales: diez puntos, un PR cada uno (#202–#211)                                                                                                           | 🔄 En curso · 1 (demo clara) y 2 (prueba de extremo a extremo en CI) hechos                          |
 | ~~9 (antigua)~~ | ~~Pruebas en móvil~~                                                                                                                                                 | ❌ Descartada (solo ordenador)                                                                       |
 
 GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**, con las pruebas que faltan. Los milestones de las fases 9, 13, 14, 15a, 15b, Datos en Supabase y Tareas sueltas los crea el workflow `Milestones`, que coloca cada issue según su etiqueta `fase-*`. Las tareas pendientes están como **issues** dentro de su milestone.
