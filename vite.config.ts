@@ -53,12 +53,20 @@ export default defineConfig(({ mode }) => {
   return {
     base: BASE,
     build: {
-      // The 3D view (Three.js, ~930 kB) is its own lazy chunk, loaded only when opened.
+      // The 3D view (Three.js, ~1 MB) is its own lazy chunk, loaded only when opened.
+      // Each section is one too (src/ui/sections.ts).
       chunkSizeWarningLimit: 1000,
       rollupOptions: {
         output: {
           // supabase-js in a chunk of its own: loaded only with a project (see globIgnores).
-          manualChunks: (id) => (id.includes('/node_modules/@supabase/') ? 'supabase' : undefined),
+          // React and Dexie in named chunks: they change less often than the app, so a
+          // new version re-downloads only what changed (T25).
+          manualChunks: (id) => {
+            if (id.includes('/node_modules/@supabase/')) return 'supabase';
+            if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+            if (id.includes('/node_modules/dexie/')) return 'dexie';
+            return undefined;
+          },
         },
       },
     },

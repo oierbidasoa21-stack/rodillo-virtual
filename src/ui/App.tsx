@@ -1,24 +1,29 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { requestPersistentStorage } from '../storage/persist';
 import { sensorManager, watchSimulationSetting } from '../sensors/manager';
 import { useCloudStore } from '../store/cloudStore';
 import { loadAll } from '../store/loadAll';
 import { useUiStore } from '../store/uiStore';
-import EditorSheet from './editor/EditorSheet';
-import HistoryView from './history/HistoryView';
 import HomeView from './home/HomeView';
 import { useTheme } from './hooks/useTheme';
-import Player from './player/Player';
-import RideView from './ride/RideView';
-import RoutesView from './routes/RoutesView';
 import ResumeBanner from './session/ResumeBanner';
 import UpdatePrompt from './pwa/UpdatePrompt';
-import SensorsView from './sensors/SensorsView';
-import SettingsView from './settings/SettingsView';
 import TopBar from './TopBar';
-import RideHubView from './ride/RideHubView';
 import Toast from './Toast';
-import LibraryView from './library/LibraryView';
+import Loading from './Loading';
+import {
+  EditorSheet,
+  HistoryView,
+  LibraryView,
+  Player,
+  RideHubView,
+  RideView,
+  RoutesView,
+  SensorsView,
+  SettingsView,
+  preloadRide,
+  preloadSectionsWhenIdle,
+} from './sections';
 
 export default function App() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -34,6 +39,8 @@ export default function App() {
   // A new section starts at the top of the page.
   useEffect(() => {
     window.scrollTo(0, 0);
+    // «Rodar» leads to a ride: start fetching the ride view and the 3D world now.
+    if (tab === 'ride') preloadRide();
   }, [tab]);
 
   useEffect(() => {
@@ -45,6 +52,7 @@ export default function App() {
         void requestPersistentStorage().then(useUiStore.getState().setStoragePersistence);
         // Only with a Supabase project in this build; loads its library on demand.
         void useCloudStore.getState().init();
+        preloadSectionsWhenIdle();
       })
       .catch((error: unknown) => {
         console.error(error);
@@ -67,36 +75,40 @@ export default function App() {
             {!playing && !riding && <ResumeBanner />}
             {/* Keyed by section, so each one fades in when it opens. */}
             <main key={tab} className="section-in">
-              {tab === 'home' && <HomeView />}
-              {tab === 'ride' && <RideHubView />}
-              {tab === 'library' && <LibraryView />}
-              {tab === 'routes' && <RoutesView />}
-              {tab === 'history' && <HistoryView />}
-              {tab === 'sensors' && <SensorsView />}
-              {tab === 'settings' && <SettingsView />}
+              <Suspense fallback={<Loading />}>
+                {tab === 'home' && <HomeView />}
+                {tab === 'ride' && <RideHubView />}
+                {tab === 'library' && <LibraryView />}
+                {tab === 'routes' && <RoutesView />}
+                {tab === 'history' && <HistoryView />}
+                {tab === 'sensors' && <SensorsView />}
+                {tab === 'settings' && <SettingsView />}
+              </Suspense>
             </main>
           </>
         )}
       </div>
-      {editing && <EditorSheet key={editing.id ?? 'new'} initial={editing} />}
-      {playing && (
-        <Player
-          key={playing.id}
-          workout={playing}
-          mode={playingMode}
-          route={playingRoute}
-          resume={resume?.kind === 'workout' ? resume : null}
-        />
-      )}
-      {riding && (
-        <RideView
-          key={riding.route.id + (demo ? '-demo' : '')}
-          route={riding.route}
-          mode={riding.mode}
-          resume={resume?.kind === 'ride' ? resume : null}
-          demo={demo}
-        />
-      )}
+      <Suspense fallback={<Loading overlay label="Preparando…" />}>
+        {editing && <EditorSheet key={editing.id ?? 'new'} initial={editing} />}
+        {playing && (
+          <Player
+            key={playing.id}
+            workout={playing}
+            mode={playingMode}
+            route={playingRoute}
+            resume={resume?.kind === 'workout' ? resume : null}
+          />
+        )}
+        {riding && (
+          <RideView
+            key={riding.route.id + (demo ? '-demo' : '')}
+            route={riding.route}
+            mode={riding.mode}
+            resume={resume?.kind === 'ride' ? resume : null}
+            demo={demo}
+          />
+        )}
+      </Suspense>
       <UpdatePrompt />
       <Toast />
     </>

@@ -253,6 +253,49 @@ input[type='number'] {
   padding-left: 18px;
 }
 
+/* While a section's code arrives (T25). Fades in late, so a fast load shows nothing. */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 40vh;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  animation: loading-in 0.2s ease-out 0.25s both;
+}
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  min-height: 0;
+  background: var(--bg);
+}
+.loading-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: loading-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes loading-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes loading-pulse {
+  to {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading,
+  .loading-dot {
+    animation: none;
+  }
+}
+
 .overlay {
   position: fixed;
   inset: 0;
