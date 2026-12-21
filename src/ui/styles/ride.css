@@ -231,6 +231,12 @@
   color: #34506b;
   font-weight: 600;
 }
+.world-stage .error-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: var(--sp-4);
+}
 .world-hud {
   position: absolute;
   top: 10px;

@@ -28,10 +28,11 @@ for (let i = 0; i < runs; i++) {
   }
   let js = 0;
   let done = false;
-  page.on('response', async (r) => {
+  // Size from the header (the static server sends it, without compression), counted
+  // as each response arrives, so nothing after Home sneaks in.
+  page.on('response', (r) => {
     if (done || !r.url().endsWith('.js')) return;
-    const b = await r.body().catch(() => null);
-    if (b && !done) js += b.length;
+    js += Number(r.headers()['content-length'] ?? 0);
   });
   const t0 = Date.now();
   await page.goto(url, { waitUntil: 'commit' });

@@ -253,6 +253,47 @@ input[type='number'] {
   padding-left: 18px;
 }
 
+/* A part of the app that failed (T25): what happened and what to do, never a blank screen. */
+.error-panel {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5) 0;
+}
+.error-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  padding: var(--sp-5);
+  background: var(--bg);
+}
+.error-card {
+  max-width: 560px;
+  padding: var(--sp-5);
+  border: 1px solid var(--bad);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.error-card h2 {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-lg);
+}
+.error-card p {
+  margin: 0 0 var(--sp-3);
+  color: var(--muted);
+}
+.error-card .actions {
+  margin-bottom: var(--sp-3);
+}
+.error-card details {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.error-card code {
+  display: block;
+  margin-top: var(--sp-2);
+  overflow-wrap: anywhere;
+}
+
 /* While a section's code arrives (T25). Fades in late, so a fast load shows nothing. */
 .loading {
   display: flex;

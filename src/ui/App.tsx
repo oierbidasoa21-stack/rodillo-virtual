@@ -10,6 +10,8 @@ import ResumeBanner from './session/ResumeBanner';
 import UpdatePrompt from './pwa/UpdatePrompt';
 import TopBar from './TopBar';
 import Toast from './Toast';
+import ErrorBoundary from './ErrorBoundary';
+import ErrorPanel from './ErrorPanel';
 import Loading from './Loading';
 import {
   EditorSheet,
@@ -36,6 +38,13 @@ export default function App() {
   const resume = useUiStore((s) => s.resume);
   const demo = useUiStore((s) => s.demo);
   useTheme();
+  // After a crash in the editor, player or ride view: back to the sections.
+  const closeOverlays = () => {
+    const ui = useUiStore.getState();
+    ui.closeEditor();
+    ui.stopPlayer();
+    ui.stopRide();
+  };
   // A new section starts at the top of the page.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -64,51 +73,90 @@ export default function App() {
     <>
       <TopBar ready={status === 'ready'} />
       <div className="wrap">
+        {status === 'loading' && <Loading label="Abriendo tus datos…" />}
         {status === 'error' && (
-          <p className="msg error" role="alert">
-            No se pueden leer los datos guardados. Puede pasar en una ventana privada o si el
-            navegador bloquea el almacenamiento de este sitio.
-          </p>
+          <div className="msg error" role="alert">
+            <p>
+              No se pueden leer los datos guardados. Puede pasar en una ventana privada o si el
+              navegador bloquea el almacenamiento de este sitio: ábrela en una ventana normal y
+              revisa en Chrome que este sitio puede guardar datos (candado de la barra de
+              direcciones → Configuración del sitio).
+            </p>
+            <button type="button" className="btn" onClick={() => window.location.reload()}>
+              Reintentar
+            </button>
+          </div>
         )}
         {status === 'ready' && (
           <>
             {!playing && !riding && <ResumeBanner />}
             {/* Keyed by section, so each one fades in when it opens. */}
             <main key={tab} className="section-in">
-              <Suspense fallback={<Loading />}>
-                {tab === 'home' && <HomeView />}
-                {tab === 'ride' && <RideHubView />}
-                {tab === 'library' && <LibraryView />}
-                {tab === 'routes' && <RoutesView />}
-                {tab === 'history' && <HistoryView />}
-                {tab === 'sensors' && <SensorsView />}
-                {tab === 'settings' && <SettingsView />}
-              </Suspense>
+              <ErrorBoundary
+                fallback={(error, reset) => <ErrorPanel error={error} onRetry={reset} />}
+              >
+                <Suspense fallback={<Loading />}>
+                  {tab === 'home' && <HomeView />}
+                  {tab === 'ride' && <RideHubView />}
+                  {tab === 'library' && <LibraryView />}
+                  {tab === 'routes' && <RoutesView />}
+                  {tab === 'history' && <HistoryView />}
+                  {tab === 'sensors' && <SensorsView />}
+                  {tab === 'settings' && <SettingsView />}
+                </Suspense>
+              </ErrorBoundary>
             </main>
           </>
         )}
       </div>
-      <Suspense fallback={<Loading overlay label="Preparando…" />}>
-        {editing && <EditorSheet key={editing.id ?? 'new'} initial={editing} />}
-        {playing && (
-          <Player
-            key={playing.id}
-            workout={playing}
-            mode={playingMode}
-            route={playingRoute}
-            resume={resume?.kind === 'workout' ? resume : null}
+      <ErrorBoundary
+        fallback={(error, reset) => (
+          <ErrorPanel
+            overlay
+            error={error}
+            onRetry={reset}
+            note={
+              playing || (riding && !demo)
+                ? 'Lo grabado hasta hace unos segundos está guardado: al recargar la app, te ofrece seguir la sesión.'
+                : null
+            }
+            actions={
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  closeOverlays();
+                  reset();
+                }}
+              >
+                Cerrar
+              </button>
+            }
           />
         )}
-        {riding && (
-          <RideView
-            key={riding.route.id + (demo ? '-demo' : '')}
-            route={riding.route}
-            mode={riding.mode}
-            resume={resume?.kind === 'ride' ? resume : null}
-            demo={demo}
-          />
-        )}
-      </Suspense>
+      >
+        <Suspense fallback={<Loading overlay label="Preparando…" />}>
+          {editing && <EditorSheet key={editing.id ?? 'new'} initial={editing} />}
+          {playing && (
+            <Player
+              key={playing.id}
+              workout={playing}
+              mode={playingMode}
+              route={playingRoute}
+              resume={resume?.kind === 'workout' ? resume : null}
+            />
+          )}
+          {riding && (
+            <RideView
+              key={riding.route.id + (demo ? '-demo' : '')}
+              route={riding.route}
+              mode={riding.mode}
+              resume={resume?.kind === 'ride' ? resume : null}
+              demo={demo}
+            />
+          )}
+        </Suspense>
+      </ErrorBoundary>
       <UpdatePrompt />
       <Toast />
     </>

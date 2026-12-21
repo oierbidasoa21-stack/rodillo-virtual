@@ -87,8 +87,16 @@ export default function HomeView() {
         />
         <HomeTile
           kicker="Mi semana"
-          title={`${week?.sessions ?? 0} ${week?.sessions === 1 ? 'sesión' : 'sesiones'}`}
-          detail={`${formatMinutes(week?.durationSec ?? 0)} · carga ${Math.round(week?.load ?? 0)}`}
+          title={
+            week?.sessions
+              ? `${week.sessions} ${week.sessions === 1 ? 'sesión' : 'sesiones'}`
+              : 'Nada aún'
+          }
+          detail={
+            week?.sessions
+              ? `${formatMinutes(week.durationSec)} · carga ${Math.round(week.load)}`
+              : 'Tus sesiones de esta semana saldrán aquí.'
+          }
           action="Ver historial"
           onClick={() => setTab('history')}
         />

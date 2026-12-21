@@ -74,6 +74,14 @@ La app se puede instalar y después funciona **sin conexión**.
 
 Al abrirla solo se carga lo de **Inicio**; el resto de secciones se trae por detrás en cuanto la app está quieta, y el 3D (la parte más pesada) empieza a bajarse al entrar en **Rodar**, para que esté listo al empezar. Si una sección aún no ha llegado, verás **«Cargando…»** un momento en vez de una pantalla en blanco.
 
+**Si algo falla**, la app lo dice en vez de quedarse en blanco, y solo en la parte que ha fallado:
+
+- **Una sección** que da error muestra qué ha pasado, con **Reintentar** y **Recargar la app**. Tus datos guardados no se tocan.
+- Si una parte de la app **no se ha podido descargar** (sin conexión antes de que quedara guardada, o justo después de una versión nueva), solo sirve **Recargar la app**, y el mensaje lo dice.
+- Si falla el **player** o la **vista de una ruta** durante una sesión, lo grabado hasta unos segundos antes está guardado: al recargar, la app te ofrece seguir. **Cerrar** vuelve a las secciones.
+- Si falla el **3D**, la salida no se para: **Seguir en 2D** cambia a la vista plana.
+- Si el navegador **no deja guardar datos** (ventana privada, o el sitio tiene bloqueado el almacenamiento), lo dice al abrir, con qué revisar en Chrome y **Reintentar**.
+
 1. Con la app abierta y conexión a internet, pulsa el icono de instalar en la barra de direcciones de Chrome (o menú ⋮ → **Transmitir, guardar y compartir → Instalar página como aplicación**).
 2. Se abre en su propia ventana y aparece en el menú Inicio de Windows.
 3. Cuando hay una versión nueva sale el aviso **«Nueva versión disponible»** con el botón **Actualizar**. La app nunca se recarga sola, y el aviso no sale mientras haces una sesión o editas una.

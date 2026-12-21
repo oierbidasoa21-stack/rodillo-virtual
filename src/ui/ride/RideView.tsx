@@ -45,6 +45,8 @@ import StravaCard from '../session/StravaCard';
 import { isSimulatedSession, sessionFile } from '../../recording/sessionFile';
 import { downloadText } from '../download';
 import { hasWebGL } from '../world/webgl';
+import ErrorBoundary from '../ErrorBoundary';
+import ErrorPanel from '../ErrorPanel';
 import { TIME_OF_DAY_LABEL, type TimeOfDay } from '../world/timeOfDay';
 import { buildingsPlan } from '../../domain/buildings/official';
 import { useRoutesStore } from '../../store/routesStore';
@@ -344,20 +346,36 @@ export default function RideView({
 
         {in3d ? (
           <div className="world-stage">
-            <Suspense fallback={<p className="world-loading">Cargando el mundo 3D…</p>}>
-              <World3D
-                route={route}
-                distanceM={ride.distanceM}
-                speedMs={ride.speedMs}
-                cadenceRpm={cadence}
-                running={running}
-                timeOfDay={timeOfDay}
-                quality={graphicsQuality}
-                autoQuality={autoQuality}
-                showFps={showFps}
-                ghost={ghostNow}
-              />
-            </Suspense>
+            {/* A failed 3D (WebGL lost, its code not downloaded) never stops the ride (T25). */}
+            <ErrorBoundary
+              fallback={(error, reset) => (
+                <ErrorPanel
+                  error={error}
+                  onRetry={reset}
+                  note="La sesión sigue: puedes seguir rodando en la vista 2D."
+                  actions={
+                    <button type="button" className="btn primary" onClick={() => setView('2d')}>
+                      Seguir en 2D
+                    </button>
+                  }
+                />
+              )}
+            >
+              <Suspense fallback={<p className="world-loading">Cargando el mundo 3D…</p>}>
+                <World3D
+                  route={route}
+                  distanceM={ride.distanceM}
+                  speedMs={ride.speedMs}
+                  cadenceRpm={cadence}
+                  running={running}
+                  timeOfDay={timeOfDay}
+                  quality={graphicsQuality}
+                  autoQuality={autoQuality}
+                  showFps={showFps}
+                  ghost={ghostNow}
+                />
+              </Suspense>
+            </ErrorBoundary>
             <div className="world-hud">
               {hud}
               {ghost && ghostNow && <GhostChip gapSec={ghostNow.gapSec} dateMs={ghost.dateMs} />}
