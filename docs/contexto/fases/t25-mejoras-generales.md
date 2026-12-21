@@ -54,6 +54,11 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
   - **Sin altitud**, también un GPX sin `<ele>` (que antes se rechazaba): un aviso pide permiso, porque se manda la zona a AWS Terrain Tiles. La altitud sale con `lineHeights` del relieve, como en «Crear en el mapa», y la ruta queda con la descripción «Altitud del relieve: el archivo no la traía».
   - **Interfaz**: el botón pasa a «Importar ruta».
   - **Prueba**: `pruebas/scripts/t25-kml-tcx.mjs`, con el relieve contestado con una tesela inventada.
+- **6 · Colores de los edificios de OSM por uso** (2026-12-20).
+  - **Etiquetas**: el lector de Overpass guarda también `building:use`, `amenity`, `shop`, `office`, `craft`, `tourism`, `leisure`, `religion` y `man_made`.
+  - **`buildingClass`**: si `building` no dice el uso (casi siempre `yes`), lo deduce de esas etiquetas, con las mismas clases, colores y fachadas que los oficiales. Tiene tests.
+  - **Paisajes anteriores**: no guardaron esas etiquetas; el manual dice que hay que volver a descargarlos.
+  - **Comprobado** con el pueblo inventado de `fase11-edificios`, con usos variados.
 - **7 · Atajos de teclado y accesibilidad** (2026-12-20).
   - **Atajos**:
     - Espacio empieza, pausa o reanuda; C cuenta el pulso; V cambia entre 2D y 3D; «?» abre la ayuda; Esc la cierra. F (pantalla completa) y ↑/↓ (marchas) ya existían.

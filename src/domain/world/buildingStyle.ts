@@ -69,8 +69,86 @@ const CLASS_OF: Record<string, BuildingClass> = {
   carport: 'ancillary',
 };
 
+/** What other OpenStreetMap tags say of a building's use (T25), when `building` does not. */
+const AMENITY_CLASS: Record<string, BuildingClass> = {
+  school: 'public',
+  kindergarten: 'public',
+  college: 'public',
+  university: 'public',
+  hospital: 'public',
+  clinic: 'public',
+  doctors: 'public',
+  townhall: 'public',
+  library: 'public',
+  police: 'public',
+  fire_station: 'public',
+  community_centre: 'public',
+  courthouse: 'public',
+  post_office: 'public',
+  social_facility: 'public',
+  place_of_worship: 'religious',
+  monastery: 'religious',
+  restaurant: 'commercial',
+  cafe: 'commercial',
+  bar: 'commercial',
+  pub: 'commercial',
+  fast_food: 'commercial',
+  bank: 'commercial',
+  pharmacy: 'commercial',
+  fuel: 'commercial',
+  marketplace: 'commercial',
+  cinema: 'commercial',
+  theatre: 'public',
+  parking: 'ancillary',
+  shelter: 'ancillary',
+  toilets: 'ancillary',
+};
+const TOURISM_CLASS: Record<string, BuildingClass> = {
+  hotel: 'commercial',
+  motel: 'commercial',
+  hostel: 'commercial',
+  guest_house: 'commercial',
+  apartment: 'residential',
+  chalet: 'residential',
+  museum: 'public',
+};
+const LEISURE_CLASS: Record<string, BuildingClass> = {
+  sports_centre: 'sports',
+  sports_hall: 'sports',
+  stadium: 'sports',
+  fitness_centre: 'sports',
+  swimming_pool: 'sports',
+};
+const MAN_MADE_CLASS: Record<string, BuildingClass> = {
+  works: 'industrial',
+  storage_tank: 'industrial',
+  silo: 'agricultural',
+  wastewater_plant: 'industrial',
+  water_works: 'industrial',
+};
+
+/**
+ * A building's class: from its `building` tag, the official services' use or OSM's own
+ * value. When that only says «yes» (most of OpenStreetMap), from what else it has
+ * (T25): `building:use`, `amenity`, `shop`, `office`, `craft`, `tourism`, `leisure`,
+ * `religion` and `man_made`. Nothing to go by: 'other'.
+ */
 export function buildingClass(tags: Readonly<Record<string, string>>): BuildingClass {
-  return CLASS_OF[tags.building ?? ''] ?? 'other';
+  const own = CLASS_OF[tags.building ?? ''];
+  if (own) return own;
+  const use = CLASS_OF[tags['building:use'] ?? ''];
+  if (use) return use;
+  const amenity = AMENITY_CLASS[tags.amenity ?? ''];
+  if (amenity) return amenity;
+  if (tags.religion) return 'religious';
+  if (tags.shop || tags.office) return 'commercial';
+  if (tags.craft) return 'industrial';
+  return (
+    TOURISM_CLASS[tags.tourism ?? ''] ??
+    LEISURE_CLASS[tags.leisure ?? ''] ??
+    MAN_MADE_CLASS[tags.man_made ?? ''] ??
+    'other'
+  );
 }
 
 type Rgb = readonly [number, number, number];

@@ -157,6 +157,21 @@ describe('building look by use (phase 12)', () => {
     expect(buildingClass({ building: 'yes' })).toBe('other');
   });
 
+  it('reads the use from other OpenStreetMap tags when «building» says only «yes» (T25)', () => {
+    expect(buildingClass({ building: 'yes', 'building:use': 'apartments' })).toBe('residential');
+    expect(buildingClass({ building: 'yes', amenity: 'school' })).toBe('public');
+    expect(buildingClass({ building: 'yes', amenity: 'place_of_worship' })).toBe('religious');
+    expect(buildingClass({ building: 'yes', religion: 'christian' })).toBe('religious');
+    expect(buildingClass({ building: 'yes', shop: 'bakery' })).toBe('commercial');
+    expect(buildingClass({ building: 'yes', office: 'company' })).toBe('commercial');
+    expect(buildingClass({ building: 'yes', craft: 'carpenter' })).toBe('industrial');
+    expect(buildingClass({ building: 'yes', tourism: 'hotel' })).toBe('commercial');
+    expect(buildingClass({ building: 'yes', leisure: 'sports_centre' })).toBe('sports');
+    expect(buildingClass({ building: 'yes', man_made: 'works' })).toBe('industrial');
+    // The building tag wins when it says something.
+    expect(buildingClass({ building: 'house', shop: 'bakery' })).toBe('residential');
+  });
+
   it('gives each class its façade, a terracotta roof to houses and the same look every time', () => {
     const home = buildingStyle({ building: 'house' }, 0.3);
     expect(home.pattern).toBe('windows');
