@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { type Route, segmentGrade } from '../../domain/route/route';
-import { gradeColor } from './rideFormat';
+import { formatGap, gradeColor } from './rideFormat';
 
 interface Props {
   route: Route;
@@ -11,6 +11,8 @@ interface Props {
   height?: number;
   /** Where your ghost is, in metres into the route: a mark and a bar for the gap. */
   ghostM?: number | null;
+  /** Gap to the ghost in seconds, written by its mark (T25): + behind, − ahead. */
+  ghostGapSec?: number | null;
 }
 
 const W = 1000;
@@ -28,6 +30,7 @@ export default function ElevationProfile({
   aheadM = 500,
   height = 120,
   ghostM = null,
+  ghostGapSec = null,
 }: Props) {
   const geo = useMemo(() => {
     const step = Math.max(1, Math.ceil(route.points.length / MAX_DRAWN));
@@ -155,6 +158,18 @@ export default function ElevationProfile({
           className="elevation-dot"
           style={{ left: `${(marker.x / W) * 100}%`, top: `${(marker.y / H) * 100}%` }}
         />
+      )}
+      {ghostX !== null && ghostGapSec !== null && (
+        // The gap in seconds by the ghost's mark (T25), on the side away from you.
+        <span
+          className={`elevation-ghost-label ${ghostGapSec > 0.5 ? 'behind' : ghostGapSec < -0.5 ? 'ahead' : ''}`}
+          style={{
+            left: `${(ghostX / W) * 100}%`,
+            transform: marker && ghostX < marker.x ? 'translateX(-100%)' : undefined,
+          }}
+        >
+          Fantasma {formatGap(ghostGapSec)}
+        </span>
       )}
     </div>
   );

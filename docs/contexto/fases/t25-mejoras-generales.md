@@ -41,6 +41,12 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
   - **`onboardingDone` en los ajustes**, con test. Solo sale en una instalación nueva.
   - **Capturas:** `t11-capturas-manual.mjs` saca la captura `38-primera-vez` y salta el asistente.
   - **Prueba:** `pruebas/scripts/t25-primera-vez.mjs`.
+- **4 · Fantasma más visible** (2026-12-20). Ya tenía color propio, etiqueta flotante y barra de diferencia en el perfil, y se le añade:
+  - **Contorno blanco**: cada pieza se dibuja otra vez por detrás, empujada hacia fuera en el shader (2 cm + 3 mm por metro de distancia a la cámara), con un solo programa para todas.
+  - **Etiqueta** algo más grande.
+  - **Cifra en el perfil**: la diferencia en segundos junto a la marca del fantasma («Fantasma +8 s»), con `formatGap` (con test).
+  - **Prueba**: `pruebas/scripts/t25-fantasma.mjs` siembra una salida inventada (el fantasma nunca sale de una salida simulada) y abre la demo.
+  - **Nota técnica**: `MeshBasicMaterial` solo tiene `objectNormal` con mapa de entorno o skinning, así que el contorno usa el atributo `normal`.
 - **5 · KML y TCX** (2026-12-20).
   - **Lector**: `domain/route/trackFile.ts`, con tests, reconoce el formato por el contenido.
     - KML: `LineString` o `gx:Track`. Una línea con todas las altitudes a 0 se toma como sin altitud.

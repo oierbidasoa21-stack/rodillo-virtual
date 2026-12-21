@@ -379,6 +379,7 @@ export default function RideView({
               route={route}
               positionM={ride.distanceM}
               ghostM={ghostNow ? ghostNow.distanceM % route.distanceM : null}
+              ghostGapSec={ghostNow?.gapSec ?? null}
               height={in3d ? 80 : 150}
             />
           </div>

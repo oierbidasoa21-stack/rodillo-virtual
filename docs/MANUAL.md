@@ -417,8 +417,8 @@ El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **
 
 Al repetir una ruta, rueda contigo tu **salida más rápida en ella** (sale de su grabación), y se ve cuántos segundos le sacas o te saca.
 
-- En 3D es el mismo ciclista con su bici, **azul claro y semitransparente**, con una etiqueta encima (por ejemplo, «Tú · 23 nov», el día de esa salida) que se lee igual de cerca que de lejos.
-- En el **perfil de la ruta** sale como una raya discontinua, y una barra une su posición con la tuya: verde si vas por delante, roja si vas por detrás.
+- En 3D es el mismo ciclista con su bici, **azul claro y semitransparente**, con un **contorno blanco** que se ensancha con la distancia para que no se pierda contra el paisaje, y una etiqueta encima (por ejemplo, «Tú · 23 nov», el día de esa salida) que se lee igual de cerca que de lejos.
+- En el **perfil de la ruta** sale como una raya discontinua, con la diferencia escrita al lado («Fantasma +8 s» si te saca 8 segundos, en rojo; «−8 s» si se los sacas tú, en verde), y una barra une su posición con la tuya: verde si vas por delante, roja si vas por detrás.
 
 ### Demo 3D
 
