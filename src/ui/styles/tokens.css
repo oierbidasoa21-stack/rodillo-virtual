@@ -78,8 +78,10 @@
   --z4: #df8738;
   --z5: #d4583c;
   --z6: #a83866;
-  --ok: #2f8a5f;
-  --warn: #b8691f;
+  /* AA (4.5:1) on every light surface (T25): was #2f8a5f, 3.8–4.3:1. */
+  --ok: #297a54;
+  /* AA on every light surface (T25): was #b8691f, 3.7–4.1:1. */
+  --warn: #a15c1b;
   --bad: #c03a3a;
   --series-condition: #2f5fd0;
   --series-fatigue: #b8691f;

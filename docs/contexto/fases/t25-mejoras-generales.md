@@ -41,8 +41,32 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
   - **`onboardingDone` en los ajustes**, con test. Solo sale en una instalación nueva.
   - **Capturas:** `t11-capturas-manual.mjs` saca la captura `38-primera-vez` y salta el asistente.
   - **Prueba:** `pruebas/scripts/t25-primera-vez.mjs`.
+- **4 · Fantasma más visible** (2026-12-20). Ya tenía color propio, etiqueta flotante y barra de diferencia en el perfil, y se le añade:
+  - **Contorno blanco**: cada pieza se dibuja otra vez por detrás, empujada hacia fuera en el shader (2 cm + 3 mm por metro de distancia a la cámara), con un solo programa para todas.
+  - **Etiqueta** algo más grande.
+  - **Cifra en el perfil**: la diferencia en segundos junto a la marca del fantasma («Fantasma +8 s»), con `formatGap` (con test).
+  - **Prueba**: `pruebas/scripts/t25-fantasma.mjs` siembra una salida inventada (el fantasma nunca sale de una salida simulada) y abre la demo.
+  - **Nota técnica**: `MeshBasicMaterial` solo tiene `objectNormal` con mapa de entorno o skinning, así que el contorno usa el atributo `normal`.
+- **5 · KML y TCX** (2026-12-20).
+  - **Lector**: `domain/route/trackFile.ts`, con tests, reconoce el formato por el contenido.
+    - KML: `LineString` o `gx:Track`. Una línea con todas las altitudes a 0 se toma como sin altitud.
+    - TCX: los `Trackpoint` con posición, y el nombre del `Course`. Si el TCX es de rodillo, sin posiciones, da un error que lo explica.
+  - **Sin altitud**, también un GPX sin `<ele>` (que antes se rechazaba): un aviso pide permiso, porque se manda la zona a AWS Terrain Tiles. La altitud sale con `lineHeights` del relieve, como en «Crear en el mapa», y la ruta queda con la descripción «Altitud del relieve: el archivo no la traía».
+  - **Interfaz**: el botón pasa a «Importar ruta».
+  - **Prueba**: `pruebas/scripts/t25-kml-tcx.mjs`, con el relieve contestado con una tesela inventada.
 - **6 · Colores de los edificios de OSM por uso** (2026-12-20).
   - **Etiquetas**: el lector de Overpass guarda también `building:use`, `amenity`, `shop`, `office`, `craft`, `tourism`, `leisure`, `religion` y `man_made`.
   - **`buildingClass`**: si `building` no dice el uso (casi siempre `yes`), lo deduce de esas etiquetas, con las mismas clases, colores y fachadas que los oficiales. Tiene tests.
   - **Paisajes anteriores**: no guardaron esas etiquetas; el manual dice que hay que volver a descargarlos.
   - **Comprobado** con el pueblo inventado de `fase11-edificios`, con usos variados.
+- **7 · Atajos de teclado y accesibilidad** (2026-12-20).
+  - **Atajos**:
+    - Espacio empieza, pausa o reanuda; C cuenta el pulso; V cambia entre 2D y 3D; «?» abre la ayuda; Esc la cierra. F (pantalla completa) y ↑/↓ (marchas) ya existían.
+    - Terminar no tiene tecla.
+    - El mapeo es puro (`ui/player/keys.ts`, con test) y lo escucha `usePlayerKeys`. Espacio cancela su efecto por defecto, para que no pulse también el botón que tiene el foco.
+    - Ayuda en un diálogo (`KeysHelp`) y botón «?» junto a «Pantalla completa».
+  - **Accesibilidad**:
+    - El foco visible ya existía (`:focus-visible` con el acento).
+    - Contraste AA en los dos temas: medidos todos los tokens de texto. En claro, `--ok` y `--warn` no llegaban a 4,5:1 y se han oscurecido (#297a54 y #a15c1b, 4,6–5,2:1).
+    - Barra: Sensores y Ajustes pasan a su propia lista de pestañas (un `role="tab"` debe estar dentro de una), y el botón de los iconos de sensores dice el estado de cada uno.
+  - **Prueba**: `pruebas/scripts/t25-atajos.mjs`.

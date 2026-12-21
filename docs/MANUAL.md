@@ -291,6 +291,25 @@ De arriba abajo:
 
 Mientras corre una sesión, la pantalla del ordenador no se apaga sola.
 
+### Atajos de teclado
+
+En el player y al rodar una ruta, sin quitar las manos del manillar más de lo justo:
+
+| Tecla       | Qué hace                                          |
+| ----------- | ------------------------------------------------- |
+| **Espacio** | Empezar, pausar o reanudar                        |
+| **↑ / +**   | Marcha más dura (cambios virtuales)               |
+| **↓ / −**   | Marcha más suave                                  |
+| **C**       | Contar el pulso (en el player, bloques por pulso) |
+| **V**       | Cambiar entre la vista 2D y la 3D (en una ruta)   |
+| **F**       | Pantalla completa                                 |
+| **?**       | La lista de atajos (también el botón **?**)       |
+| **Esc**     | Cerrar la lista o el contador                     |
+
+**Terminar** no tiene tecla a propósito, para que no se acabe una sesión sin querer. Las teclas no hacen nada mientras escribes en un campo.
+
+![Atajos de teclado](manual/39-atajos.png)
+
 ### Contador de pulso de 10″
 
 Para quien entrena sin banda. **Contar pulso → Empezar**: cuenta atrás 3-2-1, un pitido para empezar a contar, 10 segundos, doble pitido para parar, y después un teclado para meter el número. El resumen enseña cada conteo y si estaba en zona. Los pitidos del contador suenan siempre, aunque estén apagados en Ajustes, porque el conteo depende de ellos.
@@ -317,13 +336,21 @@ La sesión en curso se guarda cada 10 segundos, al pausar y al cambiar de pesta�
 
 ## 6. Rutas y vista 3D
 
-En **Rutas** hay, arriba, **Crear en el mapa** e **Importar GPX**; debajo, la **Demo 3D**, tus rutas y tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas). Cada ruta sale como una tarjeta, en dos columnas, con su distancia, su desnivel y su pendiente máxima, el perfil y **Rodar** o **Con una sesión…**.
+En **Rutas** hay, arriba, **Crear en el mapa** e **Importar ruta**; debajo, la **Demo 3D**, tus rutas y tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas). Cada ruta sale como una tarjeta, en dos columnas, con su distancia, su desnivel y su pendiente máxima, el perfil y **Rodar** o **Con una sesión…**.
 
 ![Rutas](manual/10-rutas.png)
 
-### Importar un GPX
+### Importar una ruta (GPX, KML o TCX)
 
-**Importar GPX** carga una ruta con altitud (de una salida tuya o de una ruta hecha en gpx.studio, Strava, Komoot o RideWithGPS). Se guarda **solo en este navegador**. La app la remuestrea cada 10 m y suaviza la altitud, para que el ruido del GPS no dé pendientes falsas.
+**Importar ruta** carga una ruta de una salida tuya o hecha en gpx.studio, Strava, Komoot, RideWithGPS, Google Earth o My Maps. Sirven tres formatos:
+
+- **GPX**, el más común;
+- **KML**, el de Google Earth y My Maps (la primera línea del archivo);
+- **TCX**, el de los cursos y salidas de Garmin. Una salida en rodillo no lleva posición, así que no sirve como ruta.
+
+Se guarda **solo en este navegador**. La app la remuestrea cada 10 m y suaviza la altitud, para que el ruido del GPS no dé pendientes falsas.
+
+Si el archivo **no trae altitud** (pasa a menudo con los KML), la app avisa antes de hacer nada: puede sacarla del **relieve**, pidiendo a AWS Terrain Tiles las teselas de relieve de la zona (solo la zona, nada de tus datos), como al descargar el paisaje. Con **Pedir la altitud** se importa y su tarjeta dice «Altitud del relieve: el archivo no la traía»; con **Cancelar** no se importa nada.
 
 ### Crear una ruta en el mapa
 
@@ -390,8 +417,8 @@ El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **
 
 Al repetir una ruta, rueda contigo tu **salida más rápida en ella** (sale de su grabación), y se ve cuántos segundos le sacas o te saca.
 
-- En 3D es el mismo ciclista con su bici, **azul claro y semitransparente**, con una etiqueta encima (por ejemplo, «Tú · 23 nov», el día de esa salida) que se lee igual de cerca que de lejos.
-- En el **perfil de la ruta** sale como una raya discontinua, y una barra une su posición con la tuya: verde si vas por delante, roja si vas por detrás.
+- En 3D es el mismo ciclista con su bici, **azul claro y semitransparente**, con un **contorno blanco** que se ensancha con la distancia para que no se pierda contra el paisaje, y una etiqueta encima (por ejemplo, «Tú · 23 nov», el día de esa salida) que se lee igual de cerca que de lejos.
+- En el **perfil de la ruta** sale como una raya discontinua, con la diferencia escrita al lado («Fantasma +8 s» si te saca 8 segundos, en rojo; «−8 s» si se los sacas tú, en verde), y una barra une su posición con la tuya: verde si vas por delante, roja si vas por detrás.
 
 ### Demo 3D
 

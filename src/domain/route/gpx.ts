@@ -38,7 +38,10 @@ function attr(tag: string, name: string): number | null {
  * Reads track points (or route points, if there's no track) from GPX text.
  * A small purpose-built reader: `domain/` must run in Node, which has no DOMParser.
  */
-export function parseGpx(text: string): ParseResult<GpxTrack> {
+export function parseGpx(
+  text: string,
+  opts: { allowNoHeights?: boolean } = {},
+): ParseResult<GpxTrack> {
   if (!/<gpx[\s>]/i.test(text)) return { ok: false, errors: ['El archivo no es un GPX.'] };
 
   const pointPattern = (tag: string) =>
@@ -63,7 +66,7 @@ export function parseGpx(text: string): ParseResult<GpxTrack> {
 
   const errors: string[] = [];
   if (points.length < 2) errors.push('El GPX necesita al menos 2 puntos válidos.');
-  if (points.length >= 2 && points.every((p) => p.ele === null)) {
+  if (!opts.allowNoHeights && points.length >= 2 && points.every((p) => p.ele === null)) {
     errors.push('El GPX no tiene altitud (<ele>): sin ella no hay pendiente.');
   }
   if (errors.length) return { ok: false, errors };
