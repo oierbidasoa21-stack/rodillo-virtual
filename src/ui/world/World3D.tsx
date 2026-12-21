@@ -292,6 +292,7 @@ export default function World3D({
                 grid={nearGrid}
                 fineAt={fine?.at}
                 maxTrees={preset.maxTrees}
+                motion={motion}
               />
             )}
           </>
@@ -306,7 +307,9 @@ export default function World3D({
         <WorldGuardrails path={path} />
         <WorldSpectators path={path} index={index} motion={motion} density={preset.crowdDensity} />
         {/* With real landscape nothing is made up: trees only where OpenStreetMap has a wood. */}
-        {!real && <WorldTrees path={path} index={index} density={preset.propDensity} />}
+        {!real && (
+          <WorldTrees path={path} index={index} density={preset.propDensity} motion={motion} />
+        )}
         {!real && <WorldScenery path={path} index={index} density={preset.propDensity} />}
         <WorldRider path={path} motion={motion} segments={preset.riderSegments} />
         {ghost && (
