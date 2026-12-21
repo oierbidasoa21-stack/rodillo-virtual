@@ -27,7 +27,7 @@ export default async function run(page) {
 
   await tab(page, 'Sesiones').click();
   await page.getByRole('button', { name: 'Empezar' }).first().click();
-  await page.getByRole('button', { name: 'Empezar' }).last().click();
+  await page.locator('.controls .btn.primary').click(); // the player's button (T25: own chunk)
   await page.waitForTimeout(4000);
   const live = await page.locator('.live').innerText();
   await page.getByRole('button', { name: 'Terminar' }).dblclick();

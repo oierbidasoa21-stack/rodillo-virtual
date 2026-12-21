@@ -1,5 +1,7 @@
 # T25 — Mejoras generales
 
+**Estado: cerrada el 2026-12-21.** Los diez puntos están hechos, en #212, #213, #219–#224, #227 y #230. Aparte, #225 pasa el job de E2E a la imagen oficial de Playwright. Las capturas finales están en `pruebas/capturas/t25-final-*.png` (ver «Cierre»).
+
 Lo pidió el usuario el 2026-12-11 a través del coordinador: «todas las mejoras posibles, en cualquier área». Se empieza al terminar T24 y se trabaja sin esperar aprobación. Cada punto tiene su issue y su PR, con el manual al día, y se avisa al coordinador con cada número. Al acabar, parar y esperar.
 
 Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita que el usuario cree una app en Strava) y todo lo que requiera hardware real.
@@ -101,3 +103,12 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
   - **Almacenamiento bloqueado**: el mensaje dice qué revisar en Chrome y trae «Reintentar».
   - **Vacíos**: «Mi semana» dice «Nada aún» en vez de «0 sesiones · 0′ · carga 0». «Mis rutas» vacío nombra GPX, KML y TCX y «Crear en el mapa». Historial, Mis sesiones y el resto ya tenían su texto.
   - **Prueba**: `pruebas/scripts/t25-errores.mjs` corta la descarga del 3D y del Historial, bloquea IndexedDB en otra pestaña y captura los vacíos de una instalación nueva.
+
+## Cierre (2026-12-21)
+
+- **Capturas del manual rehechas** con los scripts de siempre, contra el build de `main`:
+  - Cambian las vistas 3D por la etiqueta «Paisaje real» o «Mundo inventado», la línea de lo que falta, el botón «?» y los árboles nuevos: `18-paisaje-3d`, `22-mapa-3d`, `24-edificios-3d`, `25-osm-naturaleza-3d`, `32-nivel3-3d` y `36-rodillo-marchas`.
+  - Las demás coinciden con las del repo, salvo las fechas y el movimiento del 3D, y no se suben. `10-rutas` ya iba en #230.
+  - `22-mapa-3d` es de la primera pasada a DSF=1: en la de DSF=2, BRouter no contestó a la app desde la nube.
+- **Scripts arreglados** para las secciones que se cargan al abrirlas: `fase8-control`, `fase8-rodillo` y `t23-capturas-juego` pulsaban el «Empezar» de una tarjeta de la biblioteca, que queda detrás del player, en vez del botón del player.
+- **Juego final para el usuario** en `pruebas/capturas/t25-final-*.png`, 8 pantallas a 1280×900 en oscuro: asistente, demo con etiqueta, fantasma, importar ruta (sin altitud), ayuda de atajos, edificios de OSM, árboles y error del 3D. La lista de qué script saca cada una está en `pruebas/scripts/t25-capturas-final.mjs`.

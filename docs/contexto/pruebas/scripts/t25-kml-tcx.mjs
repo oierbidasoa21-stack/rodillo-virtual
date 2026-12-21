@@ -83,6 +83,9 @@ export default async function run(page) {
   await page
     .getByRole('group', { name: 'Altitud del relieve' })
     .screenshot({ path: `${OUT}/t25-sin-altitud.png` });
+  // The whole window too, with the notice in view, for the T25 closing set.
+  await page.getByRole('group', { name: 'Altitud del relieve' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${OUT}/t25-sin-altitud-pagina.png` });
   await page.getByRole('button', { name: 'Pedir la altitud' }).click();
   await card('Valle KML (inventada)').waitFor({ timeout: 30_000 });
   const kmlCard = await card('Valle KML (inventada)').innerText();

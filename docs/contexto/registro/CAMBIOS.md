@@ -385,6 +385,17 @@ Con _squash_, un PR por punto (#202–#211):
 
 - `a840a0b` · 2026-12-11 · feat(routes): clearer demo with real landscape first and a world label (T25, 1) ([#212](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/212))
 - `76bacae` · 2026-12-11 · test(e2e): end-to-end Playwright test in CI with invented data (T25, 2) ([#213](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/213))
+- `85bf66f` · 2026-12-21 · feat(home): first-time guide in Inicio, and T24 closed in the context (T25, 3) ([#219](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/219))
+- `9b5e387` · 2026-12-21 · feat(routes): import KML and TCX routes, heights from the relief when missing (T25, 5) ([#221](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/221))
+- `c31793b` · 2026-12-21 · feat(player): keyboard shortcuts with a help, and basic accessibility (T25, 7) ([#223](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/223))
+- `9be57bc` · 2026-12-21 · feat(world): ghost with an outline and its gap on the profile (T25, 4) ([#220](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/220))
+- `66ec394` · 2026-12-21 · feat(world): colour OpenStreetMap buildings by their use like the official ones (T25, 6) ([#222](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/222))
+- `48ab5e8` · 2026-12-21 · perf(world): detailed trees near the rider and light impostors far away (T25, 8) ([#224](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/224))
+- `fc5c36d` · 2026-12-21 · ci: run the end-to-end job in Playwright's own image (T25) ([#225](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/225))
+- `4a48156` · 2026-12-21 · perf(ui): split the code per section and preload the 3D on entering Rodar (T25, 9) ([#227](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/227))
+- `8052385` · 2026-12-21 · feat(ui): clear messages for errors and empty or loading states (T25, 10) ([#230](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/230))
+
+El cierre (contexto, capturas del manual y `pruebas/capturas/t25-final-*.png`) va en el PR `docs: close T25`.
 
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
