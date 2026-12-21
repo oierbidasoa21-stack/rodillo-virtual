@@ -54,7 +54,7 @@ export default async function run(page) {
     .locator('article.card', { has: page.locator('h3', { hasText: 'Umbral 3×10′' }) })
     .getByRole('button', { name: 'Empezar' })
     .click();
-  await page.getByRole('button', { name: 'Empezar' }).last().click();
+  await page.locator('.controls .btn.primary').click(); // the player's button (T25: own chunk)
   await page.waitForTimeout(8000);
   await page.screenshot({ path: `${OUT}/t23-juego-player.png` });
   await page.getByRole('button', { name: 'Terminar' }).dblclick();

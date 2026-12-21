@@ -83,7 +83,8 @@ export default async function run(page) {
     .locator('article.card', { has: page.locator('h3', { hasText: 'Sweet spot 3×12′' }) })
     .getByRole('button', { name: 'Empezar' })
     .click();
-  await page.getByRole('button', { name: 'Empezar' }).last().click();
+  // The player is its own chunk (T25): its button, not a library card's behind it.
+  await page.locator('.controls .btn.primary').click();
   await page.waitForTimeout(20_000);
   out.ergTarget = await page.locator('.zonecard').innerText();
   out.ergLive = await page.locator('.live-power').innerText();
