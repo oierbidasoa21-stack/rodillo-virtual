@@ -30,6 +30,11 @@ jobs:
   e2e:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest
+    # Playwright's own image, the same version as the pinned @playwright/test: Chromium and
+    # its system libraries are already in it, so nothing is installed with apt (T25:
+    # `playwright install --with-deps` failed when packages.microsoft.com answered 403).
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -37,8 +42,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The browser that matches the pinned @playwright/test.
-      - run: npx playwright install --with-deps chromium
       - run: npm run build
       # Every outside service is answered with invented data (e2e/fixtures.ts): no network.
       - run: npm run test:e2e
