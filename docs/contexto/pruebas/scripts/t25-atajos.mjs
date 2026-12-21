@@ -33,11 +33,19 @@ export default async function run(page) {
   await page.getByRole('tab', { name: 'Ajustes' }).first().click();
   await page.locator('#simulate').check();
   await page.getByRole('tab', { name: 'Sensores' }).first().click();
-  for (const b of await page.getByRole('button', { name: 'Conectar' }).all()) await b.click();
+  {
+    // Sections load on demand (T25): wait for the cards. Exact, so the top bar's
+    // «…sin conectar» button does not match.
+    const connect = page.getByRole('button', { name: 'Conectar', exact: true });
+    await connect.first().waitFor();
+    // Each click turns its button into «Desconectar»: always take the first one left.
+    for (let i = 0; i < 3 && (await connect.count()); i++) await connect.first().click();
+  }
   await page.clock.runFor(2_000);
   await nav(page, 'Sesiones').click();
   await page.getByRole('button', { name: 'Empezar' }).first().click();
   const play = page.locator('.controls .btn.primary');
+  await play.waitFor(); // the player is its own chunk (T25)
   await page.keyboard.press(' ');
   await page.clock.runFor(1_000);
   const afterSpace = await play.innerText();
@@ -62,6 +70,7 @@ export default async function run(page) {
   // Race view.
   await nav(page, 'Rutas').click();
   await page.getByRole('button', { name: 'Rodar', exact: true }).first().click();
+  await page.locator('.controls .btn.primary').waitFor();
   await page.keyboard.press(' ');
   await page.clock.runFor(500);
   const rideAfterSpace = await page.locator('.controls .btn.primary').innerText();

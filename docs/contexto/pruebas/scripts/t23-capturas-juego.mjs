@@ -31,7 +31,14 @@ export default async function run(page) {
   await page.getByRole('tab', { name: 'Ajustes' }).click();
   await page.locator('#simulate').check();
   await page.getByRole('tab', { name: 'Sensores' }).click();
-  for (const b of await page.getByRole('button', { name: 'Conectar' }).all()) await b.click();
+  {
+    // Sections load on demand (T25): wait for the cards. Exact, so the top bar's
+    // «…sin conectar» button does not match.
+    const connect = page.getByRole('button', { name: 'Conectar', exact: true });
+    await connect.first().waitFor();
+    // Each click turns its button into «Desconectar»: always take the first one left.
+    for (let i = 0; i < 3 && (await connect.count()); i++) await connect.first().click();
+  }
   await page.waitForTimeout(3000);
   await page.locator('.topbar').screenshot({ path: `${OUT}/t23-juego-barra-con-sensores.png` });
 

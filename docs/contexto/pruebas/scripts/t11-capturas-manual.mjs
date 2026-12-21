@@ -13,6 +13,23 @@ const tab = (page, name) =>
     .or(page.getByRole('button', { name, exact: true }))
     .first();
 
+// Sections and overlays load on demand (T25), and React shows them after a short timer:
+// with the fake clock, advance it until nothing is «Cargando…».
+async function settle(page) {
+  for (let i = 0; i < 50; i++) {
+    await page.clock.runFor(200);
+    if (!(await page.locator('.loading').count())) return;
+    await page.waitForTimeout(50);
+  }
+  throw new Error('Still loading');
+}
+
+/** Opens a section and waits until it is on screen. */
+async function open(page, name) {
+  await tab(page, name).click();
+  await settle(page);
+}
+
 const card = (page, title) =>
   page
     .locator('.sectionhead', { has: page.locator('h2', { hasText: title }) })
@@ -97,11 +114,11 @@ export default async function run(page) {
   }
 
   // 1 · Sesiones (la app se abre en Inicio, que se captura al final, con historial)
-  await tab(page, 'Sesiones').click();
+  await open(page, 'Sesiones');
   await shot(page, '01-sesiones');
 
   // 2 · Ajustes: datos, zonas y rodillo (con el ejemplo y un rodillo de la lista)
-  await tab(page, 'Ajustes').click();
+  await open(page, 'Ajustes');
   await page.locator('#trainer').selectOption({ index: 1 });
   await page.locator('#ftp').fill('200');
   await page.locator('#ftp').blur();
@@ -111,20 +128,28 @@ export default async function run(page) {
   await shot(card(page, 'Rodillo y potencia'), '04-ajustes-rodillo');
 
   // 3 · Sensores simulados conectados
-  await tab(page, 'Sensores').click();
-  for (const b of await page.getByRole('button', { name: 'Conectar' }).all()) await b.click();
+  await open(page, 'Sensores');
+  {
+    // Sections load on demand (T25): wait for the cards. Exact, so the top bar's
+    // «…sin conectar» button does not match.
+    const connect = page.getByRole('button', { name: 'Conectar', exact: true });
+    await connect.first().waitFor();
+    // Each click turns its button into «Desconectar»: always take the first one left.
+    for (let i = 0; i < 3 && (await connect.count()); i++) await connect.first().click();
+  }
   await page.clock.runFor(3_000);
   await shot(page, '05-sensores', { fullPage: true });
 
   // 4 · Editor de sesiones
-  await tab(page, 'Sesiones').click();
+  await open(page, 'Sesiones');
   await page.getByRole('button', { name: 'Nueva sesión' }).click();
-  await page.clock.runFor(500);
+  await settle(page);
   await shot(page, '06-editor');
   await page.locator('.sheet-top .btn.ghost').first().click();
 
   // 5 · Player por pulso, contador de 10″ y resumen
   await page.getByRole('button', { name: 'Empezar' }).first().click();
+  await settle(page);
   await page.locator('.controls .btn.primary').click();
   await page.clock.runFor(420_000);
   await shot(page, '07-player');
@@ -140,9 +165,10 @@ export default async function run(page) {
   await page.locator('.sheet-top .btn.primary').first().click();
 
   // 6 · Rutas y vista 3D
-  await tab(page, 'Rutas').click();
+  await open(page, 'Rutas');
   await shot(page, '10-rutas');
   await page.getByRole('button', { name: 'Rodar' }).nth(1).click();
+  await settle(page);
   await page.locator('.controls .btn.primary').click();
   // Avanzar el reloj con el 3D abierto pinta miles de fotogramas: se rueda en 2D y
   // se vuelve al 3D solo para la captura.
@@ -163,7 +189,7 @@ export default async function run(page) {
   const seeded = await seedHistory(page);
   await page.reload();
   await page.clock.runFor(1_500);
-  await tab(page, 'Historial').click();
+  await open(page, 'Historial');
   await page.clock.runFor(1_000);
   await shot(page, '12-historial');
   await page.locator('tr.clickable').first().click();
@@ -176,12 +202,12 @@ export default async function run(page) {
 
   // 8 · Inicio, con el historial de ejemplo
   await page.getByRole('button', { name: 'Volver al historial' }).first().click();
-  await tab(page, 'Inicio').click();
+  await open(page, 'Inicio');
   await page.clock.runFor(500);
   await shot(page, '15-inicio');
 
   // 9 · Rodar (T23): las formas de empezar
-  await tab(page, 'Rodar').click();
+  await open(page, 'Rodar');
   await page.clock.runFor(500);
   await shot(page, '37-rodar');
 
