@@ -370,6 +370,22 @@ Con _squash_ (un commit por PR), todos con refs #186:
 
 Falta el PR de las capturas finales (manual completo y `t23-final-*.png`), que cierra #186.
 
+## T24 — Rendimiento del 3D
+
+Con _squash_, todos con refs #196:
+
+- `3c33114` · 2026-12-11 · feat(world): automatic 3D quality from the measured frame rate (T24, 1) ([#197](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/197))
+- `992c7e9` · 2026-12-11 · feat(ui): name the Sensores and Ajustes buttons and draw a real cog (T24, 5) ([#199](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/199))
+- `37a87bf` · 2026-12-11 · feat(world): optional fps counter in the 3D view (T24, 2) ([#200](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/200))
+- `2ed320b` · 2026-12-11 · perf(world): smooth out 3D spikes and change quality level on the same canvas (T24, 3) ([#201](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/201))
+
+## T25 — Mejoras generales
+
+Con _squash_, un PR por punto (#202–#211):
+
+- `a840a0b` · 2026-12-11 · feat(routes): clearer demo with real landscape first and a world label (T25, 1) ([#212](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/212))
+- `76bacae` · 2026-12-11 · test(e2e): end-to-end Playwright test in CI with invented data (T25, 2) ([#213](https://github.com/oierbidasoa21-stack/rodillo-virtual/pull/213))
+
 ## Documentación de contexto (`docs/contexto/`) desde `3250f48`
 
 Commits de Claude en la nube (tareas, decisiones, estudios y página de seguimiento) y del agente de VS Code (estado y registro), que no estaban en ninguna fase:

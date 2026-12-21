@@ -82,10 +82,10 @@ export function withHeights(
 export function routeFromLine(
   line: readonly LonLat[],
   heightAt: (lon: number, lat: number) => number | null,
-  meta: { id: string; name: string },
+  meta: { id: string; name: string; description?: string },
 ): Route | null {
   const points = withHeights(line, heightAt);
   if (!points.some((p) => p.ele !== null)) return null;
-  const route = buildRoute(points, { ...meta, source: 'gpx' });
-  return route && { ...route, description: 'Creada en el mapa' };
+  const route = buildRoute(points, { id: meta.id, name: meta.name, source: 'gpx' });
+  return route && { ...route, description: meta.description ?? 'Creada en el mapa' };
 }

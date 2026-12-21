@@ -457,8 +457,8 @@
   pointer-events: none;
 }
 .elevation-ghost-label.behind {
-  color: #e0574b;
+  color: var(--bad);
 }
 .elevation-ghost-label.ahead {
-  color: #3fb86b;
+  color: var(--ok);
 }

@@ -68,7 +68,10 @@ export default function TopBar({ ready }: { ready: boolean }) {
               type="button"
               className="sensor-icons"
               onClick={() => setTab('sensors')}
-              aria-label="Estado de los sensores"
+              aria-label={`Estado de los sensores: ${SENSOR_ICONS.map(({ kind, label }) => {
+                const state = sensorState(kind);
+                return `${label}, ${state === 'on' ? 'conectado' : state === 'wait' ? 'conectando' : 'sin conectar'}`;
+              }).join('; ')}${simulated ? ' (simulados)' : ''}`}
             >
               {SENSOR_ICONS.map(({ kind, label, Icon }) => {
                 const state = sensorState(kind);
@@ -84,26 +87,29 @@ export default function TopBar({ ready }: { ready: boolean }) {
               })}
               {simulated && <span className="sim-dot" title="Sensores simulados" />}
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'sensors'}
-              className="icon-btn icon-btn-text"
-              onClick={() => setTab('sensors')}
-            >
-              <SensorsIcon />
-              <span>Sensores</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'settings'}
-              className="icon-btn icon-btn-text"
-              onClick={() => setTab('settings')}
-            >
-              <SettingsIcon />
-              <span>Ajustes</span>
-            </button>
+            {/* A second tab list (T25): role="tab" must sit inside one. */}
+            <div className="topbar-tabs" role="tablist" aria-label="Sensores y ajustes">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'sensors'}
+                className="icon-btn icon-btn-text"
+                onClick={() => setTab('sensors')}
+              >
+                <SensorsIcon />
+                <span>Sensores</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'settings'}
+                className="icon-btn icon-btn-text"
+                onClick={() => setTab('settings')}
+              >
+                <SettingsIcon />
+                <span>Ajustes</span>
+              </button>
+            </div>
           </div>
         )}
       </div>

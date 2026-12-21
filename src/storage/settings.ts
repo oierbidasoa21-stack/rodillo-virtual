@@ -27,6 +27,12 @@ export interface AppSettings {
   autoQuality: boolean;
   /** Frames per second in a corner of the 3D view (T24). Off by default. */
   showFps: boolean;
+  /**
+   * The first-time guide in Inicio (T25) was finished or skipped. False only on a new
+   * install: settings saved before it existed read as done, so it never shows to someone
+   * who already uses the app.
+   */
+  onboardingDone: boolean;
   /** Download the session's file when it is saved, to upload it to Strava. On by default. */
   downloadOnSave: boolean;
   /**
@@ -64,6 +70,7 @@ export function defaultSettings(): AppSettings {
     graphicsQuality: 'high',
     autoQuality: true,
     showFps: false,
+    onboardingDone: false,
     downloadOnSave: true,
     handledZoneSuggestion: null,
     lastBackupExportMs: null,
@@ -118,6 +125,8 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
     autoQuality:
       typeof stored.autoQuality === 'boolean' ? stored.autoQuality : defaults.autoQuality,
     showFps: typeof stored.showFps === 'boolean' ? stored.showFps : defaults.showFps,
+    // Stored settings mean the app was used before: no guide unless it said so.
+    onboardingDone: typeof stored.onboardingDone === 'boolean' ? stored.onboardingDone : true,
     downloadOnSave:
       typeof stored.downloadOnSave === 'boolean' ? stored.downloadOnSave : defaults.downloadOnSave,
     handledZoneSuggestion:

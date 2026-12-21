@@ -37,6 +37,18 @@ Arriba hay una **barra fija** con todo lo que se puede hacer:
 
 La app se ve en **oscuro** la primera vez; en **Ajustes → Tema** se cambia a claro o a «sistema» (el que tenga Windows). Tus zonas de pulso, con sus colores, están en **Ajustes → Zonas de pulso**.
 
+### La primera vez
+
+En una instalación nueva, Inicio empieza con un asistente corto de tres pasos:
+
+1. **Tus datos**: tu peso y el de la bici. Las zonas de pulso empiezan con las de ejemplo; las pones a tu medida en **Ajustes → Zonas de pulso**.
+2. **Sensores**: **Conectar mis sensores** te lleva a Sensores (al volver a Inicio sigues en el mismo paso), o **Usar sensores simulados** para probar la app sin nada.
+3. **Primera ruta**: **Ver la demo 3D** o **Importar una ruta** tuya en GPX.
+
+Puedes **Saltar** en cualquier momento. Al terminarlo o saltarlo no vuelve a salir. Si ya usabas la app antes, no sale.
+
+![Asistente de la primera vez](manual/38-primera-vez.png)
+
 ### Inicio
 
 La app se abre en **Inicio**, como el menú principal de un juego: una escena del propio mundo 3D de la app con **Empezar a rodar** (lleva a [Rodar](#rodar)) y **Sesión libre**, y debajo cuatro tarjetas que te llevan a cada parte:
@@ -279,6 +291,25 @@ De arriba abajo:
 
 Mientras corre una sesión, la pantalla del ordenador no se apaga sola.
 
+### Atajos de teclado
+
+En el player y al rodar una ruta, sin quitar las manos del manillar más de lo justo:
+
+| Tecla       | Qué hace                                          |
+| ----------- | ------------------------------------------------- |
+| **Espacio** | Empezar, pausar o reanudar                        |
+| **↑ / +**   | Marcha más dura (cambios virtuales)               |
+| **↓ / −**   | Marcha más suave                                  |
+| **C**       | Contar el pulso (en el player, bloques por pulso) |
+| **V**       | Cambiar entre la vista 2D y la 3D (en una ruta)   |
+| **F**       | Pantalla completa                                 |
+| **?**       | La lista de atajos (también el botón **?**)       |
+| **Esc**     | Cerrar la lista o el contador                     |
+
+**Terminar** no tiene tecla a propósito, para que no se acabe una sesión sin querer. Las teclas no hacen nada mientras escribes en un campo.
+
+![Atajos de teclado](manual/39-atajos.png)
+
 ### Contador de pulso de 10″
 
 Para quien entrena sin banda. **Contar pulso → Empezar**: cuenta atrás 3-2-1, un pitido para empezar a contar, 10 segundos, doble pitido para parar, y después un teclado para meter el número. El resumen enseña cada conteo y si estaba en zona. Los pitidos del contador suenan siempre, aunque estén apagados en Ajustes, porque el conteo depende de ellos.
@@ -305,13 +336,21 @@ La sesión en curso se guarda cada 10 segundos, al pausar y al cambiar de pesta�
 
 ## 6. Rutas y vista 3D
 
-En **Rutas** hay, arriba, **Crear en el mapa** e **Importar GPX**; debajo, la **Demo 3D**, tus rutas y tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas). Cada ruta sale como una tarjeta, en dos columnas, con su distancia, su desnivel y su pendiente máxima, el perfil y **Rodar** o **Con una sesión…**.
+En **Rutas** hay, arriba, **Crear en el mapa** e **Importar ruta**; debajo, la **Demo 3D**, tus rutas y tres rutas de ejemplo **inventadas** (un llano de 20 km, un puerto de 8 km al 6 % y un rompepiernas). Cada ruta sale como una tarjeta, en dos columnas, con su distancia, su desnivel y su pendiente máxima, el perfil y **Rodar** o **Con una sesión…**.
 
 ![Rutas](manual/10-rutas.png)
 
-### Importar un GPX
+### Importar una ruta (GPX, KML o TCX)
 
-**Importar GPX** carga una ruta con altitud (de una salida tuya o de una ruta hecha en gpx.studio, Strava, Komoot o RideWithGPS). Se guarda **solo en este navegador**. La app la remuestrea cada 10 m y suaviza la altitud, para que el ruido del GPS no dé pendientes falsas.
+**Importar ruta** carga una ruta de una salida tuya o hecha en gpx.studio, Strava, Komoot, RideWithGPS, Google Earth o My Maps. Sirven tres formatos:
+
+- **GPX**, el más común;
+- **KML**, el de Google Earth y My Maps (la primera línea del archivo);
+- **TCX**, el de los cursos y salidas de Garmin. Una salida en rodillo no lleva posición, así que no sirve como ruta.
+
+Se guarda **solo en este navegador**. La app la remuestrea cada 10 m y suaviza la altitud, para que el ruido del GPS no dé pendientes falsas.
+
+Si el archivo **no trae altitud** (pasa a menudo con los KML), la app avisa antes de hacer nada: puede sacarla del **relieve**, pidiendo a AWS Terrain Tiles las teselas de relieve de la zona (solo la zona, nada de tus datos), como al descargar el paisaje. Con **Pedir la altitud** se importa y su tarjeta dice «Altitud del relieve: el archivo no la traía»; con **Cancelar** no se importa nada.
 
 ### Crear una ruta en el mapa
 
