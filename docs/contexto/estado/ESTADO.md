@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-20 (T24 cerrada; T25, mejoras generales, en curso)._
+_Última actualización: 2026-12-21 (T25, mejoras generales, cerrada)._
 
 **Forma de trabajar:** en automático, sin pedir aprobación. El coordinador (Claude en la nube) reparte las tareas al agente de cambios, que trabaja con una rama y un PR por issue; el coordinador revisa y fusiona con _squash_. Desde la Fase 13 nadie sube directo a `main`. **Solo ordenador**: no hay móvil.
 
@@ -33,7 +33,7 @@ Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.gi
 | T19             | Seguridad complementaria: revisión, límites al importar, copia cifrada, recordatorio de copia y trampas en Supabase (solo el mecanismo)                              | ✅ Cerrada (2026-12-09) · comprobada en GitHub Pages; falta que el usuario ponga y pruebe su señuelo |
 | T23             | Rediseño «tipo juego»: barra superior fija, menú principal con escena 3D y tarjetas, sección Rodar, oscuro por defecto y todas las pantallas con los nuevos tokens   | ✅ Hecha (2026-12-09) · capturas finales para el usuario en `pruebas/capturas/t23-final-*.png`       |
 | T24             | Rendimiento del 3D: calidad automática (resolución y nivel en vivo), contador de fps, picos de trabajo repartidos entre fotogramas, botones de la barra con nombre   | ✅ Cerrada (2026-12-11) · falta verla en el portátil del usuario con el contador de fps              |
-| T25             | Mejoras generales: diez puntos, un PR cada uno (#202–#211)                                                                                                           | 🔄 En curso · 1 (demo clara) y 2 (prueba de extremo a extremo en CI) hechos                          |
+| T25             | Mejoras generales: demo clara, E2E en CI, primera vez, fantasma, KML y TCX, colores OSM, atajos, árboles, carga por secciones y errores claros                       | ✅ Cerrada (2026-12-21) · capturas finales en `pruebas/capturas/t25-final-*.png`                     |
 | ~~9 (antigua)~~ | ~~Pruebas en móvil~~                                                                                                                                                 | ❌ Descartada (solo ordenador)                                                                       |
 
 GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**, con las pruebas que faltan. Los milestones de las fases 9, 13, 14, 15a, 15b, Datos en Supabase y Tareas sueltas los crea el workflow `Milestones`, que coloca cada issue según su etiqueta `fase-*`. Las tareas pendientes están como **issues** dentro de su milestone.
@@ -53,6 +53,7 @@ GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**
 - **Inicio** «tipo juego» (T23): escena 3D, «Empezar a rodar», sesión libre y tarjetas de workout, ruta y semana; barra superior fija con las secciones e iconos de sensores; tema oscuro por defecto. Pulso máximo por sesión o bloque con aviso inmediato. Descarga del TCX al guardar y botón para subirlo a Strava. Calidad del 3D en Ajustes.
 - **FIT** (por defecto) o TCX de cada sesión, para Strava, Garmin Connect o el entrenador. **¿Cómo de duro ha sido?** (1–10) al terminar. **Test de umbral 30′** y **sugerencias de zonas** en Ajustes, que nunca se aplican solas.
 - **Cuenta y sincronización** (Ajustes): con el enlace mágico al correo, los datos se copian en el proyecto de Supabase del usuario y se recuperan en otro ordenador; sin sesión o sin conexión, todo sigue en el navegador.
+- **T25**: asistente de primera vez en Inicio; demo que dice si es paisaje real o mundo inventado y qué le falta; fantasma con contorno y diferencia en el perfil; importar rutas KML y TCX (sin altitud, del relieve); edificios de OSM coloreados por uso; atajos de teclado en el player con ayuda («?») y contraste AA; árboles detallados cerca e impostores lejos; cada sección se carga al abrirla y el 3D se precarga al entrar en Rodar; errores con mensaje claro (el 3D cae a 2D sin parar la salida) y nunca una pantalla en blanco. Una prueba de extremo a extremo con Playwright corre en cada PR.
 - Grabación segundo a segundo de cada sesión; «Sesión sin terminar» para retomar o guardar lo que se cerró a medias; detalle en el historial con gráficas, exportar TCX y borrar; importar y exportar `.zwo`.
 
 ## Próximos pasos
@@ -60,6 +61,8 @@ GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**
 1. **Fase 8** solo si el usuario compra un rodillo inteligente (pendiente de que lo diga).
 2. Mejoras que pida el usuario (ver `pendientes/PENDIENTES.md`).
 3. Cuando haya hardware: las pruebas del milestone «Pruebas con hardware real».
+
+_2026-12-21: **T25 (mejoras generales) cerrada** en #212, #213, #219–#225, #227 y #230: los diez puntos, un PR cada uno, más la imagen oficial de Playwright para el job de E2E. Juego de capturas para el usuario en `pruebas/capturas/t25-final-*.png`._
 
 _2026-11-26: vista 3D más realista (sombras, texturas, cielo con nubes, líneas laterales y balizas). El usuario ha probado el pulsómetro real (funciona) y ha importado una ruta GPX._
 
