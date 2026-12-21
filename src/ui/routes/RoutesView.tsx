@@ -185,8 +185,8 @@ export default function RoutesView() {
           ))
         ) : (
           <p className="note">
-            Importa un GPX de una salida tuya o de una ruta que quieras hacer. Se guarda solo en
-            este navegador.
+            Importa una ruta (GPX, KML o TCX) de una salida tuya o de una que quieras hacer, o
+            dibújala con «Crear en el mapa». Se guarda solo en este navegador.
           </p>
         )}
       </div>

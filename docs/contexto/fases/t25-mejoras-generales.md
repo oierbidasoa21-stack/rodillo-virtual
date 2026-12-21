@@ -91,3 +91,13 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
     - Del clic en «Empezar» a tener el código del 3D (`pruebas/scripts/t25-precarga-3d.mjs`, 3 s en Rodar antes de empezar, 10 Mbit/s, sin service worker): antes ~4,3 s siempre; ahora el 3D ya está descargado al empezar en todas las pruebas, y en la mitad la espera baja a ~0,5 s. En la otra mitad queda una tarea de React de ~2 s al montar el 3D (compilar y construir la escena con la CPU frenada), que la precarga no quita.
     - Con el service worker instalado (visitas siguientes) todo sale de la caché, así que lo que más cuenta ahí es tener menos JavaScript que analizar al abrir.
   - **Pruebas**: con las secciones en trozos aparte, `getByRole('button', { name: 'Conectar' })` encontraba también el botón de la barra («…sin conectar», desde el punto 7) antes de que llegara Sensores. La prueba E2E y los scripts usan el nombre exacto, esperan a las tarjetas y pulsan siempre la primera que queda. Con el reloj simulado, React no muestra la sección hasta que avanza el reloj: `t11-capturas-manual.mjs` lo avanza hasta que no queda «Cargando…».
+- **10 · Errores y estados vacíos o cargando** (2026-12-21).
+  - **Errores de dibujo**: un `ErrorBoundary` (`ui/ErrorBoundary.tsx`) en tres sitios.
+    - En cada sección: muestra `ErrorPanel` con «Reintentar» y «Recargar la app»; la barra y las otras secciones siguen.
+    - En el editor, el player y la vista de ruta: pantalla completa con «Cerrar», y durante una sesión recuerda que lo grabado está guardado (cada 10 s) y que al recargar se ofrece seguir.
+    - En el 3D: el mensaje sale dentro de la vista, con «Seguir en 2D», y la salida no se para.
+  - **Qué dice**: `ui/errorText.ts` (con tests) distingue una parte de la app que no se ha podido descargar (Chrome, Firefox y Safari lo dicen distinto), donde solo sirve recargar, de cualquier otro error. Sin conexión, lo dice. «Detalles» guarda el texto del error para poder contarlo.
+  - **Cargando**: al abrir, mientras se leen los datos, «Abriendo tus datos…» en vez de la página vacía. Las secciones ya tenían «Cargando…» desde el punto 9.
+  - **Almacenamiento bloqueado**: el mensaje dice qué revisar en Chrome y trae «Reintentar».
+  - **Vacíos**: «Mi semana» dice «Nada aún» en vez de «0 sesiones · 0′ · carga 0». «Mis rutas» vacío nombra GPX, KML y TCX y «Crear en el mapa». Historial, Mis sesiones y el resto ya tenían su texto.
+  - **Prueba**: `pruebas/scripts/t25-errores.mjs` corta la descarga del 3D y del Historial, bloquea IndexedDB en otra pestaña y captura los vacíos de una instalación nueva.
