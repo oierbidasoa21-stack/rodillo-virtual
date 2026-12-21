@@ -31,7 +31,14 @@ export default async function run(page) {
     .or(page.getByRole('button', { name: 'Sensores' }))
     .first()
     .click();
-  for (const b of await page.getByRole('button', { name: 'Conectar' }).all()) await b.click();
+  {
+    // Sections load on demand (T25): wait for the cards. Exact, so the top bar's
+    // «…sin conectar» button does not match.
+    const connect = page.getByRole('button', { name: 'Conectar', exact: true });
+    await connect.first().waitFor();
+    // Each click turns its button into «Desconectar»: always take the first one left.
+    for (let i = 0; i < 3 && (await connect.count()); i++) await connect.first().click();
+  }
   await page.clock.runFor(3_000);
   await page
     .getByRole('tab', { name: 'Sesiones' })

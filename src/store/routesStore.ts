@@ -3,7 +3,6 @@ import type { Route } from '../domain/route/route';
 import type { OsmAreaFeature, OsmFeature } from '../domain/osm/types';
 import type { RouteLandscape } from '../storage/db';
 import { storage } from '../storage/repositories';
-import { deleteLandscapeTiles } from '../tiles/landscape';
 
 interface RoutesStore {
   /** Routes imported from GPX (built-in ones come from domain/route/examples). */
@@ -63,6 +62,8 @@ export const useRoutesStore = create<RoutesStore>()((set, get) => ({
     await storage.deleteLandscape(routeId);
     if (route) {
       const others = imported.filter((r) => r.id !== routeId && rest[r.id]);
+      // On demand: the tile code (and its region tables) stays out of the first load.
+      const { deleteLandscapeTiles } = await import('../tiles/landscape');
       await deleteLandscapeTiles(route, others);
     }
   },

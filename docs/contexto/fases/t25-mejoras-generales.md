@@ -81,3 +81,13 @@ Fuera de T25: T22 (espera la prueba del usuario), la subida a Strava (necesita q
     En headless el 3D va por software y manda el número de vértices, justo lo que ahorran los impostores.
 
   - **Nota técnica**: con `DoubleSide`, three.js invierte la normal de la cara trasera y esa cara salía negra. Por eso los impostores son de una cara, con los planos duplicados en el otro sentido.
+- **9 · Rendimiento de carga** (2026-12-21).
+  - **División por sección**: cada sección (salvo Inicio) y cada vista a pantalla completa (editor, player, vista de ruta) es su propio trozo, con `React.lazy` en `ui/sections.ts`. React y Dexie van en trozos con nombre (`react`, `dexie`), que cambian menos que la app. El borrado de teselas de un paisaje se carga al usarlo, así las tablas de regiones (44 kB) salen de la primera carga.
+  - **Precarga**: al entrar en **Rodar** se piden la vista de ruta y el 3D; con la app quieta (`requestIdleCallback`), el resto de secciones, sin el 3D.
+  - **Mientras llega** una sección sale «Cargando…» (`ui/Loading.tsx`), que aparece con 0,25 s de retraso para no parpadear en una carga rápida.
+  - **Medida**, build de `main` contra el nuevo, mismo servidor estático sin compresión, CPU 4× más lenta, contexto nuevo en cada carga:
+    - JavaScript de la primera carga: de 658 kB (212 kB con gzip) a 418 kB (135 kB), −36 %.
+    - Hasta ver Inicio (`pruebas/scripts/t25-carga.mjs`, mediana de 7): a 10 Mbit/s, de ~1,55 s a ~1,08 s (−30 %); a 30 Mbit/s, de ~1,1 s a ~0,96 s; sin límite de red, igual (dentro del ruido).
+    - Del clic en «Empezar» a tener el código del 3D (`pruebas/scripts/t25-precarga-3d.mjs`, 3 s en Rodar antes de empezar, 10 Mbit/s, sin service worker): antes ~4,3 s siempre; ahora el 3D ya está descargado al empezar en todas las pruebas, y en la mitad la espera baja a ~0,5 s. En la otra mitad queda una tarea de React de ~2 s al montar el 3D (compilar y construir la escena con la CPU frenada), que la precarga no quita.
+    - Con el service worker instalado (visitas siguientes) todo sale de la caché, así que lo que más cuenta ahí es tener menos JavaScript que analizar al abrir.
+  - **Pruebas**: con las secciones en trozos aparte, `getByRole('button', { name: 'Conectar' })` encontraba también el botón de la barra («…sin conectar», desde el punto 7) antes de que llegara Sensores. La prueba E2E y los scripts usan el nombre exacto, esperan a las tarjetas y pulsan siempre la primera que queda. Con el reloj simulado, React no muestra la sección hasta que avanza el reloj: `t11-capturas-manual.mjs` lo avanza hasta que no queda «Cargando…».

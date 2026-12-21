@@ -72,6 +72,8 @@ La app se abre en **Inicio**, como el menú principal de un juego: una escena de
 
 La app se puede instalar y después funciona **sin conexión**.
 
+Al abrirla solo se carga lo de **Inicio**; el resto de secciones se trae por detrás en cuanto la app está quieta, y el 3D (la parte más pesada) empieza a bajarse al entrar en **Rodar**, para que esté listo al empezar. Si una sección aún no ha llegado, verás **«Cargando…»** un momento en vez de una pantalla en blanco.
+
 1. Con la app abierta y conexión a internet, pulsa el icono de instalar en la barra de direcciones de Chrome (o menú ⋮ → **Transmitir, guardar y compartir → Instalar página como aplicación**).
 2. Se abre en su propia ventana y aparece en el menú Inicio de Windows.
 3. Cuando hay una versión nueva sale el aviso **«Nueva versión disponible»** con el botón **Actualizar**. La app nunca se recarga sola, y el aviso no sale mientras haces una sesión o editas una.
