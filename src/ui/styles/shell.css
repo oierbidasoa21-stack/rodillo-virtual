@@ -503,3 +503,6 @@ html {
 .onboarding-steps li.past {
   color: var(--ink);
 }
+.topbar-tabs {
+  display: contents;
+}

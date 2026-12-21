@@ -440,3 +440,25 @@
   text-decoration: underline;
   cursor: pointer;
 }
+/* The gap to the ghost by its mark on the profile (T25). */
+.elevation-ghost-label {
+  position: absolute;
+  top: 12px;
+  padding: 1px 7px;
+  margin: 0 4px;
+  border-radius: var(--r-pill);
+  border: 1px solid #22c7f0;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  color: var(--ink);
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.elevation-ghost-label.behind {
+  color: var(--bad);
+}
+.elevation-ghost-label.ahead {
+  color: var(--ok);
+}

@@ -291,6 +291,25 @@ De arriba abajo:
 
 Mientras corre una sesión, la pantalla del ordenador no se apaga sola.
 
+### Atajos de teclado
+
+En el player y al rodar una ruta, sin quitar las manos del manillar más de lo justo:
+
+| Tecla       | Qué hace                                          |
+| ----------- | ------------------------------------------------- |
+| **Espacio** | Empezar, pausar o reanudar                        |
+| **↑ / +**   | Marcha más dura (cambios virtuales)               |
+| **↓ / −**   | Marcha más suave                                  |
+| **C**       | Contar el pulso (en el player, bloques por pulso) |
+| **V**       | Cambiar entre la vista 2D y la 3D (en una ruta)   |
+| **F**       | Pantalla completa                                 |
+| **?**       | La lista de atajos (también el botón **?**)       |
+| **Esc**     | Cerrar la lista o el contador                     |
+
+**Terminar** no tiene tecla a propósito, para que no se acabe una sesión sin querer. Las teclas no hacen nada mientras escribes en un campo.
+
+![Atajos de teclado](manual/39-atajos.png)
+
 ### Contador de pulso de 10″
 
 Para quien entrena sin banda. **Contar pulso → Empezar**: cuenta atrás 3-2-1, un pitido para empezar a contar, 10 segundos, doble pitido para parar, y después un teclado para meter el número. El resumen enseña cada conteo y si estaba en zona. Los pitidos del contador suenan siempre, aunque estén apagados en Ajustes, porque el conteo depende de ellos.
@@ -398,8 +417,8 @@ El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **
 
 Al repetir una ruta, rueda contigo tu **salida más rápida en ella** (sale de su grabación), y se ve cuántos segundos le sacas o te saca.
 
-- En 3D es el mismo ciclista con su bici, **azul claro y semitransparente**, con una etiqueta encima (por ejemplo, «Tú · 23 nov», el día de esa salida) que se lee igual de cerca que de lejos.
-- En el **perfil de la ruta** sale como una raya discontinua, y una barra une su posición con la tuya: verde si vas por delante, roja si vas por detrás.
+- En 3D es el mismo ciclista con su bici, **azul claro y semitransparente**, con un **contorno blanco** que se ensancha con la distancia para que no se pierda contra el paisaje, y una etiqueta encima (por ejemplo, «Tú · 23 nov», el día de esa salida) que se lee igual de cerca que de lejos.
+- En el **perfil de la ruta** sale como una raya discontinua, con la diferencia escrita al lado («Fantasma +8 s» si te saca 8 segundos, en rojo; «−8 s» si se los sacas tú, en verde), y una barra une su posición con la tuya: verde si vas por delante, roja si vas por detrás.
 
 ### Demo 3D
 
@@ -449,7 +468,7 @@ Hasta 1 km de la carretera, el **relieve** también es el fino de España o de F
 
 ![Vista 3D con los edificios de OpenStreetMap a los lados de la carretera (pueblo inventado para la captura)](manual/24-edificios-3d.png)
 
-- **Aspecto según el uso:** viviendas en blanco y crema con tejado de teja, naves industriales grises con chapa, comercios y oficinas en gris claro, iglesias de piedra, almacenes y casetas lisos… Las fachadas llevan una ventana por cada 3,5 m y por planta, cuadradas con las plantas del edificio cuando las da el catastro. Es solo el aspecto: la planta, la altura y las plantas son datos; el color y las ventanas, no. En calidad baja, colores lisos sin ventanas.
+- **Aspecto según el uso:** viviendas en blanco y crema con tejado de teja, naves industriales grises con chapa, comercios y oficinas en gris claro, iglesias de piedra, almacenes y casetas lisos… Las fachadas llevan una ventana por cada 3,5 m y por planta, cuadradas con las plantas del edificio cuando las da el catastro. Es solo el aspecto: la planta, la altura y las plantas son datos; el color y las ventanas, no. En calidad baja, colores lisos sin ventanas. Los edificios de **OpenStreetMap** siguen el mismo criterio: si su etiqueta no dice el uso (casi siempre pone solo «edificio»), se deduce de lo que tenga (un colegio, una tienda, una oficina, un taller, un hotel, una iglesia, un polideportivo…). Los paisajes descargados antes de esto no guardaron esas etiquetas: para verlos con color, borra el paisaje y descárgalo otra vez.
 - **Altura:** la medida (la BD TOPO francesa y Álava la dan; la de Gipuzkoa es estimada) o la que diga OpenStreetMap (`height`); si no, el número de plantas × 3 m (el Catastro, Navarra y Bizkaia dan las plantas de cada edificio, o de cada parte; la «altura» de Navarra es justo eso, plantas × 3 m); y si no hay ninguna de las dos, una altura típica de su tipo (casa 6 m, nave 8 m, iglesia 14 m…), que es **aproximada**. Una nave industrial o agrícola de una sola planta, sin altura medida, también usa la típica (8 m o 6 m, aproximada): una planta de nave es mucho más alta que 3 m. Los edificios en ruina o derribados de Navarra no salen.
 - **Descarga de los edificios oficiales:** se piden por trozos de algo menos de 1 km², dos a la vez. En el centro de una ciudad grande el Catastro es lento (más de un minuto por trozo): la descarga avisa. Si un trozo pasa de 12 MB o tarda más de 90 s, ahí se quedan los de OpenStreetMap, y **Completar** vuelve a pedir los edificios si alguno falló. Los tejados son planos porque OpenStreetMap casi nunca dice su forma.
 - **Lo que no se dibuja:** un edificio sin relieve real debajo (no se inventa el suelo) o uno por el que pasa la carretera del GPX (suele ser un desfase del GPS o del mapa). Tampoco los de más de 600 m de la ruta.
