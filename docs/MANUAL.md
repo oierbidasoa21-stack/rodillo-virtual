@@ -421,6 +421,19 @@ El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **
 
 **Mostrar fps** (Ajustes → Tus datos, apagado de entrada): abajo a la izquierda de la vista 3D sale un recuadro pequeño con las **imágenes por segundo**, que se actualiza cada segundo. Cuando la calidad automática ha cambiado algo, debajo dice lo que está dibujando ahora, por ejemplo «Auto: Media · 80 %» (el nivel y la resolución, en tanto por ciento de la de tu pantalla). Sirve para ver cómo va tu portátil; no estorba al HUD ni a los créditos.
 
+**Medir rendimiento** (Ajustes → Tus datos → Rendimiento del 3D): pone en marcha una medición de unos 30 s por el **Puerto de la Sierra Imaginaria** (inventada), siempre la misma para que las medidas se puedan comparar. Va como la demo, a 200 W simulados, sin sensores y sin guardar nada. Usa la **calidad del 3D** que tengas elegida, con la calidad automática apagada mientras mide, y no deja pasar a 2D. Arriba dice lo que queda; déjala así, sin cambiar de pestaña. Al terminar sale el **informe**, con **Copiar informe** para pegarlo donde te lo pidan:
+
+- la **gráfica** que usa el navegador y si el 3D se dibuja con ella o **por software**;
+- las **imágenes por segundo**: la media y el **1 % peor**, que es lo que se nota como tirones;
+- el tiempo de **CPU** de cada fotograma, los **draw calls** (cuántas veces se le pide algo a la gráfica), los **triángulos** y lo que ocupa en la gráfica (geometrías, texturas y programas);
+- la memoria de JavaScript, el tamaño del lienzo y la calidad usada.
+
+No lleva datos tuyos: ni peso, ni zonas, ni rutas, ni sesiones. Del navegador solo dice cuál es, su versión y el sistema.
+
+Si el 3D va **por software** (Chrome sin la aceleración por hardware), el informe lo dice primero en rojo, con los pasos para activarla: la opción de Chrome `chrome://settings/system`, la comprobación en `chrome://gpu` y, en un portátil con dos gráficas, la de alto rendimiento en la configuración de gráficos de Windows. Así no puede ir fluido, y sus fps no dicen cómo iría con la gráfica.
+
+![Informe de rendimiento de una medición dibujada por software](manual/40-medir-rendimiento.png)
+
 ![Vista 3D al rodar una ruta](manual/11-ruta-3d.png)
 
 ### Fantasma

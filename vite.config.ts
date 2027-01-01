@@ -9,6 +9,9 @@ import { cloudConfig, withConnectOrigin } from './src/cloud/config';
 // GitHub Pages serves the site under /<repo>/; the Docker image serves it at the root
 // (BASE_PATH=/). Always with a trailing slash.
 const BASE = process.env.BASE_PATH ?? '/rodillo-virtual/';
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+  version: string;
+};
 
 /**
  * Content-Security-Policy as a <meta> in the built index.html, for GitHub Pages,
@@ -52,6 +55,8 @@ export default defineConfig(({ mode }) => {
   const cloud = cloudConfig(loadEnv(mode, process.cwd(), 'VITE_'));
   return {
     base: BASE,
+    // The app's version, for the performance report (T26).
+    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     build: {
       // The 3D view (Three.js, ~1 MB) is its own lazy chunk, loaded only when opened.
       // Each section is one too (src/ui/sections.ts).

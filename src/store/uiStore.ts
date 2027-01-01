@@ -36,6 +36,9 @@ interface UiStore {
   /** The open race view is the demo: simulated power, nothing saved. */
   demo: boolean;
   startDemo: (route: Route) => void;
+  /** The open demo is «Medir rendimiento» (T26): a fixed run that ends in a report. */
+  benchmark: boolean;
+  startBenchmark: (route: Route) => void;
   /** Saved session the open player or race view continues, if any. */
   resume: SessionSnapshot | null;
   stopRide: () => void;
@@ -70,9 +73,13 @@ export const useUiStore = create<UiStore>()((set) => ({
   setStoragePersistence: (value) => set({ storagePersistence: value }),
   riding: null,
   startRide: (route, mode, resume = null) => set({ riding: { route, mode }, resume, demo: false }),
-  stopRide: () => set({ riding: null, resume: null, demo: false }),
+  stopRide: () => set({ riding: null, resume: null, demo: false, benchmark: false }),
   demo: false,
-  startDemo: (route) => set({ riding: { route, mode: 'power' }, resume: null, demo: true }),
+  startDemo: (route) =>
+    set({ riding: { route, mode: 'power' }, resume: null, demo: true, benchmark: false }),
+  benchmark: false,
+  startBenchmark: (route) =>
+    set({ riding: { route, mode: 'power' }, resume: null, demo: true, benchmark: true }),
   resume: null,
   toast: null,
   showToast: (text) => set({ toast: { id: Date.now(), text } }),

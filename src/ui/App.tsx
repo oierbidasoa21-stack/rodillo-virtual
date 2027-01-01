@@ -37,6 +37,7 @@ export default function App() {
   const riding = useUiStore((s) => s.riding);
   const resume = useUiStore((s) => s.resume);
   const demo = useUiStore((s) => s.demo);
+  const benchmark = useUiStore((s) => s.benchmark);
   useTheme();
   // After a crash in the editor, player or ride view: back to the sections.
   const closeOverlays = () => {
@@ -148,11 +149,12 @@ export default function App() {
           )}
           {riding && (
             <RideView
-              key={riding.route.id + (demo ? '-demo' : '')}
+              key={riding.route.id + (benchmark ? '-bench' : demo ? '-demo' : '')}
               route={riding.route}
               mode={riding.mode}
               resume={resume?.kind === 'ride' ? resume : null}
               demo={demo}
+              benchmark={benchmark}
             />
           )}
         </Suspense>

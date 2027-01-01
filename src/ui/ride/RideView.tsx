@@ -46,6 +46,10 @@ import { isSimulatedSession, sessionFile } from '../../recording/sessionFile';
 import { downloadText } from '../download';
 import { hasWebGL } from '../world/webgl';
 import ErrorBoundary from '../ErrorBoundary';
+import type { PerfProbeHandle } from '../world/PerfProbe';
+import PerfReport from './PerfReport';
+import { useBenchmark } from './useBenchmark';
+import { GRAPHICS_QUALITY_LABEL } from '../../domain/world/quality';
 import ErrorPanel from '../ErrorPanel';
 import { TIME_OF_DAY_LABEL, type TimeOfDay } from '../world/timeOfDay';
 import { buildingsPlan } from '../../domain/buildings/official';
@@ -74,6 +78,7 @@ export default function RideView({
   mode,
   resume = null,
   demo = false,
+  benchmark = false,
 }: {
   route: Route;
   mode: RideMode;
@@ -81,6 +86,8 @@ export default function RideView({
   resume?: RideSnapshot | null;
   /** Rides at DEMO_WATTS simulated, without sensors; nothing is recorded or saved. */
   demo?: boolean;
+  /** «Medir rendimiento» (T26): a demo that measures the 3D and ends in a report. */
+  benchmark?: boolean;
 }) {
   const stopRide = useUiStore((s) => s.stopRide);
   const setTab = useUiStore((s) => s.setTab);
@@ -102,6 +109,13 @@ export default function RideView({
   );
   const missing = landscape ? gapsText(landscapeGaps(landscape, needsBuildings)) : null;
   const showFps = useSettingsStore((s) => s.settings.showFps);
+  // «Medir rendimiento» (T26): the chosen level, fixed, so the figures are comparable.
+  const probeRef = useRef<PerfProbeHandle | null>(null);
+  const bench = useBenchmark(probeRef, {
+    active: benchmark,
+    routeName: route.name,
+    qualityLabel: GRAPHICS_QUALITY_LABEL[graphicsQuality],
+  });
 
   const [status, setStatus] = useState<Status>(demo ? 'running' : resume ? 'paused' : 'ready');
   const [ride, setRide] = useState<RideState>(() => resume?.ride ?? startRide());
@@ -211,7 +225,7 @@ export default function RideView({
       setStatus((s) => (s === 'running' ? 'paused' : 'running'));
     },
     view: () => {
-      if (!result && webgl) setView((v) => (v === '3d' ? '2d' : '3d'));
+      if (!result && webgl && !benchmark) setView((v) => (v === '3d' ? '2d' : '3d'));
     },
     help: () => setKeysHelp((v) => !v),
     close: () => setKeysHelp(false),
@@ -274,7 +288,7 @@ export default function RideView({
           <span className="ride-badges">
             {demo ? (
               <span className="mode-badge mode-demo" role="status">
-                DEMO · {DEMO_WATTS} W simulados · no se guarda
+                {benchmark ? 'MEDICIÓN' : 'DEMO'} · {DEMO_WATTS} W simulados · no se guarda
               </span>
             ) : (
               <ModeBadge mode={mode} simulated={simulated} />
@@ -310,7 +324,7 @@ export default function RideView({
             <button
               type="button"
               className="btn"
-              disabled={!webgl}
+              disabled={!webgl || benchmark}
               title={webgl ? undefined : 'Este navegador no puede mostrar 3D (sin WebGL)'}
               onClick={() => setView(in3d ? '2d' : '3d')}
             >
@@ -321,6 +335,15 @@ export default function RideView({
         {!demo && status === 'ready' && <p className="note">{RIDE_MODE_HINT[mode]}</p>}
         {!webgl && <p className="note">Este navegador no puede mostrar la vista 3D (sin WebGL).</p>}
         {demo && ride.finished && <p className="note">Demo terminada: has llegado al final.</p>}
+        {benchmark && bench.kind !== 'done' && (
+          <p className="note bench-status" role="status">
+            {bench.kind === 'failed'
+              ? 'No se ha podido medir: el 3D no ha dibujado ningún fotograma.'
+              : bench.kind === 'measuring'
+                ? `Midiendo el rendimiento: quedan ${bench.secondsLeft} s. Deja la ventana así, sin cambiar de pestaña.`
+                : 'Preparando la medición del 3D…'}
+          </p>
+        )}
 
         {in3d && missing && (
           <p className="note world-missing">
@@ -370,8 +393,9 @@ export default function RideView({
                   running={running}
                   timeOfDay={timeOfDay}
                   quality={graphicsQuality}
-                  autoQuality={autoQuality}
-                  showFps={showFps}
+                  autoQuality={autoQuality && !benchmark}
+                  showFps={showFps && !benchmark}
+                  {...(benchmark ? { probeRef } : {})}
                   ghost={ghostNow}
                 />
               </Suspense>
@@ -436,6 +460,9 @@ export default function RideView({
         </div>
       </div>
       {keysHelp && <KeysHelp where="ride" onClose={() => setKeysHelp(false)} />}
+      {bench.kind === 'done' && (
+        <PerfReport text={bench.text} software={bench.software} onClose={stopRide} />
+      )}
     </div>
   );
 }

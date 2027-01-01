@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import ZoneStrip from '../ZoneStrip';
 import {
   GRAPHICS_QUALITIES,
@@ -9,6 +10,8 @@ import type { ThemePreference } from '../../storage/settings';
 import { defaultSettings } from '../../storage/settings';
 import { useSettingsStore } from '../../store/settingsStore';
 import { useUiStore } from '../../store/uiStore';
+import { builtinRoutes } from '../../domain/route/examples';
+import { hasWebGL } from '../world/webgl';
 import ConfirmButton from '../ConfirmButton';
 import NumberInput from '../NumberInput';
 import AthleteFile from './AthleteFile';
@@ -31,6 +34,13 @@ export default function SettingsView() {
   const update = useSettingsStore((s) => s.update);
   const updateAthlete = useSettingsStore((s) => s.updateAthlete);
   const showToast = useUiStore((s) => s.showToast);
+  const startBenchmark = useUiStore((s) => s.startBenchmark);
+  // «Medir rendimiento» (T26): always the same invented route, so runs compare.
+  const benchmarkRoute = useMemo(() => {
+    const routes = builtinRoutes();
+    return routes.find((r) => r.id === 'ej-puerto') ?? routes[0]!;
+  }, []);
+  const [webgl] = useState(hasWebGL);
   const persistence = useUiStore((s) => s.storagePersistence);
   const { athlete } = settings;
 
@@ -175,6 +185,23 @@ export default function SettingsView() {
           <span className="note">
             Imágenes por segundo en una esquina de la vista 3D, y lo que haya cambiado la calidad
             automática.
+          </span>
+        </div>
+        <div className="field">
+          {/* A span, not a label: a label would become the button's name. */}
+          <span className="field-label">Rendimiento del 3D</span>
+          <button
+            type="button"
+            className="btn"
+            disabled={!webgl}
+            onClick={() => startBenchmark(benchmarkRoute)}
+          >
+            Medir rendimiento
+          </button>
+          <span className="note">
+            {webgl
+              ? `Recorre ${benchmarkRoute.name} (inventada) durante unos 30 s con la calidad elegida y da un informe para copiar: la gráfica que usa el navegador, los fps y el trabajo de cada fotograma.`
+              : 'Este navegador no puede dibujar el 3D (WebGL).'}
           </span>
         </div>
       </div>
