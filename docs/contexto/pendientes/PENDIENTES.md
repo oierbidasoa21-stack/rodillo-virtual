@@ -1,6 +1,6 @@
 # Pendientes
 
-_Última actualización: 2026-11-29._
+_Última actualización: 2027-01-01._
 
 ## Tareas apuntadas el 2026-11-27 (para el agente de VS Code)
 
@@ -482,6 +482,37 @@ Inconvenientes frente a las 3D Tiles de Google: los edificios no llevan la foto 
 **Hecha** en #212, #213, #219–#225, #227 y #230, un PR por punto; detalle en `fases/t25-mejoras-generales.md`. Queda verlo en el Chrome del usuario, sobre todo el 3D (árboles) y la carga.
 
 **Pedida el 2026-12-11** («haz todas las mejoras que se puedan, en cualquier cosa»). En orden: demo clara (ruta con paisaje por defecto y etiqueta «Paisaje real» / «Mundo inventado»), prueba de extremo a extremo en CI, asistente de primera vez, fantasma más visible, importar KML y TCX, colores de edificios OSM, atajos de teclado y accesibilidad, árboles mejores y ligeros, rendimiento de carga, y errores y estados vacíos en todas las pantallas. Fuera: T22 (espera la prueba del usuario), subida a Strava (el usuario tiene que crear una app en Strava) y lo que necesite hardware real.
+
+### T26 · Aplicación de escritorio y fluidez del 3D
+
+**Pedida el 2027-01-01** («lo podrías hacer para que fuese aplicación? Y hacer todas las optimizaciones posibles para que en un ordenador vaya con buena fluidez»). Una rama y un PR por punto, **de uno en uno**. Primero la fluidez (1–5), que sirve igual a la web y a la aplicación; después el escritorio (6–8).
+
+**Lo que no cambia:** la web de GitHub Pages sigue funcionando igual, el código de la app es uno solo y la app no inventa datos.
+
+**Fluidez**
+
+1. **Medir antes de tocar.** Botón «Medir rendimiento» en Ajustes: recorre una ruta inventada fija durante unos 30 s y da un informe que se puede copiar, con la gráfica que usa el navegador, fps medios y del 1 % peor, tiempo de CPU por fotograma, draw calls, triángulos y texturas. Si el 3D va por software (SwiftShader o similar), lo dice claro y explica cómo activar la aceleración. El informe no lleva datos personales. En la nube no hay GPU: ahí se comparan draw calls, triángulos, memoria y ms de CPU, nunca se presentan fps como si fueran los del portátil.
+2. **Menos trabajo por fotograma**, según lo que salga en el 1: recortar lo que no se ve (edificios, árboles y público por bloques), juntar draw calls, mapa de sombras solo cuando haga falta y con menos objetos, materiales más baratos en los niveles bajos, sin crear objetos en `useFrame` ni volver a pintar React a cada fotograma.
+3. **Nivel «Muy baja» y límite de fps** (automático, 30, 60). Con el límite a 30, la calidad automática tiene que usar umbrales relativos al límite: hoy baja por debajo de 30 fps y sube a partir de 50, así que limitada a 30 no subiría nunca y podría bajar sin motivo.
+4. **Carga y memoria del paisaje**: texturas ajustadas a la gráfica, liberar lo que queda atrás, trabajo pesado fuera del hilo principal donde se pueda sin copiar todo el relieve (ver la decisión de T24), sin paradas al arrancar.
+5. **Gráfica dedicada**: pedir `powerPreference: 'high-performance'` si no se pide ya, y recuperar la vista si se pierde el contexto WebGL.
+
+**Escritorio (Windows)**
+
+6. **Electron**, en `desktop/`, con el mismo build. Electron y no Tauri porque lleva su propio Chromium, con Web Bluetooth; el WebView2 de Tauri no da un soporte fiable, y sin sensores la app no sirve.
+   - La app se sirve desde un protocolo propio registrado como seguro (no `file://`), para que funcionen IndexedDB, Web Bluetooth y la CSP. Sin service worker.
+   - Selector propio de sensores Bluetooth (Electron no trae el de Chrome) y reconexión.
+   - GPU de alto rendimiento, pantalla sin apagarse durante la salida, pantalla completa y tamaño de ventana recordado.
+   - Seguridad: `contextIsolation`, `sandbox`, sin `nodeIntegration`, permisos solo los necesarios, navegación bloqueada y enlaces externos en el navegador, IPC mínimo y validado, fuses de Electron.
+   - Comprobar que los servicios de mapas y Supabase aceptan el origen de la aplicación.
+7. **Instalador** (`.exe`, NSIS, por usuario, sin permisos de administrador) hecho en GitHub Actions en `windows-latest` y publicado en las releases del repo, con su suma SHA-256. No puede depender del PR de release-please, que necesita un ajuste que el usuario aún no ha activado. Actualizaciones con aviso, nunca durante una salida. Sin firma de código: Windows mostrará el aviso de SmartScreen, y el manual lo explica.
+8. **Pasar los datos** del navegador a la aplicación: son almacenes distintos. Con la copia de seguridad que ya existe (o Supabase), con un paso guiado la primera vez. El paisaje descargado no va en la copia: se vuelve a descargar.
+
+**Cierre:** manual, `ROADMAP`, `CLAUDE.md` (stack y «Dónde se prueba»), decisiones, contexto y una tabla de antes y después con las mismas mediciones.
+
+**Solo lo puede comprobar el usuario:** los fps en su portátil, los sensores Bluetooth en la aplicación y la instalación en su Windows.
+
+**Fuera:** Google 3D Tiles (más pesado, no disponible con facturación en el EEE y sin uso sin conexión), T22, y versiones para macOS o Linux.
 
 ### T10 · Pasar las tareas a issues de GitHub (después)
 
