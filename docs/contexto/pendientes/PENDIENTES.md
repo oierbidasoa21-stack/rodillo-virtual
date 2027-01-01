@@ -512,7 +512,49 @@ Inconvenientes frente a las 3D Tiles de Google: los edificios no llevan la foto 
 
 **Solo lo puede comprobar el usuario:** los fps en su portátil, los sensores Bluetooth en la aplicación y la instalación en su Windows.
 
-**Fuera:** Google 3D Tiles (más pesado, no disponible con facturación en el EEE y sin uso sin conexión), T22, y versiones para macOS o Linux.
+**Fuera:** T22 y versiones para macOS o Linux.
+
+### T27 · Paisaje de Google (Photorealistic 3D Tiles) a través de Cesium ion
+
+**Pedida el 2027-01-01**: el usuario quiere el paisaje de Google Earth porque es lo que se ve «real de verdad». Cambia la decisión del 2026-12-03 (T15), que se tomó sin conocer esta vía.
+
+**Por qué ahora sí.** Google sigue sin dar las 3D Tiles a proyectos propios con facturación en el EEE (error 403). Pero Cesium las ofrece con su propia integración, sin proyecto de Google, y su página dice que «are available through eligible Cesium ion subscriptions, including for customers in Europe» ([preguntas frecuentes](https://cesium.com/learn/google-photorealistic-3d-tiles-with-cesium-ion-faq/)). El plan [Community](https://cesium.com/platform/cesium-ion/pricing/) cuesta 0 $, es para proyectos personales e incluye 1.000 aperturas al mes; una apertura vale hasta 3 horas de paisaje.
+
+**Sin confirmar:** que Community sea un plan «eligible» (la página de precios le pone cupo, pero no lo dice con esas palabras), si pide tarjeta y qué pasa al pasarse del cupo.
+
+**Condiciones que marcan el diseño** ([Cesium](https://cesium.com/legal/terms-of-service/), [Google](https://cesium.com/legal/terms-for-google/), [Map Tiles API](https://developers.google.com/maps/documentation/tile/policies)):
+
+- **Nada de guardar ni precargar** el paisaje, ni usarlo sin conexión. Las teselas quedan fuera del service worker y de Dexie.
+- **No mezclarlo con otros mapas**: en este modo no se dibujan la ortofoto, el relieve ni los edificios propios. La carretera (GPX del usuario), el ciclista y el HUD son objetos propios.
+- **No sacar datos de las teselas** (alturas, edificios) para guardarlos ni para otros usos. Falta revisar si apoyar la carretera y al ciclista en la malla al vuelo es admisible.
+- Atribución de Google y de Cesium siempre visible.
+
+**Prototipo primero** (un PR): modo «Google» opcional en la vista 3D con `3d-tiles-renderer` (Apache 2.0) y el recurso de Google de Cesium ion. El resto de paisajes sigue como está y es el respaldo cuando no hay conexión o cupo.
+
+- El usuario pega **su** token en Ajustes. Se queda en su navegador: ni en el repo, ni en variables de Actions, ni en la copia de seguridad, ni en Supabase. Recomendarle un token solo de lectura y limitado a ese recurso.
+- Contador de aperturas del mes y aviso al acercarse a 1.000. Una sesión por salida, sin reabrir al cambiar de cámara o de calidad.
+- CSP: abrir solo los dominios necesarios.
+- Encaje de alturas entre el GPX y la malla de Google (elipsoide frente a nivel del mar).
+- Cámara más alta que la actual: esta malla está hecha con fotos aéreas y a ras de carretera se ve derretida.
+- Límite de memoria y de detalle por nivel de calidad, y medición con «Medir rendimiento».
+
+**Se decide con el prototipo**, en el Chrome del usuario y en su ruta: si se ve bien de cerca y va fluido, se termina; si no, se queda como vista aérea o se descarta.
+
+### T28 · Ciclista que parezca una persona
+
+**Pedida el 2027-01-01**: no otra mejora del muñeco, sino una persona creíble que encaje con un paisaje fotográfico. Sustituye al ciclista hecho con piezas de T13.
+
+- **Modelo humano con esqueleto y piel (skinned mesh)**, con cara, manos y proporciones reales. Primera opción: MakeHuman/MPFB, cuyos recursos básicos son CC0 ([licencia](https://static.makehumancommunity.org/about/license.html)) y se pueden subir a un repo público. Alternativa: Microsoft Rocketbox (MIT). Ninguno trae ropa de ciclismo ni casco: hay que hacerlos.
+- **Ropa de ciclista** con pliegues y costuras (mapas de normales), casco, gafas, guantes y zapatillas. Sin marcas ni logos.
+- **Piel, tela y bici con materiales físicos (PBR)** e iluminación del entorno, para que la luz encaje con el paisaje, y sombra de contacto en el suelo.
+- **Movimiento natural**: pedaleo por cinemática inversa a la cadencia real, cadera, espalda y cabeza con vida propia, y cambio de postura en subida.
+- Niveles de detalle para no perder fluidez: completo de cerca y versión ligera en «Baja». El fantasma usa la ligera.
+- No es un retrato del usuario y no se usan fotos suyas.
+- Procedencia y licencia de cada archivo apuntadas. Nada de modelos de Sketchfab sin origen claro.
+
+**El usuario lo aprueba antes de integrarlo**: primero capturas de cerca, desde la cámara de la salida y en movimiento.
+
+**Orden con T26:** 1b (medir con paisaje real) → prototipo de T27 → T28 → puntos 2 a 8 de T26. El prototipo va antes porque, si el paisaje de Google convence, optimizar el propio importa menos.
 
 ### T10 · Pasar las tareas a issues de GitHub (después)
 
