@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../../domain/route/route';
 import { projectRoute } from '../../domain/world/path';
 import { type GraphicsQuality, QUALITY_PRESETS, livePreset } from '../../domain/world/quality';
@@ -18,6 +18,7 @@ import { indexRoad } from '../../domain/world/terrain';
 import type { Texture } from 'three';
 import FpsBadge from './FpsBadge';
 import FrameRate from './FrameRate';
+import PerfProbe, { type PerfProbeHandle } from './PerfProbe';
 import WorldLive from './WorldLive';
 import WorldBuildings from './WorldBuildings';
 import WorldFineGround from './WorldFineGround';
@@ -65,6 +66,8 @@ interface Props {
   showFps?: boolean;
   /** Your best earlier ride on this route, replayed. */
   ghost?: { distanceM: number; speedMs: number; label?: string } | null;
+  /** «Medir rendimiento» (T26): measures each frame in the canvas. */
+  probeRef?: RefObject<PerfProbeHandle | null>;
 }
 
 /**
@@ -95,6 +98,7 @@ export default function World3D({
   autoQuality = false,
   showFps = false,
   ghost = null,
+  probeRef,
 }: Props) {
   const light = LIGHTING[timeOfDay];
   // Automatic quality (T24): the controller runs every second in a ref; the view only
@@ -222,6 +226,7 @@ export default function World3D({
         camera={{ fov: 58, near: 0.5, far: farM }}
         aria-label={`Vista 3D de ${route.name}`}
       >
+        {probeRef && <PerfProbe handleRef={probeRef} />}
         {(autoQuality || showFps) && <FrameRate onSecond={onSecond} />}
         <WorldLive shadows={created.shadows && preset.shadows} farM={farM} />
         <color attach="background" args={[light.horizon]} />

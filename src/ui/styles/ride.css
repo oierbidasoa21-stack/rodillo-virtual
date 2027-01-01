@@ -468,3 +468,49 @@
 .elevation-ghost-label.ahead {
   color: var(--ok);
 }
+
+/* «Medir rendimiento» (T26): the countdown and the report over the 3D view. */
+.bench-status {
+  font-weight: 600;
+}
+.perf-report {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5);
+  background: rgb(0 0 0 / 55%);
+}
+.perf-card {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 2 * var(--sp-5));
+  overflow: auto;
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.perf-card h2 {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-xl);
+}
+.perf-card .msg p {
+  margin: 0 0 var(--sp-1);
+}
+.perf-text {
+  margin: var(--sp-3) 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.perf-card .actions {
+  margin-top: var(--sp-3);
+  align-items: center;
+}
