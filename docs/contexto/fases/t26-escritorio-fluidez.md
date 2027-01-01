@@ -38,6 +38,23 @@ Pedida por el usuario el 2027-01-01, a través del coordinador (issue #234): «l
   - **Versión en el informe**: sale de `package.json` con `define` de Vite (`__APP_VERSION__`).
   - **Prueba**: `pruebas/scripts/t26-medir.mjs` mide, comprueba que «Copiar informe» deja el texto en el portapapeles y cierra. La captura del manual es `40-medir-rendimiento.png`.
 
+- **2 · Menos trabajo por fotograma, primera parte: lo que hay por la ruta** (2027-01-01).
+  - **Qué se vio** (desglose por malla en la escena): cada malla instanciada (arbustos, rocas, postes, público y árboles cercanos) se recorta como un todo, con una esfera alrededor de todas sus copias. Repartidas por 20 km, esa esfera siempre tocaba la vista y la caja de sombras de 80 m. Resultado: todo se dibujaba siempre, y dos veces con sombras. La pasada de sombras eran 53 de los 116 draw calls y 0,76 de los 1,86 millones de triángulos.
+  - **Arbustos, rocas y postes por bloques** (`ui/world/ChunkedInstances.tsx`, con `domain/world/chunks.ts` y sus tests): una malla por cuadrado de 400 m. La cámara y la caja de sombras se saltan los bloques que no ven. Los bloques más lejos de `propFarM` (1,5 km, 1 km y 600 m según la calidad) se ocultan, porque a esa distancia un arbusto no llega a un píxel. Se probaron 250, 400 y 600 m: 250 m daba más draw calls (156) y 600 m lo mismo que 400.
+  - **Público en una ventana** a lo largo de la carretera: de 60 m por detrás a `crowdAheadM` por delante (800, 500 y 300 m). La ventana se rehace cada 20 m, y la animación solo recorre a esa gente. Cada persona conserva sus colores.
+  - **Medida**, con el build de `main` y este en la misma sesión (nube, SwiftShader, mundo inventado):
+
+    | Calidad | Triángulos por fotograma    | Draw calls | CPU por fotograma (media) |
+    | ------- | --------------------------- | ---------- | ------------------------- |
+    | Alta    | 1.861.262 → 487.494 (−74 %) | 114 → 132  | 2,2 → 2,0 ms              |
+    | Media   | 1.285.506 → 405.735 (−68 %) | 114 → 127  | 1,9 → 2,0 ms              |
+    | Baja    | 567.719 → 327.491 (−42 %)   | 61 → 68    | 1,1 → 1,1 ms              |
+
+    Los draw calls suben algo porque cada bloque visible es uno. La memoria de JavaScript del informe varía entre medidas, porque se lee sin recoger la basura. Tras recogerla, con la demo abierta: 15,3 MB en `main` y 17,7 MB aquí (los objetos de cada copia).
+
+  - **A la vista, en «Alta»**: capturas de antes y después en `pruebas/capturas/t26-2-antes-despues-10s.png` y `-25s.png` (arriba `main`, abajo este). No falta nada que se vea.
+  - **Queda para la segunda parte**: el terreno y el horizonte (unos 280.000 triángulos sin sombra), los árboles cercanos y las 20 mallas del ciclista, que van dos veces con sombras.
+
 ### Línea base (nube, SwiftShader, 1280×900, lienzo 1208×560 a 1×)
 
 El mundo inventado de la prueba, con el build de `main` más este punto. Los fps están ahí solo para ver que la prueba corre: en la nube no valen como los de un portátil.

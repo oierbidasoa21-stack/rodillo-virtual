@@ -308,14 +308,27 @@ export default function World3D({
           </>
         )}
         <WorldRoad path={path} />
-        <WorldPosts path={path} />
+        <WorldPosts path={path} farM={preset.propFarM} />
         <WorldGuardrails path={path} />
-        <WorldSpectators path={path} index={index} motion={motion} density={preset.crowdDensity} />
+        <WorldSpectators
+          path={path}
+          index={index}
+          motion={motion}
+          density={preset.crowdDensity}
+          aheadM={preset.crowdAheadM}
+        />
         {/* With real landscape nothing is made up: trees only where OpenStreetMap has a wood. */}
         {!real && (
           <WorldTrees path={path} index={index} density={preset.propDensity} motion={motion} />
         )}
-        {!real && <WorldScenery path={path} index={index} density={preset.propDensity} />}
+        {!real && (
+          <WorldScenery
+            path={path}
+            index={index}
+            density={preset.propDensity}
+            farM={preset.propFarM}
+          />
+        )}
         <WorldRider path={path} motion={motion} segments={preset.riderSegments} />
         {ghost && (
           <WorldRider
