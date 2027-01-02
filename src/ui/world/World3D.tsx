@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber';
-import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Route } from '../../domain/route/route';
 import { projectRoute } from '../../domain/world/path';
 import { type GraphicsQuality, QUALITY_PRESETS, livePreset } from '../../domain/world/quality';
@@ -18,6 +19,10 @@ import { indexRoad } from '../../domain/world/terrain';
 import type { Texture } from 'three';
 import FpsBadge from './FpsBadge';
 import FrameRate from './FrameRate';
+import type { GoogleCredit } from './WorldGoogle';
+import { useGeoid } from './useGeoid';
+import { geoidHeightM } from '../../domain/world/geoid';
+import { googleAnchor, googlePath, routeCentre } from '../../domain/world/googleFrame';
 import PerfProbe, { type PerfProbeHandle } from './PerfProbe';
 import WorldLive from './WorldLive';
 import WorldBuildings from './WorldBuildings';
@@ -68,7 +73,26 @@ interface Props {
   ghost?: { distanceM: number; speedMs: number; label?: string } | null;
   /** «Medir rendimiento» (T26): measures each frame in the canvas. */
   probeRef?: RefObject<PerfProbeHandle | null>;
+  /** The Google landscape (T27) instead of ours, or null. */
+  google?: GoogleMode | null;
 }
+
+/** What World3D needs to draw the Google landscape (T27). */
+export interface GoogleMode {
+  token: string;
+  /** Metres the user raised or lowered the road on this route. */
+  heightOffsetM: number;
+  onRootRequest: () => void;
+  onFail: (reason: string) => void;
+}
+
+/** Google's tiles load only in that mode: 3d-tiles-renderer stays out of the rest. */
+const WorldGoogle = lazy(() => import('./WorldGoogle'));
+
+/** Our road a little over the GPX height on Google's landscape, so a small error does not bury it. */
+const GOOGLE_ROAD_LIFT_M = 0.4;
+/** The chase camera goes this much higher over Google's landscape. */
+const GOOGLE_CAMERA_LIFT_M = 4;
 
 /**
  * Where the automatic quality ended on the last ride, so the next one starts there
@@ -99,6 +123,7 @@ export default function World3D({
   showFps = false,
   ghost = null,
   probeRef,
+  google = null,
 }: Props) {
   const light = LIGHTING[timeOfDay];
   // Automatic quality (T24): the controller runs every second in a ref; the view only
@@ -135,6 +160,28 @@ export default function World3D({
   const created = QUALITY_PRESETS[chosen];
   const path = useMemo(() => projectRoute(route), [route]);
   const index = useMemo(() => indexRoad(path), [path]);
+  // Google landscape (T27): the tiles at the route's centre, our road on them.
+  const geoid = useGeoid(!!google);
+  const anchor = useMemo(() => {
+    if (!geoid.grid) return null;
+    const c = routeCentre(route);
+    return googleAnchor(route, geoidHeightM(geoid.grid, c.lat, c.lon));
+  }, [geoid.grid, route]);
+  const heightOffsetM = google?.heightOffsetM ?? 0;
+  const googleOn = !!google;
+  const roadPath = useMemo(
+    () => (googleOn ? googlePath(path, GOOGLE_ROAD_LIFT_M + heightOffsetM) : path),
+    [googleOn, path, heightOffsetM],
+  );
+  // The credits the tiles in view ask for, only updated when they change.
+  const [googleCredits, setGoogleCredits] = useState<GoogleCredit[]>([]);
+  const onCredits = useCallback((next: GoogleCredit[]) => {
+    setGoogleCredits((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+  }, []);
+  const onGoogleFail = google?.onFail;
+  useEffect(() => {
+    if (geoid.failed) onGoogleFail?.('No se ha podido cargar la rejilla del geoide.');
+  }, [geoid.failed, onGoogleFail]);
   // Real relief, when this GPX route's landscape was downloaded (phase 10).
   const real = useRealHeights(route);
   // OpenStreetMap objects saved with that landscape (phase 11), if any.
@@ -172,8 +219,8 @@ export default function World3D({
       at: fineGroundSampler(blocks, real.frame, preset.fineGroundCells, height),
     };
   }, [real, nearGrid, path, index, route, preset.fineGroundCells]);
-  const farM = real ? preset.realFarM : preset.farM;
-  const fogEndM = real ? preset.realFogEndM : preset.fogEndM;
+  const farM = real || google ? preset.realFarM : preset.farM;
+  const fogEndM = real || google ? preset.realFogEndM : preset.fogEndM;
   const motion = useRef<RiderMotion>({
     distanceM,
     speedMs,
@@ -210,7 +257,7 @@ export default function World3D({
         // Antialiasing and the shadow map are set when the canvas is created, from the
         // level chosen in Ajustes. The automatic quality (T24) changes level on the same
         // canvas: shadows and the far plane are set live (WorldLive), the rest are props.
-        key={`${chosen}-${real ? 'real' : 'usual'}`}
+        key={`${chosen}-${google ? 'google' : real ? 'real' : 'usual'}`}
         className="world-canvas"
         data-quality={quality}
         data-dpr={autoQuality ? current.dpr : undefined}
@@ -221,7 +268,7 @@ export default function World3D({
           powerPreference: 'high-performance',
           // Tens of km of real horizon and a road a metre away: a linear depth
           // buffer would make far slopes flicker through each other.
-          logarithmicDepthBuffer: !!real,
+          logarithmicDepthBuffer: !!real || !!google,
         }}
         camera={{ fov: 58, near: 0.5, far: farM }}
         aria-label={`Vista 3D de ${route.name}`}
@@ -230,11 +277,24 @@ export default function World3D({
         {(autoQuality || showFps) && <FrameRate onSecond={onSecond} />}
         <WorldLive shadows={created.shadows && preset.shadows} farM={farM} />
         <color attach="background" args={[light.horizon]} />
-        <fog attach="fog" args={[light.horizon, real ? 600 : 250, fogEndM]} />
+        <fog attach="fog" args={[light.horizon, real || google ? 600 : 250, fogEndM]} />
         <hemisphereLight args={light.hemi} />
         <WorldSun light={light} shadowMapPx={created.shadowMapPx} />
         <WorldSky light={light} />
-        {real ? (
+        {google ? (
+          anchor && (
+            <Suspense fallback={null}>
+              <WorldGoogle
+                token={google.token}
+                anchor={anchor}
+                quality={chosen}
+                onRootRequest={google.onRootRequest}
+                onFail={google.onFail}
+                onCredits={onCredits}
+              />
+            </Suspense>
+          )
+        ) : real ? (
           <>
             <WorldRealTerrain
               route={route}
@@ -307,21 +367,24 @@ export default function World3D({
             <WorldHorizon path={path} />
           </>
         )}
-        <WorldRoad path={path} />
-        <WorldPosts path={path} farM={preset.propFarM} />
-        <WorldGuardrails path={path} />
-        <WorldSpectators
-          path={path}
-          index={index}
-          motion={motion}
-          density={preset.crowdDensity}
-          aheadM={preset.crowdAheadM}
-        />
+        <WorldRoad path={roadPath} />
+        {/* With Google's landscape only our road, the rider and the HUD go on it (T27). */}
+        {!google && <WorldPosts path={path} farM={preset.propFarM} />}
+        {!google && <WorldGuardrails path={path} />}
+        {!google && (
+          <WorldSpectators
+            path={path}
+            index={index}
+            motion={motion}
+            density={preset.crowdDensity}
+            aheadM={preset.crowdAheadM}
+          />
+        )}
         {/* With real landscape nothing is made up: trees only where OpenStreetMap has a wood. */}
-        {!real && (
+        {!real && !google && (
           <WorldTrees path={path} index={index} density={preset.propDensity} motion={motion} />
         )}
-        {!real && (
+        {!real && !google && (
           <WorldScenery
             path={path}
             index={index}
@@ -329,10 +392,15 @@ export default function World3D({
             farM={preset.propFarM}
           />
         )}
-        <WorldRider path={path} motion={motion} segments={preset.riderSegments} />
+        <WorldRider
+          path={roadPath}
+          motion={motion}
+          segments={preset.riderSegments}
+          cameraLiftM={google ? GOOGLE_CAMERA_LIFT_M : 0}
+        />
         {ghost && (
           <WorldRider
-            path={path}
+            path={roadPath}
             motion={ghostMotion}
             ghost
             label={ghost.label}
@@ -352,8 +420,27 @@ export default function World3D({
           }
         />
       )}
+      {/* Google's terms: its logo (or the words Google Maps), the tiles' credits in a line,
+          the Cesium ion logo, and which part of the view is Google's (T27). */}
+      {google && (
+        <p className="world-attribution world-attribution-google">
+          <span className="google-maps-mark">Google Maps</span>
+          {googleCredits.map((c, i) =>
+            c.kind === 'image' ? (
+              <img key={i} className="credit-logo" src={c.src} alt={c.alt} />
+            ) : (
+              <span key={i}> · {c.text}</span>
+            ),
+          )}
+          {!googleCredits.some((c) => c.kind === 'image') && <span> · Cesium ion</span>}
+          <span className="google-scope">
+            {' '}
+            · El paisaje es de Google; la carretera, el ciclista y los datos, de la app.
+          </span>
+        </p>
+      )}
       {/* The tile licences require visible credit while their data is on screen. */}
-      {real && (
+      {real && !google && (
         <p className="world-attribution">
           {TILE_ATTRIBUTION_SHORT}
           {orthoSources.map((s) => (

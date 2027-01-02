@@ -530,6 +530,38 @@ El relieve fino y los edificios oficiales de España y Francia están planificad
 
 ---
 
+### Paisaje de Google (en prueba)
+
+Es una **prueba**: en la vista 3D, en vez del paisaje de la app, el de **Google Earth** (Photorealistic 3D Tiles), a través de tu cuenta de **Cesium ion**. Está apagado de entrada. Sin token, sin conexión o sin cupo, todo queda como siempre.
+
+**Cómo se activa** (Ajustes → Paisaje de Google):
+
+1. Crea una cuenta gratuita en Cesium ion (plan Community, para uso personal).
+2. En Cesium ion, añade a tus recursos «Google Photorealistic 3D Tiles» y crea un **token** solo de lectura (`assets:read`) para ese recurso; si puedes, limítalo a la dirección de esta web.
+3. Pega el token en **Token de Cesium ion** y pulsa **Guardar**. Se guarda **solo en este navegador**: no va en la copia de seguridad, ni a Supabase, ni en el informe de rendimiento. **Borrar** lo quita.
+4. Marca **Paisaje de Google**.
+
+![Ajustes del paisaje de Google](manual/41-google-ajustes.png)
+
+**Al rodar en 3D** (una salida o la demo), la etiqueta de la vista dice **Paisaje de Google**. Encima solo van **la carretera de tu ruta, el ciclista, el fantasma y los datos**:
+
+- No se mezcla con otros mapas, como piden las condiciones de Google: no salen el relieve, la foto, la ortofoto ni los edificios de la app, ni el minimapa del recorrido. El perfil sí.
+- Tampoco sale el público, que desentona con un paisaje fotográfico.
+- La cámara va algo más alta: de cerca, a ras de carretera, esta malla hecha con fotos aéreas se ve «derretida».
+
+**La altura de la carretera** sale de tu GPX y de la forma de la Tierra (el geoide), sin leer nada de las teselas de Google. Si la carretera flota o se hunde, ajústala con **Subir** y **Bajar** (medio metro cada vez): se guarda para esa ruta en este navegador.
+
+**Abajo a la derecha** siempre están los créditos: «Google Maps», los datos de las teselas que ves y Cesium ion, y qué parte es de Google (el paisaje) y qué parte es de la app.
+
+**El cupo:** el plan gratuito incluye 1000 aperturas al mes. Cada salida en 3D con el paisaje de Google abre una; volver de 2D a 3D abre otra.
+
+- Ajustes muestra las que lleva **este navegador** este mes. La cifra buena es la del panel de tu cuenta de Cesium ion.
+- Al 80 % avisa. Al 95 % deja de abrirlo hasta el mes siguiente y se ve el paisaje de la app: pasarse podría costar dinero.
+
+**Si falla** (token mal puesto, sin conexión, cupo), sale un aviso y se ve el paisaje de la app, sin volver a intentarlo en esa salida.
+
+Las teselas **no se guardan ni funcionan sin conexión**, porque las condiciones de Google lo prohíben. Con el modo activado, Cesium y Google reciben qué zona estás mirando, como cualquier mapa en la web.
+
 ## 7. Al terminar: el resumen
 
 Al pulsar **Terminar** (dos veces) sale el resumen. Si la sesión ha durado **menos de 1 minuto**, no se guarda en el historial.

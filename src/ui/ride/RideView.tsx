@@ -49,6 +49,7 @@ import ErrorBoundary from '../ErrorBoundary';
 import type { PerfProbeHandle } from '../world/PerfProbe';
 import PerfReport from './PerfReport';
 import { useBenchmark } from './useBenchmark';
+import { useGoogleLandscape } from './useGoogleLandscape';
 import { GRAPHICS_QUALITY_LABEL } from '../../domain/world/quality';
 import ErrorPanel from '../ErrorPanel';
 import { TIME_OF_DAY_LABEL, type TimeOfDay } from '../world/timeOfDay';
@@ -109,6 +110,14 @@ export default function RideView({
   );
   const missing = landscape ? gapsText(landscapeGaps(landscape, needsBuildings)) : null;
   const showFps = useSettingsStore((s) => s.settings.showFps);
+  // The Google landscape (T27): only in 3D, with a token, a connection and quota left.
+  const googleTiles = useSettingsStore((s) => s.settings.googleTiles);
+  const google = useGoogleLandscape({
+    enabled: googleTiles,
+    in3d: view === '3d',
+    benchmark,
+    routeId: route.id,
+  });
   // «Medir rendimiento» (T26): the chosen level, fixed, so the figures are comparable.
   const probeRef = useRef<PerfProbeHandle | null>(null);
   const bench = useBenchmark(probeRef, {
@@ -287,8 +296,8 @@ export default function RideView({
           <h2>
             {route.name}
             {in3d && (
-              <span className={`pill world-kind${landscape ? ' world-real' : ''}`}>
-                {landscape ? 'Paisaje real' : 'Mundo inventado'}
+              <span className={`pill world-kind${landscape || google.mode ? ' world-real' : ''}`}>
+                {google.mode ? 'Paisaje de Google' : landscape ? 'Paisaje real' : 'Mundo inventado'}
               </span>
             )}
           </h2>
@@ -342,6 +351,36 @@ export default function RideView({
         {!demo && status === 'ready' && <p className="note">{RIDE_MODE_HINT[mode]}</p>}
         {!webgl && <p className="note">Este navegador no puede mostrar la vista 3D (sin WebGL).</p>}
         {demo && ride.finished && <p className="note">Demo terminada: has llegado al final.</p>}
+        {google.notice && (
+          <p className="note google-notice" role="status">
+            {google.notice}
+          </p>
+        )}
+        {google.mode && (
+          <div
+            className="google-height"
+            aria-label="Altura de la carretera sobre el paisaje de Google"
+          >
+            <span className="note">
+              Carretera: {google.heightOffsetM > 0 ? '+' : ''}
+              {google.heightOffsetM.toLocaleString('es-ES', { minimumFractionDigits: 1 })} m
+            </span>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => google.setHeightOffsetM(google.heightOffsetM - 0.5)}
+            >
+              Bajar
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => google.setHeightOffsetM(google.heightOffsetM + 0.5)}
+            >
+              Subir
+            </button>
+          </div>
+        )}
         {benchmark && bench.kind !== 'done' && (
           <p className="note bench-status" role="status">
             {bench.kind === 'failed'
@@ -404,6 +443,7 @@ export default function RideView({
                   showFps={showFps && !benchmark}
                   {...(benchmark ? { probeRef } : {})}
                   ghost={ghostNow}
+                  google={google.mode}
                 />
               </Suspense>
             </ErrorBoundary>
@@ -432,10 +472,13 @@ export default function RideView({
               height={in3d ? 80 : 150}
             />
           </div>
-          <div className="card ride-map">
-            <span className="tag">Recorrido</span>
-            <MiniMap route={route} at={here} height={in3d ? 90 : 170} />
-          </div>
+          {/* Hidden with Google's landscape: it looks close enough to a map (T27). */}
+          {!google.mode && (
+            <div className="card ride-map">
+              <span className="tag">Recorrido</span>
+              <MiniMap route={route} at={here} height={in3d ? 90 : 170} />
+            </div>
+          )}
         </div>
 
         <div className="controls">
