@@ -126,6 +126,10 @@ export default function World3D({
   google = null,
 }: Props) {
   const light = LIGHTING[timeOfDay];
+  const riderSky = useMemo(
+    () => ({ sky: light.hemi[0], horizon: light.horizon, ground: light.hemi[1] }),
+    [light],
+  );
   // Automatic quality (T24): the controller runs every second in a ref; the view only
   // re-renders when it changes the level or the resolution.
   const autoRef = useRef<AutoQualityState | null>(null);
@@ -396,6 +400,8 @@ export default function World3D({
           path={roadPath}
           motion={motion}
           segments={preset.riderSegments}
+          model={preset.riderModel}
+          sky={riderSky}
           cameraLiftM={google ? GOOGLE_CAMERA_LIFT_M : 0}
         />
         {ghost && (
@@ -405,6 +411,7 @@ export default function World3D({
             ghost
             label={ghost.label}
             segments={preset.riderSegments}
+            model="low"
           />
         )}
       </Canvas>

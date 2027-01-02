@@ -6,7 +6,8 @@
  */
 export function workboxOptions(withCloud: boolean) {
   return {
-    globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
+    // glb: the rider's 3D model (T28, 1.8 MB for the three levels), so it is there offline too.
+    globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,glb}'],
     // Only latin and latin-ext glyphs are needed for Spanish.
     // Without a Supabase project, its library is never used: not precached either.
     globIgnores: [
