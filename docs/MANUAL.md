@@ -80,6 +80,7 @@ Al abrirla solo se carga lo de **Inicio**; el resto de secciones se trae por det
 - Si una parte de la app **no se ha podido descargar** (sin conexión antes de que quedara guardada, o justo después de una versión nueva), solo sirve **Recargar la app**, y el mensaje lo dice.
 - Si falla el **player** o la **vista de una ruta** durante una sesión, lo grabado hasta unos segundos antes está guardado: al recargar, la app te ofrece seguir. **Cerrar** vuelve a las secciones.
 - Si falla el **3D**, la salida no se para: **Seguir en 2D** cambia a la vista plana.
+- Si la tarjeta gráfica **pierde la vista 3D** (se reinicia su controlador, el portátil cambia de gráfica), sale «La tarjeta gráfica ha reiniciado la vista 3D. Recuperándola…» y el 3D vuelve solo en unos segundos. Si pasa tres veces en cinco minutos, deja de intentarlo y ofrece **Seguir en 2D**.
 - Si el navegador **no deja guardar datos** (ventana privada, o el sitio tiene bloqueado el almacenamiento), lo dice al abrir, con qué revisar en Chrome y **Reintentar**.
 
 1. Con la app abierta y conexión a internet, pulsa el icono de instalar en la barra de direcciones de Chrome (o menú ⋮ → **Transmitir, guardar y compartir → Instalar página como aplicación**).
@@ -785,7 +786,7 @@ Usa valores típicos de un ciclista en carretera (CdA 0,32, Crr 0,005, 97,5 % de
 
 **La app no se actualiza.** Espera el aviso «Nueva versión disponible» y pulsa **Actualizar** (no sale durante una sesión). Si no aparece, cierra todas las ventanas de la app y vuelve a abrirla con conexión.
 
-**La vista 3D no se ve o va a tirones.** Necesita WebGL: en Chrome, Configuración → Sistema → «Usar aceleración por hardware cuando esté disponible» activado. Si se ve pero va lenta, baja la **Calidad del 3D** en Ajustes a Media o Baja. **Medir rendimiento** (Ajustes) dice si Chrome está usando la tarjeta gráfica. **Vista 2D** siempre funciona.
+**La vista 3D no se ve o va a tirones.** Necesita WebGL: en Chrome, Configuración → Sistema → «Usar aceleración por hardware cuando esté disponible» activado. Si se ve pero va lenta, baja la **Calidad del 3D** en Ajustes a Media o Baja. **Medir rendimiento** (Ajustes) dice si Chrome está usando la tarjeta gráfica. Si el 3D se recupera una y otra vez, actualiza el controlador de la tarjeta gráfica. **Vista 2D** siempre funciona.
 
 **No veo mis datos.** ¿Estás en la misma dirección de siempre? La web publicada, `localhost:5173` (`npm run dev`) y `localhost:8080` (Docker) guardan cada una sus propios datos. Pásalos con Exportar copia e Importar copia.
 

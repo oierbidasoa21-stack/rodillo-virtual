@@ -461,3 +461,8 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Coordinador · El límite de fps guarda la fase** (`limitFrame`): en pantallas de 75, 90 o 144 Hz la media queda en el límite.
 - **Coordinador · Con el límite de 30, los umbrales son 24 y 28.** Con 60 siguen siendo 30 y 50.
 - **Técnica · Comprobación del origen en el worker de la ortofoto** por el aviso de CodeQL. Como es un worker dedicado, el aviso probablemente no aplica: lo decide el usuario.
+
+## 2027-01-02 — T26 · Punto 5 (contexto WebGL perdido)
+
+- **Técnica · Si se pierde el contexto, se rehace el lienzo entero**, cuando el navegador lo devuelve o a los 5 s. Tras un restore, three.js vuelve a subir lo que tiene, pero las fotos entregadas como `ImageBitmap` no se pueden subir dos veces. Además, rehacer el lienzo es el mismo camino que un cambio de calidad, ya probado.
+- **Técnica · Tres pérdidas en cinco minutos y se deja**: una gráfica que se reinicia una y otra vez no mejora rehaciendo el 3D. El panel de error de T25 ofrece 2D y explica qué hacer.
