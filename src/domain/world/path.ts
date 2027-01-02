@@ -232,12 +232,13 @@ export function poseAt(path: WorldPath, d: number, lookM = 5): Pose {
 
 /** Chase camera: behind and above the rider, looking a little ahead along the road. */
 /**
- * Where the chase camera stands and looks (T28). `near`: 4.3 m behind and 1.95 m up, so the
- * rider fills about a third of the view's height and the road still shows ahead; `far`:
- * the earlier 7 m and 2.6 m, to see more of the road.
+ * Where the chase camera stands and looks (T28). `near`: 4.8 m behind and 2.3 m up, looking
+ * a little down, so the rider fills about a third of the 3D view's height and the road shows
+ * over the helmet; `far`: the earlier 7 m and 2.6 m, to see more of the road. The view
+ * follows at these distances whatever the speed (see WorldRider).
  */
 export const CHASE_CAMERAS = {
-  near: { backM: 4.3, heightM: 1.95, aheadM: 9, targetM: 1.05 },
+  near: { backM: 4.8, heightM: 2.3, aheadM: 12, targetM: 0.55 },
   far: { backM: 7, heightM: 2.6, aheadM: 12, targetM: 1 },
 } as const;
 

@@ -302,6 +302,14 @@ rosy = headm * (np.exp(-((np.abs(X) - 0.048) ** 2 + (Y + 0.115) ** 2 + (Z - 1.62
                 0.8 * np.exp(-(X ** 2 + (Y + 0.165) ** 2 + (Z - 1.628) ** 2) / 0.013 ** 2))
 alb += (rosy * 0.06)[..., None] * np.array([1.0, -0.35, -0.35], np.float32)
 
+# Sun on a cyclist's skin (T28: the MakeHuman skin is pale and even): arms and legs tanned
+# below the kit lines, the face a little less, with slow blotches so it is not flat.
+bare = ~(jer | bib | sock | glove)
+tan_k = bare * np.where(g["head"] > 0.5, 0.35, 0.6) * (0.85 + 0.15 * fbm(9))
+TAN = np.array([0.86, 0.72, 0.6], np.float32)
+alb *= (1 - tan_k[..., None]) + tan_k[..., None] * TAN
+alb *= (1 + 0.05 * fbm(14) * bare)[..., None]
+
 # ---- Height field (metres) -----------------------------------------------------------------
 hgt += kit_any * 0.0004
 # Hems: a raised band that ends in a step.
@@ -340,7 +348,15 @@ dots = (np.sin(X * 2 * math.pi / 0.004) * np.sin(Z * 2 * math.pi / 0.004)) > 0.7
 hgt -= glove * (g["hand"] > 0.5) * dots * 0.0002
 # Skin: fine pores everywhere it shows, stronger on the face.
 skin_m = ~kit_any
-hgt += skin_m * (0.00004 + 0.00006 * (g["head"] > 0.5)) * vnoise(X, Y, Z, 900)
+hgt += skin_m * (0.000012 + 0.00006 * (g["head"] > 0.5)) * vnoise(X, Y, Z, 900)
+# Muscle on the legs: the two heads of the calf with the groove between them, the shin bone
+# in front, and the teardrop of the inner quad above the knee (the rest is under the bibs).
+axis_ang = np.arctan2(NX * np.where(LEFT, 1, -1), NY)   # 0 facing back, +pi/2 outwards
+calf_m = (g["calf"] > 0.5) * ss(0.06, 0.2, t_ca) * ss(0.58, 0.32, t_ca)
+hgt += skin_m * calf_m * 0.0032 * np.clip(np.cos(axis_ang), 0, 1) * (1 - 0.7 * np.exp(-(axis_ang / 0.3) ** 2))
+hgt += skin_m * (g["calf"] > 0.5) * ss(0.1, 0.25, t_ca) * ss(0.9, 0.7, t_ca) * 0.0012 * np.exp(-((np.abs(axis_ang) - np.pi) / 0.25) ** 2)
+vm = (g["thigh"] > 0.5) * ss(0.74, 0.8, t_th) * ss(0.98, 0.9, t_th)
+hgt += skin_m * vm * 0.0026 * np.exp(-((axis_ang + 2.2) / 0.5) ** 2)
 
 hgt += hair_d * 0.00012 * vnoise(X, Y, Z * 0.35, 1800)
 hgt += stub * 0.00005 * speck
@@ -377,7 +393,7 @@ nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
 cav = np.clip(1 + hgt_d * 0, 0, 1)
 # Ambient shading of the grooves: darker where the surface bends in.
 lap = (np.roll(hgt_d, 1, 0) + np.roll(hgt_d, -1, 0) + np.roll(hgt_d, 1, 1) + np.roll(hgt_d, -1, 1) - 4 * hgt_d)
-alb *= np.clip(1 + kit_any * lap / (mpu * mpu) * 0.15, 0.82, 1.04)[..., None]
+alb *= np.clip(1 + (kit_any * 0.15 + skin_m * 0.06) * lap / (mpu * mpu), 0.82, 1.04)[..., None]
 
 
 def save(a, name, mode="RGB"):

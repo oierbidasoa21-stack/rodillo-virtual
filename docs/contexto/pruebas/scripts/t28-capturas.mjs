@@ -3,7 +3,8 @@
 // las vistas fijas (`src/ui/world/capture.ts`); el build normal no las tiene.
 // Uso: npx vite build --mode capture && npx vite preview --port 4173
 //      OUT=<carpeta> node <runner> http://localhost:4173/rodillo-virtual/ <este archivo>
-// Variables: CALIDAD (Alta, Media o Baja; Alta por defecto), PREFIJO (t28).
+// Variables: CALIDAD (Alta, Media o Baja; Alta por defecto), PREFIJO (t28), FORMATO (jpg
+// para JPG de calidad 92 a tamaño completo; PNG si no).
 const tab = (page, name) =>
   page
     .getByRole('tab', { name })
@@ -29,8 +30,12 @@ export default async function run(page) {
       window.__rvCapture = v;
     }, view);
     await page.waitForTimeout(waitMs);
-    const file = `${out}/${prefix}-${name}.png`;
-    await page.locator('canvas').first().screenshot({ path: file });
+    const jpg = process.env.FORMATO === 'jpg';
+    const file = `${out}/${prefix}-${name}.${jpg ? 'jpg' : 'png'}`;
+    await page
+      .locator('canvas')
+      .first()
+      .screenshot(jpg ? { path: file, type: 'jpeg', quality: 92 } : { path: file });
     shots.push(file);
   };
   const still = { timeSec: 4 };
@@ -48,6 +53,7 @@ export default async function run(page) {
   await shoot('tres-cuartos', { ...still, camera: 'threeQuarter', crankRad: Math.PI / 2 });
   await shoot('espalda-cerca', { ...still, camera: 'backClose', crankRad: Math.PI / 2 });
   await shoot('cara', { ...still, camera: 'face', crankRad: Math.PI / 2 });
+  await shoot('manos', { ...still, camera: 'hands', crankRad: Math.PI / 2 });
   for (let k = 0; k < 8; k++) {
     await shoot(`pedaleo-${k}`, { ...still, camera: 'legs', crankRad: (k / 8) * 2 * Math.PI }, 500);
   }

@@ -124,11 +124,12 @@ for side in "lr":
         ang = -ang
     P.aim("hand_" + side, tgt, twist=ang)
     # Fingers round the hood.
-    for f, curls in {"index": (40, 45, 30), "middle": (45, 50, 30), "ring": (50, 50, 30), "pinky": (55, 50, 30)}.items():
+    # Fingers round the hood and over the lever (T28: they were held in the air).
+    for f, curls in {"index": (55, 60, 40), "middle": (62, 65, 42), "ring": (66, 65, 40), "pinky": (70, 60, 38)}.items():
         for i, c in enumerate(curls):
             pb = P.pb[f"{f}_0{i + 1}_{side}"]
             pb.rotation_quaternion = Matrix.Rotation(math.radians(c), 3, 'X').to_quaternion()
-    for i, c in enumerate((10, 20, 20)):
+    for i, c in enumerate((18, 30, 28)):
         pb = P.pb[f"thumb_0{i + 1}_{side}"]
         pb.rotation_quaternion = Matrix.Rotation(math.radians(c), 3, 'X').to_quaternion()
     P.update()

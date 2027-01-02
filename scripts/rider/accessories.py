@@ -83,25 +83,30 @@ def helmet(tmp, tree, d):
     bmesh.ops.create_uvsphere(bm, u_segments=72, v_segments=44, radius=1.0)
     for v in bm.verts:
         v.co = Vector((cx + v.co.x * 0.1, cy + v.co.y * 0.135, cz + v.co.z * 0.11))
-    # Outer surface: the skull pushed out by the helmet's thickness (more on top), smoothed.
+    # Outer surface: the skull pushed out by the helmet's thickness, snug at the sides and a
+    # little more on top (a road helmet, not a bowl), then smoothed.
     for v in bm.verts:
         loc, nrm, _, _ = tree.find_nearest(v.co)
         if loc is None:
             continue
         up = ss(1.62, 1.77, v.co.z)
-        off = 0.022 + 0.009 * up
+        off = 0.017 + 0.008 * up
         v.co = loc + (v.co - loc).normalized() * off if (v.co - loc).length > 1e-6 else loc + nrm * off
     for _ in range(25):
         bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.6, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-    # Aerodynamic tail at the back and a little length at the brow.
+    # Road shape: long and low, the back drawn out into a point over the nape, the front a
+    # little forward over the brow.
     for v in bm.verts:
-        back = ss(cy, cy + 0.13, v.co.y)
-        mid = ss(1.6, 1.66, v.co.z) * ss(1.78, 1.69, v.co.z)
-        v.co.y += 0.042 * back * mid
-        v.co.z -= 0.014 * back * ss(1.7, 1.62, v.co.z)
-        # A long, low profile: flatten the crown a little.
-        v.co.z -= 0.012 * ss(1.74, 1.8, v.co.z)
-    for _ in range(6):
+        back = ss(cy - 0.02, cy + 0.12, v.co.y)
+        band = ss(1.6, 1.66, v.co.z) * ss(1.79, 1.68, v.co.z)
+        narrow = max(0.0, 1 - abs(v.co.x) / 0.08)
+        v.co.y += (0.03 + 0.045 * narrow * narrow) * back * back * band
+        v.co.x *= 1 - 0.28 * back * back * band
+        v.co.z -= 0.02 * back * ss(1.72, 1.62, v.co.z)
+        v.co.z -= 0.014 * ss(1.73, 1.8, v.co.z)
+        front = ss(cy - 0.02, cy - 0.12, v.co.y) * ss(1.66, 1.7, v.co.z) * ss(1.76, 1.71, v.co.z)
+        v.co.y -= 0.01 * front
+    for _ in range(5):
         bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     # Rim: a plane from just over the brow down to the nape.
     p_front, p_back = Vector((0, -0.135, 1.697)), Vector((0, 0.13, 1.6))
@@ -130,7 +135,7 @@ def helmet(tmp, tree, d):
     bm.to_mesh(o.data)
     bm.free()
     sol = o.modifiers.new("shell", 'SOLIDIFY')
-    sol.thickness = 0.022
+    sol.thickness = 0.019
     sol.offset = -1
     sol.use_rim = True
     sol.material_offset = 1
@@ -139,9 +144,10 @@ def helmet(tmp, tree, d):
     apply_mods(o)
     # Vents: slots through the shell along the head, front to back.
     cutters = []
-    vents = [(-0.058, -0.095, 0.045), (-0.021, -0.115, 0.055), (0.021, -0.115, 0.055), (0.058, -0.095, 0.045),
-             (-0.062, -0.02, 0.05), (-0.022, -0.03, 0.06), (0.022, -0.03, 0.06), (0.062, -0.02, 0.05),
-             (-0.045, 0.065, 0.045), (0.0, 0.06, 0.05), (0.045, 0.065, 0.045)]
+    # Long channels front to back, as on a road helmet, and exhausts at the back.
+    vents = [(-0.056, -0.075, 0.085), (-0.02, -0.085, 0.1), (0.02, -0.085, 0.1), (0.056, -0.075, 0.085),
+             (-0.072, 0.0, 0.06), (0.072, 0.0, 0.06), (-0.036, 0.03, 0.08), (0.036, 0.03, 0.08),
+             (-0.03, 0.1, 0.045), (0.03, 0.1, 0.045)]
     for vx, vy, L in vents:
         # Aim the slot at the centre of the head so it goes straight through the shell.
         ray_o = Vector((vx, vy, 1.9))
@@ -150,9 +156,9 @@ def helmet(tmp, tree, d):
         bmc = bmesh.new()
         bmesh.ops.create_cube(bmc, size=1.0)
         for v in bmc.verts:
-            v.co = Vector((v.co.x * 0.019, v.co.y * L, v.co.z * 0.12))
+            v.co = Vector((v.co.x * 0.0145, v.co.y * L, v.co.z * 0.12))
         bmesh.ops.bevel(bmc, geom=[e for e in bmc.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 0.05],
-                        offset=0.0094, segments=4, affect='EDGES')
+                        offset=0.0072, segments=4, affect='EDGES')
         c = new_obj("vent_cut", bmc)
         radial = (base - Vector((cx, cy, 1.62))).normalized()
         c.matrix_world = Matrix.Translation(base) @ Vector((0, 0, 1)).rotation_difference(radial).to_matrix().to_4x4()

@@ -26,7 +26,7 @@ PAL = {
     "helmet_foam": ("#3c3f44", 0.9, 0.0),
     "helmet_accent": ("#161719", 0.4, 0.0),
     "helmet_strap": ("#1b1c1f", 0.7, 0.0),
-    "glasses_lens": ("#1c2430", 0.06, 0.55),
+    "glasses_lens": ("#6a86a8", 0.04, 0.95),
     "glasses_frame": ("#141416", 0.45, 0.0),
     "shoe_upper": ("#efefec", 0.38, 0.0),
     "shoe_inner": ("#202124", 0.8, 0.0),
@@ -136,7 +136,8 @@ body.name = "rider_body"
 body.data.name = "rider_body"
 
 # ---- Levels of detail ------------------------------------------------------------------------
-LEVELS = {"high": (None, None, 2048), "medium": (9000, 5200, 1024), "low": (3200, 1800, 512)}
+# Texture sides: 1536 on Alta is plenty at the camera's distance (T28, memory of the GPU).
+LEVELS = {"high": (None, None, 1536), "medium": (9000, 5200, 1024), "low": (3200, 1800, 512)}
 body_mat = body.data.materials[0]
 src_imgs = {n.image.name: n.image for n in body_mat.node_tree.nodes if n.type == 'TEX_IMAGE'}
 

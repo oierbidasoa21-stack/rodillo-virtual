@@ -10,6 +10,7 @@ import {
   MeshBasicMaterial,
   type MeshStandardMaterial,
   type PerspectiveCamera,
+  RepeatWrapping,
   SRGBColorSpace,
   SkinnedMesh,
   Vector3,
@@ -148,6 +149,35 @@ function labelCanvasTexture(text: string): CanvasTexture {
  * on the road where the sun's shadows are off (Baja) and darkens the ground right under
  * the tyres where they are on.
  */
+/**
+ * The wrap of the bar tape (T28): diagonal bands of two greys that, repeated along the
+ * tape, turn into a spiral round the bar. Also its bump map.
+ */
+function barTapeTexture(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 32;
+  canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#2a2a2c';
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.strokeStyle = '#111113';
+    ctx.lineWidth = 5;
+    for (let k = -32; k <= 64; k += 16) {
+      ctx.beginPath();
+      ctx.moveTo(k, 0);
+      ctx.lineTo(k + 32, 32);
+      ctx.stroke();
+    }
+  }
+  const t = new CanvasTexture(canvas);
+  t.wrapS = RepeatWrapping;
+  t.wrapT = RepeatWrapping;
+  t.repeat.set(70, 1);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
+
 function contactShadowTexture(): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
@@ -204,6 +234,8 @@ export default function WorldRider({
   label?: string;
 }) {
   const labelTexture = useMemo(() => (label ? labelCanvasTexture(label) : null), [label]);
+  const tapeTexture = useMemo(() => barTapeTexture(), []);
+  useEffect(() => () => tapeTexture.dispose(), [tapeTexture]);
   const shadowTexture = useMemo(() => (ghost ? null : contactShadowTexture()), [ghost]);
   useEffect(() => () => shadowTexture?.dispose(), [shadowTexture]);
   const bike = useRef<Group>(null);
@@ -442,9 +474,14 @@ export default function WorldRider({
     const cam = chaseCamera(path, s.d, CHASE_CAMERAS[cameraDistance]);
     cam.position.y += cameraLiftM;
     cam.target.y += cameraLiftM * 0.3;
-    tmp.look.set(cam.target.x, cam.target.y, cam.target.z);
+    // The easing works on where the camera stands and looks *from the rider* (T28): eased in
+    // world space, the camera fell a speed's worth behind (3 m at 30 km/h) and the rider
+    // looked tiny.
+    const base = pose.position;
+    tmp.look.set(cam.target.x - base.x, cam.target.y - base.y, cam.target.z - base.z);
+    tmp.cam.set(cam.position.x - base.x, cam.position.y - base.y, cam.position.z - base.z);
     if (!s.ready) {
-      camPos.current.set(cam.position.x, cam.position.y, cam.position.z);
+      camPos.current.copy(tmp.cam);
       camLook.current.copy(tmp.look);
       s.ready = true;
     } else {
@@ -452,11 +489,11 @@ export default function WorldRider({
       // view swings round gently instead of snapping to the road ahead.
       const kPos = 1 - Math.exp(-dt * 2.5);
       const kLook = 1 - Math.exp(-dt * 1.8);
-      camPos.current.lerp(tmp.cam.set(cam.position.x, cam.position.y, cam.position.z), kPos);
+      camPos.current.lerp(tmp.cam, kPos);
       camLook.current.lerp(tmp.look, kLook);
     }
-    camera.position.copy(camPos.current);
-    camera.lookAt(camLook.current);
+    camera.position.set(base.x, base.y, base.z).add(camPos.current);
+    camera.lookAt(tmp.look.set(base.x, base.y, base.z).add(camLook.current));
     const shot = capture?.camera ? CAPTURE_CAMERAS[capture.camera] : null;
     if (shot && bike.current) {
       camera.position.copy(bike.current.localToWorld(tmp.cam.set(...shot.at)));
@@ -548,6 +585,17 @@ export default function WorldRider({
       </mesh>
       <mesh geometry={geo.black}>
         <meshStandardMaterial color="#1b1b1d" roughness={0.7} />
+      </mesh>
+      <mesh geometry={geo.tape}>
+        <meshStandardMaterial
+          map={tapeTexture}
+          bumpMap={tapeTexture}
+          bumpScale={1.5}
+          roughness={0.85}
+        />
+      </mesh>
+      <mesh geometry={geo.bottle}>
+        <meshStandardMaterial color="#e9ecef" roughness={0.35} />
       </mesh>
       <mesh geometry={geo.metal}>
         <meshStandardMaterial color="#8d939a" metalness={0.5} roughness={0.4} />

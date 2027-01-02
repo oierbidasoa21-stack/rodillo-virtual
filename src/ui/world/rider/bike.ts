@@ -41,18 +41,26 @@ export interface BikeGeometry {
   crank: BufferGeometry;
   /** One pedal body, centred on its spindle. */
   pedal: BufferGeometry;
+  /** Bar tape over the bar, from beside the stem to the ends of the drops (T28). */
+  tape: BufferGeometry;
+  /** Bottle on the down tube (T28). */
+  bottle: BufferGeometry;
 }
 
 const v = (p: Vec3) => new Vector3(p.x, p.y, p.z);
 const UP = new Vector3(0, 1, 0);
 
-/** A straight tube from `a` to `b`, tapering from radius `ra` to `rb`. */
-function rod(a: Vec3, b: Vec3, ra: number, rb: number, seg: number): BufferGeometry {
+/**
+ * A straight tube from `a` to `b`, tapering from radius `ra` to `rb`; `flat` squeezes its
+ * section across (x before it is turned), for crank arms.
+ */
+function rod(a: Vec3, b: Vec3, ra: number, rb: number, seg: number, flat = 1): BufferGeometry {
   const A = v(a);
   const B = v(b);
   const dir = B.clone().sub(A);
   const len = dir.length() || 1e-6;
   const g = new CylinderGeometry(rb, ra, len, seg, 1);
+  if (flat !== 1) g.scale(flat, 1, 1);
   const q = new Quaternion().setFromUnitVectors(UP, dir.divideScalar(len));
   g.applyMatrix4(new Matrix4().compose(A.add(B).multiplyScalar(0.5), q, new Vector3(1, 1, 1)));
   return g;
@@ -209,27 +217,103 @@ export function buildBike(seg: number): BikeGeometry {
     rod(BIKE.seatCluster, at(BIKE.seat, 0, 0.005), 0.0135, 0.0135, s),
     rod(at(BIKE.headTop, 0, -0.01), at(BIKE.headTop, 0, 0.03, -0.005), 0.018, 0.018, s),
     rod(at(BIKE.headTop, 0, 0.02, -0.005), BIKE.bar, 0.016, 0.017, s),
-    bent(barPath, 0.0125, s),
+    bent(barPath, 0.0118, s),
   ];
   for (const side of [-1, 1]) {
-    const hood = at({ ...HOOD_RIGHT, x: side * HOOD_RIGHT.x }, 0, -0.018);
-    const hoodBody = new CapsuleGeometry(0.014, 0.05, 3, Math.max(6, s));
-    hoodBody.rotateX(Math.PI / 2 - 0.25);
-    hoodBody.translate(hood.x, hood.y, hood.z);
+    // Brake hood (T28): the rubber body the palm rests on, from the bend of the bar forwards
+    // and a little up, taller than wide, with the horn at its front.
+    const top = { ...HOOD_RIGHT, x: side * HOOD_RIGHT.x };
+    const hoodBody = new CapsuleGeometry(0.0175, 0.08, 4, Math.max(8, s));
+    hoodBody.scale(1, 1, 1.3);
+    hoodBody.rotateX(Math.PI / 2 - 0.22);
+    hoodBody.translate(top.x, top.y - 0.021, top.z - 0.02);
     black.push(hoodBody);
-    // Brake lever, curving down in front of the drop.
+    // The horn sticks out in front of the fingers.
+    const horn = new CapsuleGeometry(0.012, 0.018, 3, Math.max(6, s));
+    horn.rotateX(0.5);
+    horn.translate(top.x, top.y - 0.002, top.z - 0.07);
+    black.push(horn);
+    // Brake lever: a flat blade from the front of the hood down in front of the drop.
+    const blade = [
+      at(top, 0, -0.03, -0.068),
+      at(top, side * 0.002, -0.07, -0.074),
+      at(top, side * 0.004, -0.115, -0.064),
+      at(top, side * 0.005, -0.14, -0.047),
+    ];
+    const lever = bent(blade, 0.0068, Math.max(6, s));
+    black.push(lever);
+  }
+  // Bar tape: a little thicker than the bar, from beside the stem to the bar ends; its
+  // wrap is drawn by a texture (see WorldRider).
+  const tapeHalf = HANDLEBAR_RIGHT.slice(1);
+  const tape = merge(
+    [1, -1].map((side) =>
+      bent(
+        tapeHalf.map((p) => ({ ...p, x: side * p.x })).filter((p) => Math.abs(p.x) > 0.045),
+        0.0136,
+        s,
+      ),
+    ),
+  );
+  // Cables (T28): brake and gear housings out of the hoods, under the tape, looping forwards
+  // and into the down tube; the rear brake line along the left chainstay.
+  for (const side of [-1, 1]) {
+    const exit = at({ ...BIKE.bar, x: side * 0.06 }, 0, -0.012, 0.004);
     black.push(
       bent(
         [
-          at(hood, 0, -0.01, -0.03),
-          at(hood, side * 0.004, -0.06, -0.04),
-          at(hood, side * 0.006, -0.11, -0.03),
+          exit,
+          at(exit, -side * 0.02, -0.06, -0.05),
+          at(BIKE.headTop, side * 0.018, -0.05, -0.045),
+          at(lerp(BIKE.headBottom, bb, 0.12), side * 0.012, 0.005, 0.0),
         ],
-        0.006,
-        Math.max(4, s / 2),
+        0.0026,
+        4,
       ),
     );
   }
+  black.push(
+    bent(
+      [
+        at(bb, -0.028, -0.012, 0.03),
+        at(lerp(bb, rear, 0.5), -0.042, -0.004),
+        at(rear, -0.058, 0.03, -0.06),
+      ],
+      0.0024,
+      4,
+    ),
+  );
+  // Bottle cage on the down tube and its bottle.
+  const dtDir = new Vector3(
+    BIKE.headBottom.x - bb.x,
+    BIKE.headBottom.y - bb.y,
+    BIKE.headBottom.z - bb.z,
+  ).normalize();
+  const upFromTube = new Vector3(0, dtDir.z, -dtDir.y).multiplyScalar(-1);
+  if (upFromTube.y < 0) upFromTube.negate();
+  const cageAt = (t: number, lift: number): Vec3 => {
+    const b = lerp(bb, BIKE.headBottom, t);
+    return { x: 0, y: b.y + upFromTube.y * lift, z: b.z + upFromTube.z * lift };
+  };
+  for (const side of [-1, 1]) {
+    black.push(
+      bent(
+        [cageAt(0.2, 0.026), { ...cageAt(0.3, 0.06), x: side * 0.03 }, cageAt(0.44, 0.066)],
+        0.0022,
+        4,
+      ),
+    );
+  }
+  const bottleC = cageAt(0.33, 0.062);
+  const bottle = new CapsuleGeometry(0.036, 0.15, 4, Math.max(10, s));
+  bottle.applyMatrix4(
+    new Matrix4().compose(
+      new Vector3(bottleC.x, bottleC.y, bottleC.z),
+      new Quaternion().setFromUnitVectors(UP, dtDir),
+      new Vector3(1, 1, 1),
+    ),
+  );
+
   // Disc calipers: on the left fork blade and the left chainstay, by the rotors.
   black.push(bar(at(front, -0.055, 0.06, 0.03), at(front, -0.055, 0.075, -0.02), 0.012));
   black.push(bar(at(rear, -0.055, 0.06, -0.02), at(rear, -0.055, 0.03, -0.065), 0.012));
@@ -278,8 +362,28 @@ export function buildBike(seg: number): BikeGeometry {
     }),
     disc({ x: cl, y: 0, z: 0 }, 0.028, 0.006, s),
     ring({ x: cl - 0.006, y: 0, z: 0 }, 0.068, 0.0035, s),
-    bar({ x: -0.075, y: 0, z: 0 }, { x: -0.075, y: BIKE.crankM, z: 0 }, 0.013),
-    bar({ x: 0.075, y: 0, z: 0 }, { x: 0.075, y: -BIKE.crankM, z: 0 }, 0.013),
+    // Crank arms with some body: wide at the spindle, narrower at the pedal, flat.
+    ...[-1, 1].map((side) => {
+      return rod(
+        { x: side * 0.075, y: 0, z: 0 },
+        { x: side * 0.078, y: -side * BIKE.crankM, z: 0 },
+        0.019,
+        0.013,
+        Math.max(8, s),
+        0.55,
+      );
+    }),
+    // Teeth round the big ring (50).
+    ...Array.from({ length: 50 }, (_, k) => {
+      const t = (k / 50) * 2 * Math.PI;
+      const r0 = BIKE.chainringM - 0.001;
+      const r1 = BIKE.chainringM + 0.004;
+      return bar(
+        { x: cl, y: Math.cos(t) * r0, z: Math.sin(t) * r0 },
+        { x: cl, y: Math.cos(t) * r1, z: Math.sin(t) * r1 },
+        0.0022,
+      );
+    }),
     disc(o, 0.02, 0.16, s),
   ]);
 
@@ -293,6 +397,8 @@ export function buildBike(seg: number): BikeGeometry {
     rearWheel: buildWheel(true, s),
     crank,
     pedal,
+    tape,
+    bottle: merge([bottle]),
   };
 }
 
@@ -308,5 +414,7 @@ export function bikeGeometries(b: BikeGeometry): BufferGeometry[] {
     b.rearWheel.metal,
     b.crank,
     b.pedal,
+    b.tape,
+    b.bottle,
   ];
 }
