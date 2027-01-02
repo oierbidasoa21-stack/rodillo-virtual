@@ -193,10 +193,29 @@ bib = (~jer) & (Z < HEM + 0.03) & (armish < 0.5) & \
 SOCK_T = 0.55
 sock_d = (t_ca - SOCK_T) * L_CA
 sock = ((g["calf"] > 0.5) & (sock_d > 0)) | (g["foot"] > 0.5)
-# Fingerless gloves: the hand, half of the first phalanx, a cuff over the wrist.
-f1 = g["f1"] > 0.5
-glove = ((g["hand"] > 0.5) & ~f1 & (g["f2"] < 0.5)) | (f1 & (TOWN < 0.5)) | \
-        ((g["larm"] > 0.5) & (t_la > 0.955))
+# Fingerless gloves: palm and back of the hand, the first half of the first phalanx of every
+# finger and the thumb, and a cuff over the wrist. Cut by the bones themselves (T28: a cut by
+# skin weights came out in patches): each texel of the hand goes to the nearest finger bone;
+# on a first phalanx it is glove up to half its length, on the others it is skin.
+P3 = img[..., :3]
+hand_zone = (g["hand"] + g["f1"] + g["f2"]) > 0.5
+best_d = np.full(X.shape, np.inf, np.float32)
+gloved = np.zeros(X.shape, bool)
+for fing in ["thumb", "index", "middle", "ring", "pinky"]:
+    for k in (1, 2, 3):
+        for sd in "lr":
+            h = np.array(bones[f"{fing}_0{k}_{sd}"]["head"])
+            t_ = np.array(bones[f"{fing}_0{k}_{sd}"]["tail"])
+            ax = t_ - h
+            tt = ((P3 - h) @ ax) / (ax @ ax)
+            near = h + np.clip(tt, 0, 1)[..., None] * ax
+            dist = np.linalg.norm(P3 - near, axis=-1)
+            better = dist < best_d
+            best_d = np.where(better, dist, best_d)
+            gloved = np.where(better, (k == 1) & (tt < 0.5), gloved)
+# Far from every finger bone is the palm or the back of the hand.
+glove = hand_zone & (gloved | (best_d > 0.028))
+glove |= (g["larm"] > 0.5) & (t_la > 0.955)
 glove &= ~jer
 
 # ---- Colours --------------------------------------------------------------------------------

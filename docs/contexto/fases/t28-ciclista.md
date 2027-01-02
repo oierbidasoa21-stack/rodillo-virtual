@@ -34,35 +34,44 @@ El visto bueno se da con capturas dentro de la app, siempre con el ciclista vest
    - una vuelta de pedal en ocho fases.
 6. **Medición** antes y después, con la misma ruta y nivel: draw calls, triángulos, texturas y CPU.
 
-## Hecho (2027-01-02, en la rama `feat/t28-rider`, pendiente del visto bueno)
+## Hecho (2027-01-02, aprobado por el coordinador tras dos rondas de capturas)
 
-- Los tres `.glb`:
+- **Tres `.glb`**. El generador es reproducible: da los mismos bytes.
 
-  | Nivel | Tamaño  | Triángulos (cuerpo + equipo) | Texturas               |
-  | ----- | ------- | ---------------------------- | ---------------------- |
-  | Alta  | 1,2 MB  | 22,8k + 15,6k                | 2048 (rugosidad, 1024) |
-  | Media | 0,43 MB | 9k + 5,2k                    | 1024                   |
-  | Baja  | 0,17 MB | 3,2k + 1,8k                  | 512                    |
+  | Nivel | Tamaño  | Triángulos (cuerpo + equipo) | Texturas del cuerpo         |
+  | ----- | ------- | ---------------------------- | --------------------------- |
+  | Alta  | 1,1 MB  | 22,8k + 15,6k                | 1536 px (rugosidad, 768 px) |
+  | Media | 0,48 MB | 9k + 5,2k                    | 1024 px                     |
+  | Baja  | 0,18 MB | 3,2k + 1,8k                  | 512 px                      |
 
-  El generador es reproducible: da los mismos bytes.
-
-- Un test con un esqueleto de prueba comprueba que:
+- **Primera ronda**:
+  - postura, pedaleo, equipación, casco, gafas y zapatillas;
+  - reflejos del cielo y sombra de contacto;
+  - el sillín y el manillar ajustados a la persona;
+  - un plato con brazos.
+- **Segunda ronda**:
+  - cámara cercana (seguida respecto al ciclista), con «Lejos» en Ajustes;
+  - casco de carretera con canales largos y punta;
+  - gomas y palancas de freno;
+  - plato con dientes, bielas con volumen, cables, bidón y cinta;
+  - piel morena con relieve de gemelos y cuádriceps;
+  - lente de espejo;
+  - guantes cortados por los huesos de la mano.
+- **Test con un esqueleto de prueba**:
   - el eje del pedal queda bajo la planta en 24 ángulos de manivela (menos de 2 mm), con la bici movida y girada;
   - las piernas mantienen su largo y la rodilla va por delante;
   - las manos no se mueven de las manetas, también en subida.
-- La CSP dejaba sin texturas cualquier `.glb`: `connect-src` gana `blob:` (ver decisiones).
-- Medición (demo de la Sierra Imaginaria, SwiftShader; fps sin valor):
+- **Medición en Alta**, `main` y la rama alternadas dos veces en la misma máquina (demo de la Sierra Imaginaria, SwiftShader; los fps no cuentan):
 
-  | Nivel | Draw calls | Triángulos      | Texturas   | CPU media / p95          |
-  | ----- | ---------- | --------------- | ---------- | ------------------------ |
-  | Alta  | 132 → 91   | 0,49 M → 0,55 M | 34 → 66 MB | 1,6 / 2,4 → 1,8 / 2,5 ms |
-  | Media | 127 → 86   | 0,41 M → 0,43 M | 10 → 18 MB | 1,6 / 2,2 → 1,7 / 2,2 ms |
-  | Baja  | 68 → 49    | 0,33 M → 0,33 M | 2 → 4 MB   | 0,9 / 1,2 → 1,1 / 1,5 ms |
+  | Medida          | `main`               | Rama             |
+  | --------------- | -------------------- | ---------------- |
+  | Draw calls      | 132                  | 94               |
+  | Triángulos      | 0,49 M               | 0,57 M           |
+  | Texturas        | 34 MB                | 52 MB            |
+  | CPU media / p95 | 2,2–2,3 / 3,2–3,5 ms | 2,5 / 3,4–3,5 ms |
 
-  Hay menos draw calls porque el muñeco eran unas veinte piezas y el modelo son dos mallas. La CPU sube un poco por la IK y el _skinning_.
+  En Media y Baja, las texturas dan 18 y 4 MB, frente a 10 y 2 MB en `main`. Hay menos draw calls porque el muñeco eran unas veinte piezas y el modelo son dos mallas.
 
 ## Falta
 
-- El visto bueno del coordinador con las capturas.
-- Después: el manual (capturas nuevas del ciclista), estado, registro y sesión, y el PR con `Closes #238`.
-- No verificable desde la nube: los fps reales y el aspecto con una tarjeta gráfica de verdad.
+- Verlo en el portátil del usuario: los fps y el aspecto con una tarjeta gráfica de verdad.

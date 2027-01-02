@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-_Última actualización: 2026-12-21 (T25, mejoras generales, cerrada)._
+_Última actualización: 2027-01-02 (T28, ciclista con aspecto de persona, en PR)._
 
 **Forma de trabajar:** en automático, sin pedir aprobación. El coordinador (Claude en la nube) reparte las tareas al agente de cambios, que trabaja con una rama y un PR por issue; el coordinador revisa y fusiona con _squash_. Desde la Fase 13 nadie sube directo a `main`. **Solo ordenador**: no hay móvil.
 
@@ -34,6 +34,7 @@ Las **fases 0 a 7 están hechas y publicadas** en https://oierbidasoa21-stack.gi
 | T23             | Rediseño «tipo juego»: barra superior fija, menú principal con escena 3D y tarjetas, sección Rodar, oscuro por defecto y todas las pantallas con los nuevos tokens   | ✅ Hecha (2026-12-09) · capturas finales para el usuario en `pruebas/capturas/t23-final-*.png`       |
 | T24             | Rendimiento del 3D: calidad automática (resolución y nivel en vivo), contador de fps, picos de trabajo repartidos entre fotogramas, botones de la barra con nombre   | ✅ Cerrada (2026-12-11) · falta verla en el portátil del usuario con el contador de fps              |
 | T25             | Mejoras generales: demo clara, E2E en CI, primera vez, fantasma, KML y TCX, colores OSM, atajos, árboles, carga por secciones y errores claros                       | ✅ Cerrada (2026-12-21) · capturas finales en `pruebas/capturas/t25-final-*.png`                     |
+| T28             | Ciclista con aspecto de persona: cuerpo MakeHuman (CC0) con esqueleto, equipación propia, casco, bici detallada, pedaleo por IK, tres niveles y cámara cercana       | 🔄 En PR (2027-01-02) · falta verlo en el portátil del usuario                                       |
 | ~~9 (antigua)~~ | ~~Pruebas en móvil~~                                                                                                                                                 | ❌ Descartada (solo ordenador)                                                                       |
 
 GitHub tiene un **milestone por fase** y otro, **«Pruebas con hardware real»**, con las pruebas que faltan. Los milestones de las fases 9, 13, 14, 15a, 15b, Datos en Supabase y Tareas sueltas los crea el workflow `Milestones`, que coloca cada issue según su etiqueta `fase-*`. Las tareas pendientes están como **issues** dentro de su milestone.
