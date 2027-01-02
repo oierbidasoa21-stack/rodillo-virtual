@@ -6,6 +6,7 @@ import {
   Group,
   Quaternion,
   SkinnedMesh,
+  Texture,
   Vector3,
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -281,9 +282,81 @@ export class HumanRig {
   parts(): Mesh[] {
     return this.meshes;
   }
+
+  /** Set by `loadHumanRig`: hands the level's shared geometry and textures back. */
+  onDispose: (() => void) | null = null;
+
+  /**
+   * Frees what this copy owns on the graphics card (T26, 2): its own materials and the
+   * skeleton's bone texture. The level's geometry and textures, shared by every copy of
+   * that level, go when the last copy is freed.
+   */
+  dispose(): void {
+    this.root.removeFromParent();
+    for (const m of this.materials()) m.dispose();
+    const skeletons = new Set(this.meshes.map((m) => m.skeleton));
+    for (const sk of skeletons) sk.dispose();
+    this.onDispose?.();
+    this.onDispose = null;
+  }
 }
 
-const cache = new Map<RiderModel, Promise<GLTF>>();
+/**
+ * A resource loaded once per key and shared while anyone uses it (T26, 2): `acquire` counts
+ * a user in, `release` counts one out and frees the resource with `free` when it was the
+ * last. A load that fails is forgotten, so the next acquire tries again.
+ */
+export class SharedCache<K, T> {
+  private readonly entries = new Map<K, { value: Promise<T>; users: number }>();
+
+  constructor(
+    private readonly load: (key: K) => Promise<T>,
+    private readonly free: (value: T) => void,
+  ) {}
+
+  acquire(key: K): Promise<T> {
+    let e = this.entries.get(key);
+    if (!e) {
+      const value = this.load(key);
+      e = { value, users: 0 };
+      this.entries.set(key, e);
+      value.catch(() => {
+        if (this.entries.get(key)?.value === value) this.entries.delete(key);
+      });
+    }
+    e.users++;
+    return e.value;
+  }
+
+  release(key: K): void {
+    const e = this.entries.get(key);
+    if (!e) return;
+    e.users--;
+    if (e.users > 0) return;
+    this.entries.delete(key);
+    void e.value.then(this.free, () => undefined);
+  }
+
+  /** How many keys are loaded or loading (for tests). */
+  get size(): number {
+    return this.entries.size;
+  }
+}
+
+/** Frees the geometry and textures of a loaded level. */
+function freeGltf(gltf: GLTF): void {
+  gltf.scene.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry.dispose();
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      for (const v of Object.values(m)) if (v instanceof Texture) v.dispose();
+      m.dispose();
+    }
+  });
+}
+
+let levels: SharedCache<RiderModel, GLTF> | null = null;
 
 /**
  * Loads a level of the rider's model once per session and gives each caller its own copy
@@ -294,13 +367,19 @@ export async function loadHumanRig(level: RiderModel): Promise<HumanRig> {
     import('three/examples/jsm/loaders/GLTFLoader.js'),
     import('three/examples/jsm/utils/SkeletonUtils.js'),
   ]);
-  let gltf = cache.get(level);
-  if (!gltf) {
-    gltf = new GLTFLoader().loadAsync(riderModelUrl(level));
-    cache.set(level, gltf);
-    gltf.catch(() => cache.delete(level));
+  levels ??= new SharedCache(
+    (l: RiderModel) => new GLTFLoader().loadAsync(riderModelUrl(l)),
+    freeGltf,
+  );
+  const cache = levels;
+  let gltf: GLTF;
+  try {
+    gltf = await cache.acquire(level);
+  } catch (e) {
+    cache.release(level);
+    throw e;
   }
-  const scene = clone((await gltf).scene);
+  const scene = clone(gltf.scene);
   scene.traverse((o) => {
     const m = o as SkinnedMesh;
     if (m.isSkinnedMesh) {
@@ -309,5 +388,7 @@ export async function loadHumanRig(level: RiderModel): Promise<HumanRig> {
         : m.material.clone();
     }
   });
-  return new HumanRig(scene);
+  const rig = new HumanRig(scene);
+  rig.onDispose = () => cache.release(level);
+  return rig;
 }

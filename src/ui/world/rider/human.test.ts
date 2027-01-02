@@ -7,7 +7,7 @@ import {
   riderPose,
   torsoAngleRad,
 } from '../../../domain/world/rider';
-import { HumanRig } from './human';
+import { HumanRig, SharedCache } from './human';
 
 /**
  * A skeleton like the model's (same bone names and parents), with its joints where the
@@ -129,5 +129,59 @@ describe('the rider model follows the pedals and the bar (T28)', () => {
         expect(world(bone(n)).distanceTo(want)).toBeLessThan(0.002);
       });
     }
+  });
+});
+
+describe('the rider levels share and free their memory (T26, 2)', () => {
+  it('loads a level once, shares it, and frees it only with its last user', async () => {
+    const freed: string[] = [];
+    let loads = 0;
+    const cache = new SharedCache<string, string>(
+      (k) => {
+        loads++;
+        return Promise.resolve(`model-${k}`);
+      },
+      (v) => freed.push(v),
+    );
+    // The rider on «Baja» and the ghost share «low».
+    expect(await cache.acquire('low')).toBe('model-low');
+    await cache.acquire('low');
+    await cache.acquire('high');
+    expect(loads).toBe(2);
+    cache.release('low');
+    await Promise.resolve();
+    expect(freed).toEqual([]);
+    cache.release('low');
+    cache.release('high');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(freed.sort()).toEqual(['model-high', 'model-low']);
+    expect(cache.size).toBe(0);
+    // High → medium → high: loaded again, not kept forever.
+    await cache.acquire('high');
+    expect(loads).toBe(3);
+  });
+
+  it('forgets a failed load so the next try loads again', async () => {
+    let n = 0;
+    const cache = new SharedCache<string, string>(
+      () => (n++ === 0 ? Promise.reject(new Error('offline')) : Promise.resolve('ok')),
+      () => undefined,
+    );
+    await expect(cache.acquire('low')).rejects.toThrow('offline');
+    cache.release('low');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(await cache.acquire('low')).toBe('ok');
+  });
+
+  it('frees its own materials and bone texture, and hands the level back once', () => {
+    const rig = new HumanRig(fakeModel());
+    let released = 0;
+    rig.onDispose = () => released++;
+    const parent = new Group();
+    parent.add(rig.root);
+    rig.dispose();
+    rig.dispose();
+    expect(released).toBe(1);
+    expect(rig.root.parent).toBeNull();
   });
 });
