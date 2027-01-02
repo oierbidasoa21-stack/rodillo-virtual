@@ -21,6 +21,13 @@ export interface QualityPreset {
   propDensity: number;
   /** Share (0–1) of the spectators that are drawn. */
   crowdDensity: number;
+  /**
+   * Bushes, rocks and roadside posts further than this from the camera are not drawn
+   * (T26), in metres: a 1 m bush at 1.5 km is under a pixel.
+   */
+  propFarM: number;
+  /** Spectators are drawn this far ahead along the road (T26), in metres; 60 m behind. */
+  crowdAheadM: number;
   /** Far plane of the camera, in metres: nothing further is drawn. */
   farM: number;
   /** Where the haze becomes solid, in metres (just inside `farM`). */
@@ -60,6 +67,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     antialias: false,
     propDensity: 0.35,
     crowdDensity: 0.3,
+    propFarM: 600,
+    crowdAheadM: 300,
     farM: 2500,
     fogEndM: 2200,
     realTerrainVertices: 40_000,
@@ -82,6 +91,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     antialias: true,
     propDensity: 0.65,
     crowdDensity: 0.6,
+    propFarM: 1000,
+    crowdAheadM: 500,
     farM: 5000,
     fogEndM: 4200,
     realTerrainVertices: 90_000,
@@ -104,6 +115,8 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     antialias: true,
     propDensity: 1,
     crowdDensity: 1,
+    propFarM: 1500,
+    crowdAheadM: 800,
     farM: 8000,
     fogEndM: 6000,
     realTerrainVertices: 160_000,
@@ -140,6 +153,8 @@ export function livePreset(chosen: GraphicsQuality, level: GraphicsQuality): Qua
     shadows: live.shadows && built.shadows,
     propDensity: live.propDensity,
     crowdDensity: live.crowdDensity,
+    propFarM: live.propFarM,
+    crowdAheadM: live.crowdAheadM,
     farM: live.farM,
     fogEndM: live.fogEndM,
     realFarM: live.realFarM,

@@ -38,6 +38,23 @@ Pedida por el usuario el 2027-01-01, a través del coordinador (issue #234): «l
   - **Versión en el informe**: sale de `package.json` con `define` de Vite (`__APP_VERSION__`).
   - **Prueba**: `pruebas/scripts/t26-medir.mjs` mide, comprueba que «Copiar informe» deja el texto en el portapapeles y cierra. La captura del manual es `40-medir-rendimiento.png`.
 
+- **2 · Menos trabajo por fotograma, primera parte: lo que hay por la ruta** (2027-01-01).
+  - **Qué se vio** (desglose por malla en la escena): cada malla instanciada (arbustos, rocas, postes, público y árboles cercanos) se recorta como un todo, con una esfera alrededor de todas sus copias. Repartidas por 20 km, esa esfera siempre tocaba la vista y la caja de sombras de 80 m. Resultado: todo se dibujaba siempre, y dos veces con sombras. La pasada de sombras eran 53 de los 116 draw calls y 0,76 de los 1,86 millones de triángulos.
+  - **Arbustos, rocas y postes por bloques** (`ui/world/ChunkedInstances.tsx`, con `domain/world/chunks.ts` y sus tests): una malla por cuadrado de 400 m. La cámara y la caja de sombras se saltan los bloques que no ven. Los bloques más lejos de `propFarM` (1,5 km, 1 km y 600 m según la calidad) se ocultan, porque a esa distancia un arbusto no llega a un píxel. Se probaron 250, 400 y 600 m: 250 m daba más draw calls (156) y 600 m lo mismo que 400.
+  - **Público en una ventana** a lo largo de la carretera: de 60 m por detrás a `crowdAheadM` por delante (800, 500 y 300 m). La ventana se rehace cada 20 m, y la animación solo recorre a esa gente. Cada persona conserva sus colores.
+  - **Medida**, con el build de `main` y este en la misma sesión (nube, SwiftShader, mundo inventado):
+
+    | Calidad | Triángulos por fotograma    | Draw calls | CPU por fotograma (media) |
+    | ------- | --------------------------- | ---------- | ------------------------- |
+    | Alta    | 1.861.262 → 487.494 (−74 %) | 114 → 132  | 2,2 → 2,0 ms              |
+    | Media   | 1.285.506 → 405.735 (−68 %) | 114 → 127  | 1,9 → 2,0 ms              |
+    | Baja    | 567.719 → 327.491 (−42 %)   | 61 → 68    | 1,1 → 1,1 ms              |
+
+    Los draw calls suben algo porque cada bloque visible es uno. La memoria de JavaScript del informe varía entre medidas, porque se lee sin recoger la basura. Tras recogerla, con la demo abierta: 15,3 MB en `main` y 17,7 MB aquí (los objetos de cada copia).
+
+  - **A la vista, en «Alta»**: capturas de antes y después en `pruebas/capturas/t26-2-antes-despues-10s.png` y `-25s.png` (arriba `main`, abajo este). No falta nada que se vea.
+  - **Queda para la segunda parte** (que, tras medir con paisaje real, va a la CPU y a las texturas; ver 1b): el terreno y el horizonte (unos 280.000 triángulos sin sombra), los árboles cercanos y las 20 mallas del ciclista, que van dos veces con sombras.
+
 - **1b · Medir con paisaje real, paradas y memoria de texturas** (2027-01-01), pedido por el coordinador porque los tirones del usuario son con su paisaje descargado.
   - **Ruta**: en Ajustes, al lado del botón, una lista con la ruta inventada y las rutas propias que tengan paisaje real. El informe **no lleva el nombre ni coordenadas**: dice «ruta propia con paisaje real» y cuánto dibuja (edificios, árboles y bloques de ortofoto y de suelo fino, el máximo de la prueba). Cada parte lo cuenta en `ui/world/perfLoad.ts`.
   - **Paradas**:
@@ -59,7 +76,8 @@ Lo que cambia la conclusión del punto 1:
 
 - **Con paisaje real la CPU sí cuenta**: 3,7 veces la del mundo inventado de media y picos de 15 ms, que en un portátil se comen un fotograma de 60 Hz. El trabajo repartido de T24 (suelo fino y ortofoto) y los edificios son los sospechosos; hay que desglosarlo en el punto 2.
 - **Las texturas** pasan de 34 a 122 MB, y en «Baja» siguen en 89 MB con los mismos 13 bloques de ortofoto. Es lo primero que puede llenar una gráfica integrada: va al punto 4.
-- **Los triángulos** son menos que en el mundo inventado, y el recorte por bloques del punto 2 (en la rama `perf/t26-frame-work`) los baja allí.
+- **Los triángulos** son menos que en el mundo inventado. El recorte por bloques de la primera parte del punto 2 los baja sobre todo allí, porque los arbustos, las rocas y los árboles inventados no salen con paisaje real.
+- **Objetivos para lo que queda del punto 2 y para el 4** (coordinador, 2027-01-02): la **CPU por fotograma** con paisaje real (6,6 ms de media en «Alta», con picos de 15 ms) y las **texturas** (en «Baja» siguen en 89 MB, con los mismos 13 bloques de ortofoto que en «Alta», así que ese nivel casi no alivia la memoria). Ya no son los triángulos.
 
 ### Línea base (nube, SwiftShader, 1280×900, lienzo 1208×560 a 1×)
 

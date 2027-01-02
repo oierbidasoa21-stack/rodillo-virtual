@@ -3,6 +3,7 @@ import { type RefObject, useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, type InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import type { WorldPath } from '../../domain/world/path';
 import { thin } from '../../domain/world/quality';
+import { routeWindow } from '../../domain/world/chunks';
 import { placeSpectators } from '../../domain/world/roadside';
 import { type RoadIndex, rng } from '../../domain/world/terrain';
 import type { RiderMotion } from './WorldRider';
@@ -35,23 +36,46 @@ const ARM_M = 0.62;
 const ANIMATE_M = 250;
 /** Within this distance they jump and wave flat out. */
 const EXCITED_M = 45;
+/** The crowd drawn starts this far behind the rider (T26). */
+const BEHIND_M = 60;
+/** The window of people drawn is worked out again after the rider moves this much. */
+const REFILL_M = 20;
 
 /**
  * Spectators that cheer: arms up and waving, clapping, jumping when the rider
- * goes past. Instanced (a handful of draw calls for the whole crowd).
+ * goes past. Instanced (a handful of draw calls for the whole crowd). Only those from
+ * BEHIND_M behind to `aheadM` ahead along the road are drawn (T26): further on they are
+ * a couple of pixels, and all of them along the route were most of the triangles.
  */
 export default function WorldSpectators({
   path,
   index,
   motion,
   density = 1,
+  aheadM,
 }: {
   path: WorldPath;
   index: RoadIndex;
   motion: RefObject<RiderMotion>;
   density?: number;
+  /** How far ahead along the road people are drawn, in metres. */
+  aheadM: number;
 }) {
   const crowd = useMemo(() => thin(placeSpectators(path, index), density), [path, index, density]);
+  // Each person's colours, worked out once in the order they always were.
+  const colours = useMemo(() => {
+    const rand = rng(3);
+    return crowd.map((p) => {
+      const shirt = SHIRTS[p.shirt] ?? SHIRTS[0]!;
+      const skin = SKINS[Math.floor(rand() * SKINS.length)] ?? SKINS[0]!;
+      const pants = PANTS[Math.floor(rand() * PANTS.length)] ?? PANTS[0]!;
+      return { shirt, skin, pants };
+    });
+  }, [crowd]);
+  const ds = useMemo(() => crowd.map((p) => p.d), [crowd]);
+  /** The people drawn, by slot: an index into `crowd`. */
+  const slots = useRef<number[]>([]);
+  const filledAt = useRef<number | null>(null);
   const legs = useRef<InstancedMesh>(null);
   const body = useRef<InstancedMesh>(null);
   const head = useRef<InstancedMesh>(null);
@@ -70,8 +94,11 @@ export default function WorldSpectators({
     [],
   );
 
-  /** Places person `i` with a jump of `jumpM` and arms raised `armL`/`armR` radians from down. */
-  const pose = (i: number, jumpM: number, aL: number, aR: number) => {
+  /**
+   * Places person `i` in instance `slot` with a jump of `jumpM` and arms raised
+   * `armL`/`armR` radians from down.
+   */
+  const pose = (slot: number, i: number, jumpM: number, aL: number, aR: number) => {
     const p = crowd[i];
     if (!p) return;
     const k = p.heightM / 1.75;
@@ -80,9 +107,9 @@ export default function WorldSpectators({
       tmp.q.setFromAxisAngle(UP, -p.facing),
       tmp.s.set(k, k, k),
     );
-    legs.current?.setMatrixAt(i, tmp.part.multiplyMatrices(tmp.person, LEGS));
-    body.current?.setMatrixAt(i, tmp.part.multiplyMatrices(tmp.person, BODY));
-    head.current?.setMatrixAt(i, tmp.part.multiplyMatrices(tmp.person, HEAD));
+    legs.current?.setMatrixAt(slot, tmp.part.multiplyMatrices(tmp.person, LEGS));
+    body.current?.setMatrixAt(slot, tmp.part.multiplyMatrices(tmp.person, BODY));
+    head.current?.setMatrixAt(slot, tmp.part.multiplyMatrices(tmp.person, HEAD));
     for (const [mesh, side, a] of [
       [armL.current, -1, aL],
       [armR.current, 1, aR],
@@ -95,39 +122,52 @@ export default function WorldSpectators({
         tmp.qz.setFromAxisAngle(Z, Math.PI + side * a),
         tmp.s.set(0.07, ARM_M, 0.07),
       );
-      mesh?.setMatrixAt(i, tmp.part.multiplyMatrices(tmp.person, tmp.armLocal));
+      mesh?.setMatrixAt(slot, tmp.part.multiplyMatrices(tmp.person, tmp.armLocal));
     }
   };
 
-  useLayoutEffect(() => {
-    const rand = rng(3);
-    crowd.forEach((p, i) => {
-      pose(i, 0, 0.4, 0.4);
-      const shirt = SHIRTS[p.shirt] ?? SHIRTS[0];
-      if (!shirt) return;
-      body.current?.setColorAt(i, shirt);
-      armL.current?.setColorAt(i, shirt);
-      armR.current?.setColorAt(i, shirt);
-      const skin = SKINS[Math.floor(rand() * SKINS.length)];
-      const pants = PANTS[Math.floor(rand() * PANTS.length)];
-      if (skin) head.current?.setColorAt(i, skin);
-      if (pants) legs.current?.setColorAt(i, pants);
+  const meshes = () => [legs, body, head, armL, armR].map((r) => r.current);
+
+  /** Puts the people from BEHIND_M behind to `aheadM` ahead of the rider in the meshes. */
+  const fill = (riderD: number) => {
+    const next = routeWindow(ds, riderD, BEHIND_M, aheadM, path.closed ? path.distanceM : null);
+    slots.current = next;
+    filledAt.current = riderD;
+    next.forEach((i, slot) => {
+      pose(slot, i, 0, 0.4, 0.4);
+      const c = colours[i];
+      if (!c) return;
+      body.current?.setColorAt(slot, c.shirt);
+      armL.current?.setColorAt(slot, c.shirt);
+      armR.current?.setColorAt(slot, c.shirt);
+      head.current?.setColorAt(slot, c.skin);
+      legs.current?.setColorAt(slot, c.pants);
     });
-    for (const mesh of [legs, body, head, armL, armR].map((r) => r.current)) {
+    for (const mesh of meshes()) {
       if (!mesh) continue;
+      mesh.count = next.length;
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
     }
-    // `pose` only reads refs and the crowd, which is the dependency.
+  };
+
+  useLayoutEffect(() => {
+    fill(motion.current.distanceM);
+    // `fill` only reads refs, the crowd and the window size, which are the dependencies.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [crowd]);
+  }, [crowd, colours, ds, aheadM]);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const riderD = motion.current.distanceM;
+    if (filledAt.current === null || Math.abs(riderD - filledAt.current) >= REFILL_M) {
+      fill(riderD);
+    }
     let moved = false;
-    crowd.forEach((p, i) => {
+    slots.current.forEach((i, slot) => {
+      const p = crowd[i];
+      if (!p) return;
       let gap = Math.abs(p.d - riderD);
       if (path.closed) gap = Math.min(gap, path.distanceM - gap);
       if (gap > ANIMATE_M) return;
@@ -139,39 +179,46 @@ export default function WorldSpectators({
       if (p.shirt % 3 === 0) {
         // Clapping above the head.
         const a = 2.5 + Math.sin(w * 1.6) * 0.25;
-        pose(i, jump, a, a);
+        pose(slot, i, jump, a, a);
       } else {
         // Waving both arms, out of step with each other.
-        pose(i, jump, 2.2 + Math.sin(w) * 0.6 * e, 2.0 + Math.sin(w + 1.7) * 0.6 * e + (1 - e));
+        pose(
+          slot,
+          i,
+          jump,
+          2.2 + Math.sin(w) * 0.6 * e,
+          2.0 + Math.sin(w + 1.7) * 0.6 * e + (1 - e),
+        );
       }
     });
     if (!moved) return;
-    for (const mesh of [legs, body, head, armL, armR].map((r) => r.current)) {
+    for (const mesh of meshes()) {
       if (mesh) mesh.instanceMatrix.needsUpdate = true;
     }
   });
 
+  // Room for the most people the window can hold: everyone, on a short route.
   const n = Math.max(1, crowd.length);
   const args = [undefined, undefined, n] as const;
   return (
     <>
-      <instancedMesh ref={legs} args={args} count={crowd.length} castShadow>
+      <instancedMesh ref={legs} args={args} count={0} castShadow>
         <boxGeometry args={[1, 1, 1]} />
         <meshLambertMaterial />
       </instancedMesh>
-      <instancedMesh ref={body} args={args} count={crowd.length} castShadow>
+      <instancedMesh ref={body} args={args} count={0} castShadow>
         <cylinderGeometry args={[0.5, 0.42, 1, 8]} />
         <meshLambertMaterial />
       </instancedMesh>
-      <instancedMesh ref={head} args={args} count={crowd.length} castShadow>
+      <instancedMesh ref={head} args={args} count={0} castShadow>
         <sphereGeometry args={[1, 10, 8]} />
         <meshLambertMaterial />
       </instancedMesh>
-      <instancedMesh ref={armL} args={args} count={crowd.length} castShadow>
+      <instancedMesh ref={armL} args={args} count={0} castShadow>
         <cylinderGeometry args={[0.5, 0.45, 1, 6]} />
         <meshLambertMaterial />
       </instancedMesh>
-      <instancedMesh ref={armR} args={args} count={crowd.length} castShadow>
+      <instancedMesh ref={armR} args={args} count={0} castShadow>
         <cylinderGeometry args={[0.5, 0.45, 1, 6]} />
         <meshLambertMaterial />
       </instancedMesh>
