@@ -5,7 +5,7 @@
 // comprueba que no lleva el nombre de la ruta ni coordenadas. Nada del usuario.
 // En la nube no hay GPU: compara draw calls, triángulos, memoria y ms de CPU, no fps.
 // Necesita conexión. Uso: npm run build && npx vite preview --port 4173
-//      OUT=<carpeta> [QUALITY=high] node <runner> http://localhost:4173/rodillo-virtual/ <este archivo>
+//      OUT=<carpeta> [QUALITY=high] [JOBS=1] node <runner> http://localhost:4173/rodillo-virtual/ <este archivo>
 const OUT = process.env.OUT ?? '.';
 const SEAFRONT = 'Paseo de Hendaya (inventada)';
 
@@ -51,10 +51,25 @@ export default async function run(page) {
   await page.locator('.perf-report').waitFor({ timeout: 240_000 });
   const text = await page.locator('.perf-text').innerText();
   await page.screenshot({ path: `${OUT}/t26-informe-paisaje.png` });
+  // JOBS=1 (T26, 4): what each piece of landscape work took (`rv:*` measures), in total.
+  const jobs = process.env.JOBS
+    ? await page.evaluate(() => {
+        const out = {};
+        for (const m of performance.getEntriesByType('measure')) {
+          if (!m.name.startsWith('rv:')) continue;
+          const o = (out[m.name] ??= { n: 0, totalMs: 0, maxMs: 0 });
+          o.n++;
+          o.totalMs = Math.round((o.totalMs + m.duration) * 10) / 10;
+          o.maxMs = Math.max(o.maxMs, Math.round(m.duration * 10) / 10);
+        }
+        return out;
+      })
+    : undefined;
   await page.getByRole('button', { name: 'Cerrar' }).click();
   return {
     landscape,
     text,
+    jobs,
     // The report is pasted elsewhere: nothing about where the route is.
     namesRoute: text.includes('Hendaya'),
     hasCoordinates: /43[.,]37|1[.,]77/.test(text),

@@ -17,11 +17,17 @@ export const LOW_FPS = 30;
 /** At or above this, there is room to spare (a 60 Hz screen at full speed). */
 export const HIGH_FPS = 50;
 /**
- * The thresholds as shares of the fps target (T26, 3), so a limit of 30 fps does not read
- * as «struggling»: below half of it is slow, from five sixths of it there is room.
+ * The thresholds for an fps target (T26, 3). At 60 (or no limit): under 30 is slow, from 50
+ * there is room. At a limit of 30 that would be 15 and 25, and a laptop stuck at 20 would
+ * never come down; whoever sets 30 wants it steady: under 24 is slow, from 28 there is
+ * room. In between, the two are blended.
  */
-export const LOW_SHARE = LOW_FPS / 60;
-export const HIGH_SHARE = HIGH_FPS / 60;
+export function fpsThresholds(target: number): { low: number; high: number } {
+  const t = Math.min(1, Math.max(0, (target - 30) / 30));
+  const lowShare = 0.8 + (LOW_FPS / 60 - 0.8) * t;
+  const highShare = 28 / 30 + (HIGH_FPS / 60 - 28 / 30) * t;
+  return { low: target * lowShare, high: target * highShare };
+}
 /** The target without a limit: a 60 Hz screen. */
 export const DEFAULT_FPS_TARGET = 60;
 /** Seconds in a row below `LOW_FPS` before lowering something. */
@@ -102,8 +108,9 @@ export function stepAutoQuality(s: AutoQualityState, fps: number): AutoQualitySt
   if (s.coolDownS > 0) return { ...s, coolDownS: s.coolDownS - 1 };
 
   const target = s.fpsTarget > 0 ? s.fpsTarget : DEFAULT_FPS_TARGET;
-  const low = fps < target * LOW_SHARE;
-  const high = fps >= target * HIGH_SHARE;
+  const th = fpsThresholds(target);
+  const low = fps < th.low;
+  const high = fps >= th.high;
   const next: AutoQualityState = {
     ...s,
     lowRunS: low ? s.lowRunS + 1 : 0,

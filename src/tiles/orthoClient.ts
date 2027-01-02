@@ -1,5 +1,5 @@
 import type { OrthoBlock } from '../domain/geo/ortho';
-import { loadOrthoBlock } from './ortho';
+import { loadOrthoBlock, orthoBitmap } from './ortho';
 
 /**
  * The picture of an orthophoto block (T26, 2), made in a worker so the ride does not stall
@@ -84,9 +84,11 @@ function startWorker(): Worker | null {
 
 async function onMainThread(
   block: OrthoBlock,
+  maxPx: number,
   stopped: () => boolean,
 ): Promise<ImageBitmap | null> {
-  return (await loadOrthoBlock(block, stopped))?.transferToImageBitmap() ?? null;
+  const canvas = await loadOrthoBlock(block, stopped);
+  return canvas ? orthoBitmap(canvas, maxPx) : null;
 }
 
 /** The 3D view with orthophoto is open: keep the worker. */
@@ -105,16 +107,17 @@ export function releaseOrthoWorker(): void {
   for (const id of [...jobs.keys()]) finish(id, null);
 }
 
-export function loadOrthoPicture(block: OrthoBlock): OrthoPictureRequest {
+export function loadOrthoPicture(block: OrthoBlock, maxPx = Infinity): OrthoPictureRequest {
   let cancelled = false;
   const stopped = () => cancelled;
   const w = startWorker();
   if (!w) {
-    return { picture: onMainThread(block, stopped), cancel: () => (cancelled = true) };
+    return { picture: onMainThread(block, maxPx, stopped), cancel: () => (cancelled = true) };
   }
   const id = nextId++;
   const picture = new Promise<ImageBitmap | null>((resolve) => {
-    const fallback = () => void onMainThread(block, stopped).then(resolve, () => resolve(null));
+    const fallback = () =>
+      void onMainThread(block, maxPx, stopped).then(resolve, () => resolve(null));
     const timer = setTimeout(() => {
       // Too slow: this block on the main thread; a late picture from the worker is closed.
       jobs.delete(id);
@@ -131,7 +134,7 @@ export function loadOrthoPicture(block: OrthoBlock): OrthoPictureRequest {
       }
     }, WORKER_TIMEOUT_MS);
     jobs.set(id, { resolve, timer, fallback });
-    w.postMessage({ id, block });
+    w.postMessage({ id, block, maxPx });
   });
   return {
     picture,

@@ -3,7 +3,10 @@ import type { OrthoBlock } from '../domain/geo/ortho';
 
 // The main-thread fallback: a fake block picture.
 const mainThread = vi.fn(async () => ({ transferToImageBitmap: () => 'main-picture' }));
-vi.mock('./ortho', () => ({ loadOrthoBlock: (...a: unknown[]) => mainThread(...(a as [])) }));
+vi.mock('./ortho', () => ({
+  loadOrthoBlock: (...a: unknown[]) => mainThread(...(a as [])),
+  orthoBitmap: (c: { transferToImageBitmap: () => unknown }) => c.transferToImageBitmap(),
+}));
 
 /** A worker that answers only when told to. */
 class FakeWorker {

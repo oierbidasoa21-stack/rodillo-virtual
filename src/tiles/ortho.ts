@@ -74,6 +74,23 @@ export async function loadOrthoBlock(
   return drawn && !stopped() ? canvas : null;
 }
 
+/**
+ * The block's picture as a bitmap (transferred, no copy) of at most `maxPx` a side (T26,
+ * 4): the light quality levels keep smaller textures. The transparent border scales with
+ * it, so the mesh reads the same share of the picture.
+ */
+export async function orthoBitmap(canvas: OffscreenCanvas, maxPx: number): Promise<ImageBitmap> {
+  const side = canvas.width;
+  const inner = side - 2 * ORTHO_PAD_PX;
+  if (maxPx >= inner) return canvas.transferToImageBitmap();
+  const out = Math.max(8, Math.round((maxPx * side) / inner));
+  return createImageBitmap(canvas, {
+    resizeWidth: out,
+    resizeHeight: out,
+    resizeQuality: 'medium',
+  });
+}
+
 /** RGBA pixels of a tile image. */
 function pixels(bitmap: ImageBitmap): Uint8ClampedArray | null {
   const c = new OffscreenCanvas(TILE_SIZE, TILE_SIZE);

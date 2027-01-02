@@ -141,7 +141,8 @@ export default function WorldFineGround({
         queue.current = fineBlocksNear(blocks, rh.frame, p.x, p.z, radiusM).filter(
           (t) => !live.current.has(fineBlockKey(t)),
         );
-        if (changed) reblend(live.current);
+        // Its neighbours are re-eased as a job of its own, one block a frame (T26, 4).
+        if (changed) reblendDue.current = true;
         for (const b of live.current.values()) syncOverlays(b, textures);
         reportLoad('fineBlocks', live.current.size);
       });
@@ -166,8 +167,8 @@ export default function WorldFineGround({
         reblendDue.current = true;
       }
     } else if (reblendDue.current) {
-      reblendDue.current = false;
-      timed('fine-reblend', () => reblend(live.current));
+      // One block a frame (T26, 4): a complete pass took up to 7,5 ms with real landscape.
+      reblendDue.current = timed('fine-reblend', () => reblendOne(live.current));
     } else {
       let work = pending.current;
       while (!work && queue.current.length) {
@@ -236,8 +237,11 @@ function finishBlock(
   return { tile, data, open, position, group: g, base: mesh, overlays: new Map() };
 }
 
-/** Re-eases each block's edges to whatever is drawn next to it now. */
-function reblend(live: ReadonlyMap<string, Block>) {
+/**
+ * Re-eases the edges of the first block whose neighbours changed to whatever is drawn
+ * next to it now. True if it did one (there may be more), false if none was left.
+ */
+function reblendOne(live: ReadonlyMap<string, Block>): boolean {
   const drawn = new Set(live.keys());
   for (const b of live.values()) {
     const open = openSides(b.tile, drawn);
@@ -246,7 +250,9 @@ function reblend(live: ReadonlyMap<string, Block>) {
     blendFineBlock(b.data, open);
     b.position.needsUpdate = true;
     b.base.geometry.computeVertexNormals();
+    return true;
   }
+  return false;
 }
 
 const sameSides = (a: OpenSides, b: OpenSides) =>

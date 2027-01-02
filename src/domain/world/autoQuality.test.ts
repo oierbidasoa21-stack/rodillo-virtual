@@ -4,6 +4,7 @@ import {
   COOL_DOWN_S,
   HIGH_RUN_S,
   LOW_RUN_S,
+  fpsThresholds,
   MIN_DPR,
   RETRY_RUN_S,
   fpsOf,
@@ -160,22 +161,43 @@ describe('fpsOf', () => {
 describe('automatic quality with an fps limit (T26, 3)', () => {
   it('goes down from «Baja» to «Muy baja» when still slow at the lowest resolution', () => {
     let s = cool({ ...initialAutoQuality('low', 1), dpr: MIN_DPR });
-    s = run(s, LOW_RUN_S, 20);
+    s = run(s, 20, LOW_RUN_S);
     expect(s.quality).toBe('verylow');
   });
 
-  it('with a 30 fps limit, 28 fps is fine and 14 fps is slow', () => {
+  it('uses 30 and 50 with the usual target, and 24 and 28 with a limit of 30', () => {
+    expect(fpsThresholds(60).low).toBeCloseTo(30, 9);
+    expect(fpsThresholds(60).high).toBeCloseTo(50, 9);
+    expect(fpsThresholds(30).low).toBeCloseTo(24, 9);
+    expect(fpsThresholds(30).high).toBeCloseTo(28, 9);
+  });
+
+  it('with a 30 fps limit, 26 fps is fine and a laptop stuck at 20 comes down', () => {
     let s = cool(initialAutoQuality('high', 1, 'high', 30));
-    s = run(s, 20, 28);
+    s = run(s, 26, 20);
     expect(s.quality).toBe('high');
     expect(s.dpr).toBe(1);
-    s = run(s, LOW_RUN_S, 14);
+    s = run(s, 20, LOW_RUN_S);
     expect(s.dpr).toBeLessThan(1);
   });
 
-  it('with a 30 fps limit, 25 fps already counts as room to spare', () => {
+  it('with a 30 fps limit, 28 fps counts as room to spare', () => {
     let s = cool({ ...initialAutoQuality('high', 1, 'high', 30), dpr: 0.8 });
-    s = run(s, HIGH_RUN_S, 25);
+    s = run(s, 28, HIGH_RUN_S);
     expect(s.dpr).toBeGreaterThan(0.8);
+  });
+
+  it('with a 30 fps limit, settles instead of going up and down between two levels', () => {
+    // «Alta» gives 20 fps and «Media» 29: it may try «Alta» again once, then stays on «Media».
+    const fpsAt = (q: string, dpr: number) =>
+      q === 'high' && dpr >= 0.99 ? 20 : q === 'high' ? 22 : 29;
+    let s = cool(initialAutoQuality('high', 1, 'high', 30));
+    const levels: string[] = [];
+    for (let sec = 0; sec < 600; sec++) {
+      s = stepAutoQuality(s, fpsAt(s.quality, s.dpr));
+      if (levels.at(-1) !== s.quality) levels.push(s.quality);
+    }
+    expect(s.quality).toBe('medium');
+    expect(levels.length).toBeLessThanOrEqual(4);
   });
 });
