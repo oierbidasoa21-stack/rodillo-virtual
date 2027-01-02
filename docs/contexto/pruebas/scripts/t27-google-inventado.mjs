@@ -9,10 +9,12 @@
 // Comprueba: la vista dice «Paisaje de Google», se ven los créditos («Google Maps», el
 // de la tesela y el logo), no hay minimapa, el ajuste de altura se guarda, cada petición
 // a root.json se cuenta, y con el token rechazado vuelve al paisaje de la app sin
-// reintentar. Guarda t27-ajustes.png, t27-google-inventado.png y t27-google-fallo.png.
+// reintentar, y que la textura de dentro de la tesela se carga (sin bloqueos de la CSP).
+// Guarda t27-ajustes.png, t27-google-inventado.png y t27-google-fallo.png.
 // Uso: npm run build && npx vite preview --port 4173
 //      OUT=<carpeta> node <runner> http://localhost:4173/rodillo-virtual/ <este archivo>
 import { readFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 
 const OUT = process.env.OUT ?? '.';
 const ROUTE = 'Recta hacia el norte (inventada)';
@@ -54,14 +56,60 @@ function enuTransform(latDeg, lonDeg, h) {
   return [...E, 0, ...N, 0, ...U, 0, X, Y, Z, 1];
 }
 
+// An 8×8 PNG, white and light grey squares: the ground's texture, packed inside the GLB as
+// Google's are. three.js reads such images through blob: URLs, which the CSP must allow
+// (connect-src blob:); without it the tiles showed with no texture, and this catches it.
+function checkerPng() {
+  const n = 8;
+  const raw = Buffer.alloc(n * (1 + n * 3));
+  for (let y = 0; y < n; y++) {
+    raw[y * (1 + n * 3)] = 0;
+    for (let x = 0; x < n; x++) {
+      const v = (x + y) % 2 ? 255 : 200;
+      raw.fill(v, y * (1 + n * 3) + 1 + x * 3, y * (1 + n * 3) + 4 + x * 3);
+    }
+  }
+  const crcTable = Array.from({ length: 256 }, (_, k) => {
+    let c = k;
+    for (let j = 0; j < 8; j++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buf) => {
+    let c = 0xffffffff;
+    for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4);
+    c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(n, 0);
+  ihdr.writeUInt32BE(n, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 // ---- A GLB: 2 km checkerboard ground and two posts. glTF is y-up: x east, y up, z south.
 function groundGlb() {
   const pos = [];
   const col = [];
+  const uv = [];
   const idx = [];
   const quad = (x0, z0, x1, z1, y, c) => {
     const i = pos.length / 3;
     pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);
+    uv.push(0, 0, 4, 0, 4, 4, 0, 4);
     for (let k = 0; k < 4; k++) col.push(...c);
     idx.push(i, i + 2, i + 1, i, i + 3, i + 2);
   };
@@ -101,6 +149,7 @@ function groundGlb() {
       for (const v of f) {
         pos.push(...v);
         col.push(...c);
+        uv.push(0, 0);
       }
       idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
     }
@@ -123,7 +172,11 @@ function groundGlb() {
   const posBuf = Buffer.from(new Float32Array(pos).buffer);
   const colBuf = Buffer.from(new Float32Array(col).buffer);
   const idxBuf = Buffer.from(new Uint32Array(idx).buffer);
-  const bin = Buffer.concat([posBuf, colBuf, idxBuf]);
+  const uvBuf = Buffer.from(new Float32Array(uv).buffer);
+  const png = checkerPng();
+  const pngBuf = png.length % 4 ? Buffer.concat([png, Buffer.alloc(4 - (png.length % 4))]) : png;
+  const bin = Buffer.concat([posBuf, colBuf, idxBuf, uvBuf, pngBuf]);
+  const uvAt = posBuf.length + colBuf.length + idxBuf.length;
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < pos.length; i += 3)
@@ -138,23 +191,33 @@ function groundGlb() {
     nodes: [{ mesh: 0 }],
     materials: [
       {
-        pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1] },
+        pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], baseColorTexture: { index: 0 } },
         extensions: { KHR_materials_unlit: {} },
       },
     ],
     meshes: [
-      { primitives: [{ attributes: { POSITION: 0, COLOR_0: 1 }, indices: 2, material: 0 }] },
+      {
+        primitives: [
+          { attributes: { POSITION: 0, COLOR_0: 1, TEXCOORD_0: 3 }, indices: 2, material: 0 },
+        ],
+      },
     ],
+    textures: [{ source: 0, sampler: 0 }],
+    samplers: [{ magFilter: 9728, minFilter: 9728, wrapS: 10497, wrapT: 10497 }],
+    images: [{ bufferView: 4, mimeType: 'image/png' }],
     buffers: [{ byteLength: bin.length }],
     bufferViews: [
       { buffer: 0, byteOffset: 0, byteLength: posBuf.length },
       { buffer: 0, byteOffset: posBuf.length, byteLength: colBuf.length },
       { buffer: 0, byteOffset: posBuf.length + colBuf.length, byteLength: idxBuf.length },
+      { buffer: 0, byteOffset: uvAt, byteLength: uvBuf.length },
+      { buffer: 0, byteOffset: uvAt + uvBuf.length, byteLength: png.length },
     ],
     accessors: [
       { bufferView: 0, componentType: 5126, count: pos.length / 3, type: 'VEC3', min, max },
       { bufferView: 1, componentType: 5126, count: col.length / 3, type: 'VEC3' },
       { bufferView: 2, componentType: 5125, count: idx.length, type: 'SCALAR' },
+      { bufferView: 3, componentType: 5126, count: uv.length / 2, type: 'VEC2' },
     ],
   };
   let jsonBuf = Buffer.from(JSON.stringify(json));
@@ -255,6 +318,12 @@ async function openDemo(page) {
 export default async function run(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // The texture inside the tile must load: a CSP block or a failed texture shows here.
+  const textureErrors = [];
+  page.on('console', (m) => {
+    if (/Content Security Policy|Couldn't load texture/i.test(m.text()))
+      textureErrors.push(m.text());
+  });
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = { ion: [], google: [] };
   await mock(page, { calls });
@@ -330,5 +399,6 @@ export default async function run(page) {
     pillAfterFail,
     ionRequestsOnFail: failCalls.ion.length,
     errors,
+    textureErrors,
   };
 }

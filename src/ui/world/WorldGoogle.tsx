@@ -1,3 +1,4 @@
+import { describeGoogleFailure } from '../../domain/world/googleFailure';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import type { Group } from 'three';
@@ -140,7 +141,8 @@ export default function WorldGoogle({
     const onError = (e: { tile: unknown; error?: unknown }) => {
       if (e.tile === null) {
         const message = e.error instanceof Error ? e.error.message : String(e.error ?? '');
-        callbacks.current.onFail(message);
+        // The library's message holds the whole URL (Cesium key, Google session): never shown.
+        callbacks.current.onFail(describeGoogleFailure(message));
       }
     };
     t.addEventListener('load-error', onError as never);
