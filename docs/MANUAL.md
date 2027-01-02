@@ -432,12 +432,15 @@ El selector de **hora del día** cambia entre mañana, mediodía y atardecer. **
 - la **gráfica** que usa el navegador y si el 3D se dibuja con ella o **por software**;
 - las **imágenes por segundo**: la media y el **1 % peor**, que es lo que se nota como tirones;
 - los **fotogramas lentos** (de más de 50 y de más de 100 ms) y las **paradas** de más de medio segundo, con la más larga. Si cambias de pestaña o minimizas la ventana mientras mide, esas pausas no cuentan como paradas: el informe dice cuántas veces pasó;
-- el tiempo de **CPU** de cada fotograma, los **draw calls** (cuántas veces se le pide algo a la gráfica), los **triángulos** y lo que ocupa en la gráfica (geometrías, texturas y programas);
+- el tiempo de **CPU** de cada fotograma, separado en **dibujo y escena** y **trabajo del paisaje** (el suelo fino y la ortofoto que se van preparando al avanzar), con cuánto trabajo del paisaje quedaba pendiente al terminar; y las **tareas largas** del navegador (de más de 50 ms), que cuentan también los tirones entre fotogramas. Con dos informes de la misma ruta y la misma versión se ve si algo ha mejorado;
+- los **draw calls** (cuántas veces se le pide algo a la gráfica), los **triángulos** y lo que ocupa en la gráfica (geometrías, texturas y programas);
 - lo que ocupan las **texturas** en la gráfica, estimado en MB (fotos, ortofoto y sombras): con paisaje real es lo que puede llenar una gráfica integrada;
 - con paisaje real, **cuánto dibuja**: edificios, árboles y bloques de ortofoto y de suelo fino;
 - la memoria de JavaScript, el tamaño del lienzo y la calidad usada.
 
 No lleva datos tuyos: ni peso, ni zonas, ni sesiones. De una ruta tuya solo dice «ruta propia con paisaje real», sin su nombre ni dónde está. Del navegador solo dice cuál es, su versión y el sistema.
+
+**El paisaje se prepara sin frenar el dibujo:** la foto de cada bloque de ortofoto se compone aparte, en un segundo plano del navegador, y el trabajo del suelo fino se aplaza un poco tras un fotograma pesado, nunca más de cuatro fotogramas ni un cuarto de segundo. Así el paisaje sigue llegando aunque el ordenador vaya justo.
 
 Si el 3D va **por software** (Chrome sin la aceleración por hardware), el informe lo dice primero en rojo, con los pasos para activarla: la opción de Chrome `chrome://settings/system`, la comprobación en `chrome://gpu` y, en un portátil con dos gráficas, la de alto rendimiento en la configuración de gráficos de Windows. Así no puede ir fluido, y sus fps no dicen cómo iría con la gráfica.
 

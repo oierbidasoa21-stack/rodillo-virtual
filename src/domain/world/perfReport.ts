@@ -13,6 +13,8 @@ export interface FrameSample {
   intervalMs: number;
   /** Main-thread time of this frame: from the first useFrame callback to the end of the render call, in ms. */
   cpuMs: number;
+  /** Of that, landscape work (fine ground, orthophoto) done in the frame, in ms (T26, 2). */
+  jobsMs?: number;
   /** Draw calls of the frame (shadow map passes included). */
   calls: number;
   triangles: number;
@@ -35,6 +37,14 @@ export interface FrameStats {
   cpuMeanMs: number;
   cpuP95Ms: number;
   cpuMaxMs: number;
+  /** The CPU split (T26, 2): landscape work, and the rest (the render and the scene). */
+  jobsMeanMs: number;
+  jobsP95Ms: number;
+  jobsMaxMs: number;
+  /** Frames that did some landscape work. */
+  jobFrames: number;
+  renderMeanMs: number;
+  renderP95Ms: number;
   callsMean: number;
   callsMax: number;
   trianglesMean: number;
@@ -84,6 +94,8 @@ export function frameStats(samples: readonly FrameSample[]): FrameStats | null {
   const worstMeanMs = mean(intervals.slice(intervals.length - worstCount));
   // Work per frame from every frame drawn: a stall is a frame too, and its CPU counts.
   const cpu = inView.map((s) => s.cpuMs).sort((a, b) => a - b);
+  const jobs = inView.map((s) => s.jobsMs ?? 0).sort((a, b) => a - b);
+  const render = inView.map((s) => Math.max(0, s.cpuMs - (s.jobsMs ?? 0))).sort((a, b) => a - b);
   const calls = inView.map((s) => s.calls);
   const triangles = inView.map((s) => s.triangles);
   return {
@@ -95,6 +107,12 @@ export function frameStats(samples: readonly FrameSample[]): FrameStats | null {
     cpuMeanMs: mean(cpu),
     cpuP95Ms: quantileSorted(cpu, 0.95),
     cpuMaxMs: cpu[cpu.length - 1] ?? 0,
+    jobsMeanMs: mean(jobs),
+    jobsP95Ms: quantileSorted(jobs, 0.95),
+    jobsMaxMs: jobs[jobs.length - 1] ?? 0,
+    jobFrames: jobs.filter((j) => j > 0).length,
+    renderMeanMs: mean(render),
+    renderP95Ms: quantileSorted(render, 0.95),
     callsMean: mean(calls),
     callsMax: Math.max(...calls),
     trianglesMean: mean(triangles),
@@ -161,6 +179,10 @@ export interface PerfReportInput {
   textureBytes: number;
   /** JavaScript heap in use (Chrome only), in bytes. */
   jsHeapBytes: number | null;
+  /** Main-thread tasks over 50 ms during the run (T26, 2); null where not reported. */
+  longTasks?: { count: number; longestMs: number } | null;
+  /** Landscape work still waiting when the run ended (T26, 2). */
+  pendingJobs?: number;
 }
 
 const num = (x: number, digits = 0) =>
@@ -207,6 +229,27 @@ export function formatPerfReport(r: PerfReportInput): string {
       s.cpuMaxMs,
       1,
     )} ms`,
+    `  · dibujo y escena: media ${num(s.renderMeanMs, 1)} ms · p95 ${num(s.renderP95Ms, 1)} ms`,
+    `  · trabajo del paisaje: media ${num(s.jobsMeanMs, 1)} ms · p95 ${num(s.jobsP95Ms, 1)} ms · máximo ${num(
+      s.jobsMaxMs,
+      1,
+    )} ms, en ${num(s.jobFrames)} de ${num(s.frames)} fotogramas`,
+    ...(r.pendingJobs !== undefined
+      ? [
+          r.pendingJobs
+            ? `Trabajo del paisaje pendiente al terminar: ${num(r.pendingJobs)}`
+            : 'Trabajo del paisaje pendiente al terminar: ninguno',
+        ]
+      : []),
+    ...(r.longTasks
+      ? [
+          r.longTasks.count
+            ? `Tareas largas del hilo principal (más de 50 ms): ${num(r.longTasks.count)} (la más larga, ${num(
+                r.longTasks.longestMs,
+              )} ms)`
+            : 'Tareas largas del hilo principal (más de 50 ms): ninguna',
+        ]
+      : []),
     `Draw calls: media ${num(s.callsMean)} · máximo ${num(s.callsMax)}`,
     `Triángulos: media ${num(s.trianglesMean)} · máximo ${num(s.trianglesMax)}`,
     `En la gráfica: ${num(r.memory.geometries)} geometrías, ${num(r.memory.textures)} texturas, ${num(

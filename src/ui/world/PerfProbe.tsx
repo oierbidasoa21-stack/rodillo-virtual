@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
+import { frameJobsMs, pendingJobs } from './frameClock';
 import { type RefObject, useEffect, useRef } from 'react';
 import {
   FloatType,
@@ -27,6 +28,13 @@ export interface PerfProbeHandle {
   canvas: () => { width: number; height: number; dpr: number };
   /** Estimated bytes of the textures in the scene and the shadow maps (see textureBytes). */
   textureBytes: () => number;
+  /**
+   * Main-thread tasks of over 50 ms since start (T26, 2), where the browser reports them
+   * (Chrome): the hitches between frames as well as the long frames. Null elsewhere.
+   */
+  longTasks: () => { count: number; longestMs: number } | null;
+  /** Landscape work still waiting now (T26, 2). */
+  pendingJobs: () => number;
 }
 
 const MIPMAP_FILTERS = new Set<number>([
@@ -85,6 +93,9 @@ export default function PerfProbe({ handleRef }: Props) {
     );
     const vendor = String(ctx.getParameter(info ? info.UNMASKED_VENDOR_WEBGL : ctx.VENDOR) ?? '');
     const samples: FrameSample[] = [];
+    const longTasks: number[] = [];
+    let observer: PerformanceObserver | null = null;
+    let longTasksSupported = false;
     let recording = false;
     let lastStart: number | null = null;
     // A hidden tab stops the frames: that interval is not a stall (T26).
@@ -103,6 +114,7 @@ export default function PerfProbe({ handleRef }: Props) {
         samples.push({
           intervalMs: start - lastStart,
           cpuMs: end - start,
+          jobsMs: frameJobsMs(),
           calls: gl.info.render.calls,
           triangles: gl.info.render.triangles,
           ...(hiddenSinceLast ? { hidden: true } : {}),
@@ -117,11 +129,29 @@ export default function PerfProbe({ handleRef }: Props) {
         lastStart = null;
         recording = true;
         resetLoadPeaks();
+        longTasks.length = 0;
+        try {
+          observer?.disconnect();
+          observer = new PerformanceObserver((list) => {
+            for (const e of list.getEntries()) longTasks.push(e.duration);
+          });
+          observer.observe({ type: 'longtask' });
+          longTasksSupported = true;
+        } catch {
+          longTasksSupported = false;
+        }
       },
       stop: () => {
         recording = false;
+        observer?.disconnect();
+        observer = null;
         return samples.slice();
       },
+      longTasks: () =>
+        longTasksSupported
+          ? { count: longTasks.length, longestMs: longTasks.reduce((m, d) => Math.max(m, d), 0) }
+          : null,
+      pendingJobs: () => pendingJobs(),
       gpu: {
         renderer,
         vendor,
