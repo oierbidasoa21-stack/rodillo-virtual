@@ -7,7 +7,7 @@ import {
   PMREMGenerator,
   Scene,
   SphereGeometry,
-  type Texture,
+  type WebGLRenderTarget,
   type WebGLRenderer,
 } from 'three';
 
@@ -23,7 +23,7 @@ export interface SkyColours {
  * glasses and the sheen of the lycra reflect the sky and the road instead of black. It is
  * a gradient sphere (no photo, no download), filtered once by the PMREM generator.
  */
-export function skyEnvironment(gl: WebGLRenderer, colours: SkyColours): Texture {
+export function skyEnvironment(gl: WebGLRenderer, colours: SkyColours): WebGLRenderTarget {
   const geo = new SphereGeometry(10, 32, 16);
   const pos = geo.getAttribute('position');
   const rgb = new Float32Array(pos.count * 3);
@@ -46,5 +46,6 @@ export function skyEnvironment(gl: WebGLRenderer, colours: SkyColours): Texture 
   pmrem.dispose();
   geo.dispose();
   material.dispose();
-  return target.texture;
+  // The whole render target: whoever uses its texture frees the target when done.
+  return target;
 }

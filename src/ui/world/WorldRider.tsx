@@ -247,7 +247,11 @@ export default function WorldRider({
     let cancelled = false;
     loadHumanRig(model)
       .then((r) => {
-        if (cancelled || !bike.current) return;
+        if (cancelled || !bike.current) {
+          // Came after the level changed or the view closed: give it straight back.
+          r.dispose();
+          return;
+        }
         rig = r;
         bike.current.add(r.root);
         setLoaded({ level: model, rig: r });
@@ -257,7 +261,9 @@ export default function WorldRider({
       });
     return () => {
       cancelled = true;
-      rig?.root.removeFromParent();
+      // Frees this copy on the graphics card, and the level when nobody else uses it
+      // (T26, 2: changing level used to add memory instead of freeing it).
+      rig?.dispose();
     };
   }, [model]);
   // The day's sky as an environment map for the model's materials (not for the ghost).
@@ -272,13 +278,14 @@ export default function WorldRider({
         : null,
     [gl, skyTop, skyHorizon, skyGround],
   );
+  // The render target, not only its texture: its framebuffer goes too.
   useEffect(() => () => env?.dispose(), [env]);
   useLayoutEffect(() => {
     if (!human || ghost) return;
     for (const m of human.materials()) {
       if ('envMap' in m) {
         const std = m as MeshStandardMaterial;
-        std.envMap = env;
+        std.envMap = env?.texture ?? null;
         std.envMapIntensity = 0.55;
         std.needsUpdate = true;
       }
