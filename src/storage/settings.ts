@@ -12,6 +12,11 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 /** How far behind the rider the 3D view's camera goes (T28). */
 export type CameraDistance = 'near' | 'far';
 
+/** Most frames a second the 3D view draws (T26, 3): as many as the screen, 60 or 30. */
+export type FpsLimit = 'auto' | '60' | '30';
+
+export const FPS_LIMITS: readonly FpsLimit[] = ['auto', '60', '30'];
+
 export interface AppSettings {
   athlete: AthleteConfig;
   voice: boolean;
@@ -35,6 +40,8 @@ export interface AppSettings {
    * back and higher, as before, to see more of the road.
    */
   cameraDistance: CameraDistance;
+  /** Frames a second limit of the 3D view (T26, 3); «auto» = the screen's own. */
+  fpsLimit: FpsLimit;
   /**
    * The Google landscape in the 3D view (T27, a trial through Cesium ion). Off by
    * default. The token that it needs is not here: it stays in the browser only
@@ -85,6 +92,7 @@ export function defaultSettings(): AppSettings {
     autoQuality: true,
     showFps: false,
     cameraDistance: 'near',
+    fpsLimit: 'auto',
     googleTiles: false,
     onboardingDone: false,
     downloadOnSave: true,
@@ -145,6 +153,9 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
       stored.cameraDistance === 'near' || stored.cameraDistance === 'far'
         ? stored.cameraDistance
         : defaults.cameraDistance,
+    fpsLimit: FPS_LIMITS.includes(stored.fpsLimit as FpsLimit)
+      ? (stored.fpsLimit as FpsLimit)
+      : defaults.fpsLimit,
     googleTiles:
       typeof stored.googleTiles === 'boolean' ? stored.googleTiles : defaults.googleTiles,
     // Stored settings mean the app was used before: no guide unless it said so.

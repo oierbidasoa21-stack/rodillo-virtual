@@ -45,6 +45,7 @@ const DETAIL: Record<GraphicsQuality, { errorTarget: number; maxBytes: number }>
   high: { errorTarget: 8, maxBytes: 400 * 1024 * 1024 },
   medium: { errorTarget: 14, maxBytes: 250 * 1024 * 1024 },
   low: { errorTarget: 24, maxBytes: 150 * 1024 * 1024 },
+  verylow: { errorTarget: 32, maxBytes: 100 * 1024 * 1024 },
 };
 
 /** Credits from the tiles, kept safe: text, or a data: picture (the Cesium ion logo). */

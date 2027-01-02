@@ -129,3 +129,25 @@ Aparte, fuera de ese número, se componía la ortofoto en el hilo principal entr
 - las tareas largas son los propios fotogramas de SwiftShader (unos 450 ms).
 
 La prueba de verdad son dos informes del usuario en su Chrome, con su ruta con paisaje real y en Alta: uno antes y otro después. Se los pide el coordinador.
+
+## Punto 3: «Muy baja» y límite de fps (2027-01-02)
+
+- **«Muy baja»** (`domain/world/quality.ts`), por debajo de «Baja»:
+  - dibuja a 0,75 de los píxeles de la pantalla, sin sombras;
+  - horizonte a 1,6 km, y 6 km con paisaje real;
+  - un 15 % de los árboles y las rocas y un 10 % del público;
+  - ortofoto hasta 300 m y 1,2 km, y suelo fino hasta 250 m con 24 celdas;
+  - 600 edificios y fotos de 1024 px;
+  - el ciclista de Baja.
+
+  La calidad automática también baja a «Muy baja» desde «Baja». Con Google, el error objetivo es 32 y el techo de memoria, 100 MB.
+
+- **Límite de fps** (Ajustes: Automático, 60 o 30):
+  - `FrameLimiter` pone `frameloop="never"` en el Canvas y pide los fotogramas con `advance`, cada `1000/fps − 2` ms. La regla `frameDue` tiene test.
+  - Va en la prop del Canvas porque, con `setFrameloop`, un re-render devolvía el bucle de React Three Fiber con el reloj parado.
+  - «Medir rendimiento» va siempre sin límite.
+- **La calidad automática, relativa al límite:** por debajo de la mitad del objetivo baja y desde 5/6 sube. Con 60 son los 30 y 50 de siempre; con 30, 15 y 25.
+- **Worker de la ortofoto** (pedido por el coordinador tras #248):
+  - si el worker falla, los bloques que tenía pasan al hilo principal en el momento;
+  - si dos bloques seguidos agotan los 4 s, el worker se deja para esa salida.
+- **No verificable en la nube:** el límite en sí, porque SwiftShader no pasa de unos 20 fps. La prueba en el navegador comprueba que, con el límite, los fotogramas avanzan y la calidad automática sigue midiendo.

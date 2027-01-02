@@ -48,6 +48,10 @@ describe('backup reminder settings (T19)', () => {
   it('have the fps counter off by default, also for older settings, and keep a choice', () => {
     expect(defaultSettings().showFps).toBe(false);
     expect(defaultSettings().cameraDistance).toBe('near');
+    expect(defaultSettings().fpsLimit).toBe('auto');
+    expect(normalizeSettings({ fpsLimit: '30' }).fpsLimit).toBe('30');
+    expect(normalizeSettings({ fpsLimit: '45' as never }).fpsLimit).toBe('auto');
+    expect(normalizeSettings({ graphicsQuality: 'verylow' }).graphicsQuality).toBe('verylow');
     expect(normalizeSettings({}).cameraDistance).toBe('near');
     expect(normalizeSettings({ cameraDistance: 'far' }).cameraDistance).toBe('far');
     expect(normalizeSettings({ cameraDistance: 'lejos' as never }).cameraDistance).toBe('near');

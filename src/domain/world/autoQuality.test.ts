@@ -85,9 +85,9 @@ describe('stepAutoQuality', () => {
   });
 
   it('stays at the lowest level and resolution when nothing is left to lower', () => {
-    let s = cool({ ...initialAutoQuality('low', 1), dpr: MIN_DPR });
+    let s = cool({ ...initialAutoQuality('verylow', 1), dpr: MIN_DPR });
     s = run(s, 5, 60);
-    expect(s.quality).toBe('low');
+    expect(s.quality).toBe('verylow');
     expect(s.dpr).toBe(MIN_DPR);
   });
 
@@ -154,5 +154,28 @@ describe('fpsOf', () => {
   it('is null without frames', () => {
     expect(fpsOf([])).toBeNull();
     expect(fpsOf([5])).toBeNull();
+  });
+});
+
+describe('automatic quality with an fps limit (T26, 3)', () => {
+  it('goes down from «Baja» to «Muy baja» when still slow at the lowest resolution', () => {
+    let s = cool({ ...initialAutoQuality('low', 1), dpr: MIN_DPR });
+    s = run(s, LOW_RUN_S, 20);
+    expect(s.quality).toBe('verylow');
+  });
+
+  it('with a 30 fps limit, 28 fps is fine and 14 fps is slow', () => {
+    let s = cool(initialAutoQuality('high', 1, 'high', 30));
+    s = run(s, 20, 28);
+    expect(s.quality).toBe('high');
+    expect(s.dpr).toBe(1);
+    s = run(s, LOW_RUN_S, 14);
+    expect(s.dpr).toBeLessThan(1);
+  });
+
+  it('with a 30 fps limit, 25 fps already counts as room to spare', () => {
+    let s = cool({ ...initialAutoQuality('high', 1, 'high', 30), dpr: 0.8 });
+    s = run(s, HIGH_RUN_S, 25);
+    expect(s.dpr).toBeGreaterThan(0.8);
   });
 });

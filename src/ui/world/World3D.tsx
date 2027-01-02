@@ -1,4 +1,5 @@
-import type { CameraDistance } from '../../storage/settings';
+import type { CameraDistance, FpsLimit } from '../../storage/settings';
+import FrameLimiter from './FrameLimiter';
 import { Canvas } from '@react-three/fiber';
 import { Suspense, lazy } from 'react';
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -7,6 +8,7 @@ import { projectRoute } from '../../domain/world/path';
 import { type GraphicsQuality, QUALITY_PRESETS, livePreset } from '../../domain/world/quality';
 import {
   type AutoQualityState,
+  DEFAULT_FPS_TARGET,
   initialAutoQuality,
   stepAutoQuality,
 } from '../../domain/world/autoQuality';
@@ -73,6 +75,8 @@ interface Props {
   showFps?: boolean;
   /** Chase camera close behind the rider or further back (T28). */
   cameraDistance?: CameraDistance;
+  /** Most frames a second (T26, 3); the automatic quality aims at it. */
+  fpsLimit?: FpsLimit;
   /** Your best earlier ride on this route, replayed. */
   ghost?: { distanceM: number; speedMs: number; label?: string } | null;
   /** «Medir rendimiento» (T26): measures each frame in the canvas. */
@@ -106,9 +110,9 @@ let lastAuto: { ceiling: GraphicsQuality; quality: GraphicsQuality } | null = nu
 
 const deviceDpr = () => (typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1);
 
-function startAuto(ceiling: GraphicsQuality): AutoQualityState {
+function startAuto(ceiling: GraphicsQuality, fpsTarget?: number): AutoQualityState {
   const from = lastAuto?.ceiling === ceiling ? lastAuto.quality : ceiling;
-  return initialAutoQuality(ceiling, deviceDpr(), from);
+  return initialAutoQuality(ceiling, deviceDpr(), from, fpsTarget);
 }
 
 /**
@@ -126,6 +130,7 @@ export default function World3D({
   autoQuality = false,
   showFps = false,
   cameraDistance = 'near',
+  fpsLimit = 'auto',
   ghost = null,
   probeRef,
   google = null,
@@ -138,7 +143,9 @@ export default function World3D({
   // Automatic quality (T24): the controller runs every second in a ref; the view only
   // re-renders when it changes the level or the resolution.
   const autoRef = useRef<AutoQualityState | null>(null);
-  const fresh = useMemo(() => startAuto(chosen), [chosen]);
+  const limitFps = fpsLimit === 'auto' ? null : Number(fpsLimit);
+  const fpsTarget = limitFps ?? undefined;
+  const fresh = useMemo(() => startAuto(chosen, fpsTarget), [chosen, fpsTarget]);
   const [applied, setApplied] = useState({
     ceiling: chosen,
     quality: fresh.quality,
@@ -154,7 +161,11 @@ export default function World3D({
   const onSecond = (fps: number) => {
     fpsSink.current?.(fps);
     if (!autoQuality) return;
-    const prev = autoRef.current?.ceiling === chosen ? autoRef.current : startAuto(chosen);
+    const target = fpsTarget ?? DEFAULT_FPS_TARGET;
+    const prev =
+      autoRef.current?.ceiling === chosen && autoRef.current.fpsTarget === target
+        ? autoRef.current
+        : startAuto(chosen, fpsTarget);
     const next = stepAutoQuality(prev, fps);
     autoRef.current = next;
     if (next.quality !== prev.quality || next.dpr !== prev.dpr) {
@@ -270,7 +281,9 @@ export default function World3D({
         className="world-canvas"
         data-quality={quality}
         data-dpr={autoQuality ? current.dpr : undefined}
-        dpr={autoQuality ? current.dpr : [1, preset.maxDpr]}
+        dpr={autoQuality ? current.dpr : [Math.min(1, preset.maxDpr), preset.maxDpr]}
+        // With an fps limit (T26, 3) FrameLimiter drives the frames.
+        frameloop={limitFps ? 'never' : 'always'}
         shadows={created.shadows}
         gl={{
           antialias: created.antialias,
@@ -283,6 +296,7 @@ export default function World3D({
         aria-label={`Vista 3D de ${route.name}`}
       >
         <FrameClock />
+        {limitFps && <FrameLimiter fps={limitFps} />}
         {probeRef && <PerfProbe handleRef={probeRef} />}
         {(autoQuality || showFps) && <FrameRate onSecond={onSecond} />}
         <WorldLive shadows={created.shadows && preset.shadows} farM={farM} />

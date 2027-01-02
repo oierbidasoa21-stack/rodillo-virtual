@@ -9,7 +9,7 @@ import {
 
 describe('graphics quality presets', () => {
   it('draw more from low to high', () => {
-    const { low, medium, high } = QUALITY_PRESETS;
+    const { verylow, low, medium, high } = QUALITY_PRESETS;
     for (const key of [
       'propDensity',
       'crowdDensity',
@@ -28,9 +28,13 @@ describe('graphics quality presets', () => {
       'fineGroundCells',
       'facadeTexturePx',
     ] as const) {
+      // «Muy baja» draws no more than «Baja» (façades are already off there).
+      expect(verylow[key]).toBeLessThanOrEqual(low[key]);
       expect(low[key]).toBeLessThan(medium[key]);
       expect(medium[key]).toBeLessThan(high[key]);
     }
+    expect(verylow.maxDpr).toBeLessThan(low.maxDpr);
+    expect(verylow.shadows).toBe(false);
     expect(low.shadows).toBe(false);
     expect(high.shadows).toBe(true);
     expect([low.riderModel, medium.riderModel, high.riderModel]).toEqual(['low', 'medium', 'high']);
