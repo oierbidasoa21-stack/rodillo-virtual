@@ -14,7 +14,8 @@ import {
   SkinnedMesh,
   Vector3,
 } from 'three';
-import { type WorldPath, chaseCamera, poseAt } from '../../domain/world/path';
+import { CHASE_CAMERAS, type WorldPath, chaseCamera, poseAt } from '../../domain/world/path';
+import type { CameraDistance } from '../../storage/settings';
 import { BIKE, WHEEL_RADIUS_M, pedalRpm, riderLife, riderPose } from '../../domain/world/rider';
 import { spanRod } from './geometry';
 import { bikeGeometries, buildBike } from './rider/bike';
@@ -177,7 +178,10 @@ export default function WorldRider({
   cameraLiftM = 0,
   model = 'medium',
   sky,
+  cameraDistance = 'near',
 }: {
+  /** Chase camera close behind or further back (T28). */
+  cameraDistance?: CameraDistance;
   /** Colours of the day's sky, reflected by the rider's model (T28). */
   sky?: SkyColours;
   /**
@@ -435,7 +439,7 @@ export default function WorldRider({
 
     if (ghost) return;
     // Chase camera, eased so corners and hills feel smooth.
-    const cam = chaseCamera(path, s.d);
+    const cam = chaseCamera(path, s.d, CHASE_CAMERAS[cameraDistance]);
     cam.position.y += cameraLiftM;
     cam.target.y += cameraLiftM * 0.3;
     tmp.look.set(cam.target.x, cam.target.y, cam.target.z);

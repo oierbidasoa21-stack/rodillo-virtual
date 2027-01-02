@@ -231,16 +231,26 @@ export function poseAt(path: WorldPath, d: number, lookM = 5): Pose {
 }
 
 /** Chase camera: behind and above the rider, looking a little ahead along the road. */
+/**
+ * Where the chase camera stands and looks (T28). `near`: 4.3 m behind and 1.95 m up, so the
+ * rider fills about a third of the view's height and the road still shows ahead; `far`:
+ * the earlier 7 m and 2.6 m, to see more of the road.
+ */
+export const CHASE_CAMERAS = {
+  near: { backM: 4.3, heightM: 1.95, aheadM: 9, targetM: 1.05 },
+  far: { backM: 7, heightM: 2.6, aheadM: 12, targetM: 1 },
+} as const;
+
 export function chaseCamera(
   path: WorldPath,
   d: number,
-  opts: { backM?: number; heightM?: number; aheadM?: number } = {},
+  opts: { backM?: number; heightM?: number; aheadM?: number; targetM?: number } = {},
 ): { position: Vec3; target: Vec3 } {
-  const { backM = 7, heightM = 2.6, aheadM = 12 } = opts;
+  const { backM = 7, heightM = 2.6, aheadM = 12, targetM = 1 } = opts;
   const behind = pointAt(path, d - backM);
   const ahead = pointAt(path, d + aheadM);
   return {
     position: { x: behind.x, y: behind.y + heightM, z: behind.z },
-    target: { x: ahead.x, y: ahead.y + 1, z: ahead.z },
+    target: { x: ahead.x, y: ahead.y + targetM, z: ahead.z },
   };
 }
