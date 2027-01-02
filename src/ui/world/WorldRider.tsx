@@ -561,7 +561,7 @@ export default function WorldRider({
       ))}
       <group ref={crank} position={P.bb}>
         <mesh geometry={geo.crank}>
-          <meshStandardMaterial color="#a7adb3" metalness={0.45} roughness={0.35} />
+          <meshStandardMaterial color="#3a3d42" metalness={0.55} roughness={0.38} />
         </mesh>
       </group>
       {/* The simple rider made of shapes, until the 3D model (T28) has loaded. */}

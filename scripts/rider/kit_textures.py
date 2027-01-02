@@ -182,7 +182,7 @@ on_arm = (g["uarm"] + g["larm"]) > 0.5
 collar_z = neck_base[2] - 0.012 - 0.028 * front
 neck_r = np.hypot(X - neck_base[0], Y - (neck_base[1] + 0.012))
 collar_d = np.maximum(collar_z - Z, (neck_r - 0.078) * 0.5)
-jer = (hem_d > 0) & (collar_d > 0) & (legish < 0.5) & (g["head"] < 0.6) & \
+jer = (hem_d > 0) & (collar_d > 0) & (legish < 0.5) & (Z < neck_base[2] + 0.04) & \
       ((~on_arm) | (sleeve_d > 0)) & (g["larm"] + g["hand"] + g["f1"] + g["f2"] < 0.5)
 # Bib shorts: everything below the hem down to a leg gripper above the knee.
 BIB_T = 0.74
@@ -238,7 +238,8 @@ paint(torso_part & (band(Z, 1.322, 0.003, 0.0006) > 0.5), LIGHT)
 paint(jer & on_arm & (sleeve_d < 0.03), JER_DARK)
 paint(jer & on_arm & (band(sleeve_d, 0.037, 0.005, 0.0006) > 0.5), RED)
 # Collar band.
-paint(jer & (collar_d < 0.02), JER_DARK)
+# Collar band: a narrow ribbon round the neck only.
+paint(jer & (collar_z - Z < 0.014) & (neck_r < 0.1), JER_DARK)
 # Zip down the front.
 zip_m = jer & (np.abs(X) < 0.003) & (NY < 0)
 paint(zip_m, C("#7b8088"), 0.35)
@@ -285,10 +286,10 @@ rough[:] = rough * (1 - hair_d) + 0.62 * hair_d
 # Eyebrows (the MPFB eyebrow cards are dropped: painted here instead).
 ax_ = np.abs(X)
 brow_z = 1.689 + 0.004 * np.cos(np.pi * (ax_ - 0.036) / 0.05)
-brow_w = 0.0035 + 0.0025 * ss(0.058, 0.018, ax_)
+brow_w = 0.0022 + 0.0018 * ss(0.058, 0.018, ax_)
 brow = headm * (Y < -0.105) * ss(0.06, 0.056, ax_) * ss(0.01, 0.015, ax_) * \
        ss(brow_w + 0.0015, brow_w, np.abs(Z - brow_z + 0.0015 * fbm(80)))
-a = (brow * 0.85)[..., None]
+a = (brow * 0.6)[..., None]
 alb[:] = alb * (1 - a) + hair_col * a
 beard_top = np.interp(Y, [-0.2, -0.13, -0.09, -0.06, -0.04], [1.608, 1.606, 1.61, 1.63, 1.636])
 beard_bot = np.interp(Y, [-0.2, -0.1, -0.05], [1.512, 1.528, 1.565])

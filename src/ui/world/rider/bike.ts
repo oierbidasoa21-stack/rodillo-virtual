@@ -270,7 +270,13 @@ export function buildBike(seg: number): BikeGeometry {
   const crank = merge([
     rod({ x: -0.078, y: 0, z: 0 }, { x: 0.078, y: 0, z: 0 }, 0.011, 0.011, s),
     ring({ x: cl, y: 0, z: 0 }, BIKE.chainringM - 0.004, 0.004, s),
-    disc({ x: cl, y: 0, z: 0 }, BIKE.chainringM - 0.008, 0.003, s),
+    // Four spider arms hold the rings (T28: a solid disc looked like a wheel cover).
+    ...[0, 1, 2, 3].map((k) => {
+      const t = Math.PI / 4 + (k * Math.PI) / 2;
+      const r = BIKE.chainringM - 0.006;
+      return bar({ x: cl, y: 0, z: 0 }, { x: cl, y: Math.cos(t) * r, z: Math.sin(t) * r }, 0.0055);
+    }),
+    disc({ x: cl, y: 0, z: 0 }, 0.028, 0.006, s),
     ring({ x: cl - 0.006, y: 0, z: 0 }, 0.068, 0.0035, s),
     bar({ x: -0.075, y: 0, z: 0 }, { x: -0.075, y: BIKE.crankM, z: 0 }, 0.013),
     bar({ x: 0.075, y: 0, z: 0 }, { x: 0.075, y: -BIKE.crankM, z: 0 }, 0.013),

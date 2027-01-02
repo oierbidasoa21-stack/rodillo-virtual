@@ -93,6 +93,8 @@ export class HumanRig {
     b: new Vector3(),
     c: new Vector3(),
     d: new Vector3(),
+    dp: new Vector3(),
+    ds: new Vector3(),
   };
 
   constructor(model: Object3D) {
@@ -157,16 +159,27 @@ export class HumanRig {
     return b;
   }
 
+  /**
+   * World position and orientation straight from the world matrix: every change below
+   * refreshes the changed bone and its children, so the matrices are always current and
+   * there is no need to walk up to the scene each time.
+   */
   private pos(o: Object3D, out = new Vector3()): Vector3 {
-    return o.getWorldPosition(out);
+    return out.setFromMatrixPosition(o.matrixWorld);
+  }
+
+  private worldQ(o: Object3D, out: Quaternion): Quaternion {
+    o.matrixWorld.decompose(this.t.dp, out, this.t.ds);
+    return out;
   }
 
   /** Turns a bone by `delta` given in world space, about its own joint. */
   private turnWorld(bone: Bone, delta: Quaternion): void {
     const { q, pw } = this.t;
-    bone.getWorldQuaternion(q);
+    this.worldQ(bone, q);
     q.premultiply(delta);
-    bone.parent?.getWorldQuaternion(pw);
+    if (bone.parent) this.worldQ(bone.parent, pw);
+    else pw.identity();
     bone.quaternion.copy(pw.invert().multiply(q));
     bone.updateMatrixWorld(true);
   }
@@ -183,7 +196,8 @@ export class HumanRig {
   /** Sets a bone's orientation in world space. */
   private setWorld(bone: Bone, world: Quaternion): void {
     const { pw } = this.t;
-    bone.parent?.getWorldQuaternion(pw);
+    if (bone.parent) this.worldQ(bone.parent, pw);
+    else pw.identity();
     bone.quaternion.copy(pw.invert().multiply(world));
     bone.updateMatrixWorld(true);
   }
@@ -208,10 +222,10 @@ export class HumanRig {
       k.bone.position.copy(k.position);
       k.bone.quaternion.copy(k.quaternion);
     }
+    // One pass down from the bike refreshes every bone's world matrix.
     bike.updateMatrixWorld(true);
-    bike.getWorldQuaternion(bq);
+    this.worldQ(bike, bq);
     bqi.copy(bq).invert();
-    this.root.updateMatrixWorld(true);
 
     // Spine: up on climbs, steadier than the rocking bike; the neck gives the rise back so
     // the eyes stay on the road.

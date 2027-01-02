@@ -82,14 +82,14 @@ def helmet(tmp, tree, d):
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=72, v_segments=44, radius=1.0)
     for v in bm.verts:
-        v.co = Vector((cx + v.co.x * 0.1, cy + v.co.y * 0.13, cz + v.co.z * 0.115))
+        v.co = Vector((cx + v.co.x * 0.1, cy + v.co.y * 0.135, cz + v.co.z * 0.11))
     # Outer surface: the skull pushed out by the helmet's thickness (more on top), smoothed.
     for v in bm.verts:
         loc, nrm, _, _ = tree.find_nearest(v.co)
         if loc is None:
             continue
         up = ss(1.62, 1.77, v.co.z)
-        off = 0.024 + 0.012 * up
+        off = 0.022 + 0.009 * up
         v.co = loc + (v.co - loc).normalized() * off if (v.co - loc).length > 1e-6 else loc + nrm * off
     for _ in range(25):
         bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.6, use_axis_x=True, use_axis_y=True, use_axis_z=True)
@@ -100,11 +100,11 @@ def helmet(tmp, tree, d):
         v.co.y += 0.042 * back * mid
         v.co.z -= 0.014 * back * ss(1.7, 1.62, v.co.z)
         # A long, low profile: flatten the crown a little.
-        v.co.z -= 0.008 * ss(1.74, 1.8, v.co.z)
+        v.co.z -= 0.012 * ss(1.74, 1.8, v.co.z)
     for _ in range(6):
         bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     # Rim: a plane from just over the brow down to the nape.
-    p_front, p_back = Vector((0, -0.135, 1.708)), Vector((0, 0.13, 1.6))
+    p_front, p_back = Vector((0, -0.135, 1.697)), Vector((0, 0.13, 1.6))
     dirv = (p_back - p_front).normalized()
     nrm = Vector((0, -dirv.z, dirv.y)).normalized()
     if nrm.z < 0:
