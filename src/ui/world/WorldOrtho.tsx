@@ -17,6 +17,7 @@ import {
   orthoBlocks,
   orthoPlan,
 } from '../../domain/geo/ortho';
+import { TILE_SIZE } from '../../domain/geo/mercator';
 import type { OrthoSource } from '../../domain/geo/regions';
 import type { Route } from '../../domain/route/route';
 import { type WorldPath, pointAt } from '../../domain/world/path';
@@ -66,6 +67,7 @@ export default function WorldOrtho({
   motion,
   nearM,
   midM,
+  blockPx = 1024,
   mask,
   textures,
   onSources,
@@ -77,6 +79,8 @@ export default function WorldOrtho({
   motion: RefObject<RiderMotion>;
   nearM: number;
   midM: number;
+  /** Largest side, in pixels, of a block's picture (see `QualityPreset.orthoBlockPx`). */
+  blockPx?: number;
   /** Where the fine ground is drawn: these blocks are not drawn there (it carries the photo). */
   mask: FineMask;
   /** Each drawn block's texture, by `orthoBlockKey`, for the fine ground to lay it too. */
@@ -210,7 +214,7 @@ export default function WorldOrtho({
       loading++;
       // Made in a worker (T26, 2) and handed over as a bitmap: no copy, and the fastest
       // kind of picture to upload.
-      const request = loadOrthoPicture(b);
+      const request = loadOrthoPicture(b, blockPx);
       cancels.current.set(k, request.cancel);
       void request.picture.then((picture) => {
         cancels.current.delete(k);
@@ -252,7 +256,8 @@ function blockMesh(
   texture.wrapT = ClampToEdgeWrapping;
   texture.anisotropy = anisotropy;
   // The uvs run 0–1 over the block, the picture has a transparent border round it.
-  const pad = ORTHO_PAD_PX / picture.width;
+  // A fraction of the whole picture, so it holds when the picture was scaled down.
+  const pad = ORTHO_PAD_PX / (ORTHO.blockTiles * TILE_SIZE + 2 * ORTHO_PAD_PX);
   texture.repeat.set(1 - 2 * pad, 1 - 2 * pad);
   texture.offset.set(pad, pad);
   const material = maskMaterial(

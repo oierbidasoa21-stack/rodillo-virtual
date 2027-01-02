@@ -54,6 +54,11 @@ export interface QualityPreset {
   orthoNearM: number;
   /** …and the zoom 16 blocks. Each block is a 1024 px texture (4 MB on the graphics card). */
   orthoMidM: number;
+  /**
+   * Side, in pixels, of each orthophoto block's texture (T26, 4): 1024 is the photo's own;
+   * 512 takes a quarter of the memory (about 1,4 MB a block with its mipmaps, not 5,6).
+   */
+  orthoBlockPx: number;
   /** Fine ground (phase 12, 3c): how far from the rider its blocks are drawn… */
   fineGroundM: number;
   /** …and cells per side of each block of about 450 m (64: about 7 m). */
@@ -88,6 +93,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     riderModel: 'low',
     orthoNearM: 300,
     orthoMidM: 1_200,
+    orthoBlockPx: 256,
     fineGroundM: 250,
     fineGroundCells: 24,
     facadeTexturePx: 0,
@@ -113,6 +119,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     riderModel: 'low',
     orthoNearM: 500,
     orthoMidM: 2_000,
+    orthoBlockPx: 512,
     fineGroundM: 400,
     fineGroundCells: 32,
     facadeTexturePx: 0,
@@ -138,6 +145,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     riderModel: 'medium',
     orthoNearM: 800,
     orthoMidM: 3_000,
+    orthoBlockPx: 1024,
     fineGroundM: 600,
     fineGroundCells: 48,
     facadeTexturePx: 128,
@@ -163,6 +171,7 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
     riderModel: 'high',
     orthoNearM: 1200,
     orthoMidM: 4_000,
+    orthoBlockPx: 1024,
     fineGroundM: 900,
     fineGroundCells: 64,
     facadeTexturePx: 256,

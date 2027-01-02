@@ -34,6 +34,8 @@ describe('graphics quality presets', () => {
       expect(medium[key]).toBeLessThan(high[key]);
     }
     expect(verylow.maxDpr).toBeLessThan(low.maxDpr);
+    // T26, 4: smaller orthophoto textures on the light levels, the photo's own on the others.
+    expect([verylow, low, medium, high].map((p) => p.orthoBlockPx)).toEqual([256, 512, 1024, 1024]);
     expect(verylow.shadows).toBe(false);
     expect(low.shadows).toBe(false);
     expect(high.shadows).toBe(true);

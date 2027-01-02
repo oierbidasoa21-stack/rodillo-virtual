@@ -341,6 +341,7 @@ export default function World3D({
                 motion={motion}
                 nearM={preset.orthoNearM}
                 midM={preset.orthoMidM}
+                blockPx={preset.orthoBlockPx}
                 mask={fineMask}
                 textures={orthoTextures}
                 onSources={setOrthoSources}
