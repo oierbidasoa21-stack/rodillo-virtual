@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JOB_BUDGET, frameDue, newJobBudget, takeJob } from './frameBudget';
+import { JOB_BUDGET, limitFrame, newJobBudget, takeJob } from './frameBudget';
 
 describe('landscape work per frame (T26, 2)', () => {
   it('runs a job after a frame that used little CPU, whatever the time between frames', () => {
@@ -30,28 +30,30 @@ describe('landscape work per frame (T26, 2)', () => {
 });
 
 describe('the fps limit (T26, 3)', () => {
-  const count = (limit: number, screenHz: number, seconds: number) => {
-    let last = -Infinity;
+  const rate = (limit: number, screenHz: number, seconds = 20) => {
+    const state = { nextMs: null };
     let frames = 0;
     for (let k = 0; k < screenHz * seconds; k++) {
-      const t = (k * 1000) / screenHz;
-      if (frameDue(t, last, limit)) {
-        last = t;
-        frames++;
-      }
+      if (limitFrame(state, (k * 1000) / screenHz, limit)) frames++;
     }
     return frames / seconds;
   };
 
-  it('draws every other refresh of a 60 Hz screen at 30, and every one at 60', () => {
-    expect(count(30, 60, 10)).toBe(30);
-    expect(count(60, 60, 10)).toBe(60);
+  it('keeps the limit on average on any screen, multiple of it or not', () => {
+    for (const hz of [60, 75, 90, 120, 144]) {
+      expect(rate(60, hz)).toBeGreaterThan(59);
+      expect(rate(60, hz)).toBeLessThanOrEqual(60.1);
+      expect(rate(30, hz)).toBeGreaterThan(29.5);
+      expect(rate(30, hz)).toBeLessThanOrEqual(30.1);
+    }
   });
 
-  it('keeps a 144 Hz screen at about the limit', () => {
-    expect(count(60, 144, 10)).toBeGreaterThanOrEqual(48);
-    expect(count(60, 144, 10)).toBeLessThanOrEqual(72);
-    expect(count(30, 144, 10)).toBeGreaterThanOrEqual(28);
-    expect(count(30, 144, 10)).toBeLessThanOrEqual(36);
+  it('does not rush to catch up after a pause', () => {
+    const state = { nextMs: null };
+    expect(limitFrame(state, 0, 30)).toBe(true);
+    // A hidden tab for 2 s: one frame, then the grid starts again from there.
+    expect(limitFrame(state, 2000, 30)).toBe(true);
+    expect(limitFrame(state, 2016.7, 30)).toBe(false);
+    expect(limitFrame(state, 2033.3, 30)).toBe(true);
   });
 });

@@ -51,11 +51,30 @@ export function takeJob(
   return run;
 }
 
+/** When the next frame is due under an fps limit (T26, 3); null before the first. */
+export interface FrameLimitState {
+  nextMs: number | null;
+}
+
+/** Slack for the screen's own timing: a refresh this early still draws. */
+const LIMIT_SLACK_MS = 2;
+
 /**
- * With an fps limit (T26, 3): whether the screen's refresh at `nowMs` should draw a frame,
- * the last one having been at `lastMs`. 2 ms of slack, so the 16.7 ms of a 60 Hz screen
- * does not skip every other turn at a limit of 60.
+ * With an fps limit (T26, 3): whether the screen's refresh at `nowMs` draws a frame.
+ * The turns keep to a fixed grid (each due time is the last plus one interval), so on a
+ * screen whose rate is not a multiple of the limit (75, 90, 144 Hz) the average is still
+ * the limit: starting the count again at each frame lost the remainder, and a 75 Hz screen
+ * drew 37 fps at a limit of 60. After a pause (hidden tab, a long frame) it starts again
+ * from now instead of rushing to catch up.
  */
-export function frameDue(nowMs: number, lastMs: number, fps: number): boolean {
-  return nowMs - lastMs >= 1000 / fps - 2;
+export function limitFrame(state: FrameLimitState, nowMs: number, fps: number): boolean {
+  const interval = 1000 / fps;
+  const next = state.nextMs;
+  if (next === null || nowMs - next > interval) {
+    state.nextMs = nowMs + interval;
+    return true;
+  }
+  if (nowMs < next - LIMIT_SLACK_MS) return false;
+  state.nextMs = next + interval;
+  return true;
 }

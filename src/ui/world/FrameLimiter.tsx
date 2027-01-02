@@ -1,6 +1,6 @@
 import { useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
-import { frameDue } from '../../domain/world/frameBudget';
+import { type FrameLimitState, limitFrame } from '../../domain/world/frameBudget';
 
 /**
  * Draws at most `fps` frames a second (T26, 3). The canvas runs with `frameloop="never"`
@@ -12,15 +12,14 @@ export default function FrameLimiter({ fps }: { fps: number }) {
   const advance = useThree((s) => s.advance);
   const clock = useThree((s) => s.clock);
   useEffect(() => {
-    let last = -Infinity;
+    const limit: FrameLimitState = { nextMs: null };
     let id = 0;
     // React Three Fiber takes the time in seconds, on its clock: carry on from where it is.
     const base = clock.elapsedTime;
     let t0: number | null = null;
     const step = (t: number) => {
       id = requestAnimationFrame(step);
-      if (!frameDue(t, last, fps)) return;
-      last = t;
+      if (!limitFrame(limit, t, fps)) return;
       t0 ??= t;
       advance(base + (t - t0) / 1000);
     };
