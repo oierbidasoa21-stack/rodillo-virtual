@@ -15,7 +15,7 @@ const directive = (name: string) =>
     ?.slice(1) ?? [];
 
 describe('CSP and external servers', () => {
-  it('lets the app talk to its own origin, the tile servers, BRouter, Overpass, the building services and Cesium ion with Google (T27), nobody else', () => {
+  it('lets the app talk to its own origin, the tile servers, BRouter, Overpass, the building services and Cesium ion with Google (T27), nobody else (plus its own blobs)', () => {
     const origins = [
       ...new Set(
         [
@@ -28,7 +28,8 @@ describe('CSP and external servers', () => {
     const routing = new URL(BROUTER_URL).origin;
     const osm = new URL(OVERPASS_URL).origin;
     const all = new Set([...origins, routing, osm, ...BUILDING_ORIGINS, ...GOOGLE_ORIGINS]);
-    expect(directive('connect-src').sort()).toEqual(["'self'", ...all].sort());
+    // blob: is the page's own images packed in a .glb (T28), not a server.
+    expect(directive('connect-src').sort()).toEqual(["'self'", 'blob:', ...all].sort());
   });
 
   it('keeps images and scripts closed: tiles arrive as blobs through fetch', () => {
