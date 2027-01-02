@@ -33,6 +33,7 @@ describe('graphics quality presets', () => {
     }
     expect(low.shadows).toBe(false);
     expect(high.shadows).toBe(true);
+    expect([low.riderModel, medium.riderModel, high.riderModel]).toEqual(['low', 'medium', 'high']);
   });
 
   it('keep the haze inside the far plane, so the world never ends in a hard edge', () => {

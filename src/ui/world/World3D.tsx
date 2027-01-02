@@ -1,3 +1,4 @@
+import type { CameraDistance } from '../../storage/settings';
 import { Canvas } from '@react-three/fiber';
 import { Suspense, lazy } from 'react';
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -69,6 +70,8 @@ interface Props {
   autoQuality?: boolean;
   /** Ajustes → Mostrar fps (T24): frames per second in a corner of the view. */
   showFps?: boolean;
+  /** Chase camera close behind the rider or further back (T28). */
+  cameraDistance?: CameraDistance;
   /** Your best earlier ride on this route, replayed. */
   ghost?: { distanceM: number; speedMs: number; label?: string } | null;
   /** «Medir rendimiento» (T26): measures each frame in the canvas. */
@@ -121,11 +124,16 @@ export default function World3D({
   quality: chosen = 'high',
   autoQuality = false,
   showFps = false,
+  cameraDistance = 'near',
   ghost = null,
   probeRef,
   google = null,
 }: Props) {
   const light = LIGHTING[timeOfDay];
+  const riderSky = useMemo(
+    () => ({ sky: light.hemi[0], horizon: light.horizon, ground: light.hemi[1] }),
+    [light],
+  );
   // Automatic quality (T24): the controller runs every second in a ref; the view only
   // re-renders when it changes the level or the resolution.
   const autoRef = useRef<AutoQualityState | null>(null);
@@ -396,7 +404,10 @@ export default function World3D({
           path={roadPath}
           motion={motion}
           segments={preset.riderSegments}
+          model={preset.riderModel}
+          sky={riderSky}
           cameraLiftM={google ? GOOGLE_CAMERA_LIFT_M : 0}
+          cameraDistance={cameraDistance}
         />
         {ghost && (
           <WorldRider
@@ -405,6 +416,7 @@ export default function World3D({
             ghost
             label={ghost.label}
             segments={preset.riderSegments}
+            model="low"
           />
         )}
       </Canvas>

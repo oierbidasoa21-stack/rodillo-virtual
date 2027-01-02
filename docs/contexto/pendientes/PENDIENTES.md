@@ -556,6 +556,8 @@ Inconvenientes frente a las 3D Tiles de Google: los edificios no llevan la foto 
 
 **El usuario lo aprueba antes de integrarlo**: primero capturas de cerca, desde la cámara de la salida y en movimiento.
 
+**Estado (2027-01-02): en PR**, con el visto bueno del coordinador sobre las capturas de la app (dos rondas, `pruebas/capturas/t28/`). Detalle en `fases/t28-ciclista.md`. Falta verlo en el portátil del usuario (fps y aspecto con tarjeta gráfica).
+
 **Orden con T26:** 1b (medir con paisaje real) → prototipo de T27 → T28 → puntos 2 a 8 de T26. El prototipo va antes porque, si el paisaje de Google convence, optimizar el propio importa menos.
 
 ### T10 · Pasar las tareas a issues de GitHub (después)

@@ -199,6 +199,20 @@ export default function SettingsView() {
           </span>
         </div>
         <div className="field">
+          <label htmlFor="camera-distance">Cámara</label>
+          <select
+            id="camera-distance"
+            value={settings.cameraDistance}
+            onChange={(e) =>
+              void update({ cameraDistance: e.target.value === 'far' ? 'far' : 'near' })
+            }
+          >
+            <option value="near">Cerca del ciclista</option>
+            <option value="far">Lejos (se ve más carretera)</option>
+          </select>
+          <span className="note">Dónde va la cámara de la vista 3D, detrás del ciclista.</span>
+        </div>
+        <div className="field">
           {/* A span, not a label: a label would become the button's name. */}
           <span className="field-label">Rendimiento del 3D</span>
           <button

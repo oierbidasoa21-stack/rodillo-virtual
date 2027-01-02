@@ -7,6 +7,7 @@ import {
   NATURAL_CADENCE_RPM,
   distance,
   pedalRpm,
+  riderLife,
   riderPose,
   torsoAngleRad,
   twoBone,
@@ -46,8 +47,10 @@ describe('bike geometry (an endurance road bike, about a 56 cm frame)', () => {
     expect(distance(BIKE.rearHub, BIKE.bottomBracket)).toBeCloseTo(0.442, 2);
   });
 
-  it('puts the saddle clamp 12 cm under the hip joints (saddle top about 7 cm under)', () => {
-    expect(BODY.hip.y - BIKE.seat.y).toBeCloseTo(0.12, 9);
+  it('puts the saddle top about 11 cm under the hip joints, 0.70 m from the bottom bracket', () => {
+    const top = BIKE.seat.y + 0.046;
+    expect(BODY.hip.y - top).toBeCloseTo(0.113, 3);
+    expect(distance({ ...BIKE.seat, y: top }, BIKE.bottomBracket)).toBeCloseTo(0.71, 2);
   });
 
   it('keeps the chainring well clear of the road', () => {
@@ -137,12 +140,12 @@ describe('rider pose over a pedal stroke', () => {
 });
 
 describe('torso and arms', () => {
-  it('sits at 45° on the flat, rises up to 8° more on a 10 % climb, and no lower downhill', () => {
-    expect(torsoAngleRad(0) / DEG).toBeCloseTo(45, 9);
-    expect(torsoAngleRad(0.05) / DEG).toBeCloseTo(49, 9);
-    expect(torsoAngleRad(0.1) / DEG).toBeCloseTo(53, 9);
-    expect(torsoAngleRad(0.2) / DEG).toBeCloseTo(53, 9);
-    expect(torsoAngleRad(-0.1) / DEG).toBeCloseTo(45, 9);
+  it('sits at 41° on the flat, rises up to 8° more on a 10 % climb, and no lower downhill', () => {
+    expect(torsoAngleRad(0) / DEG).toBeCloseTo(41, 9);
+    expect(torsoAngleRad(0.05) / DEG).toBeCloseTo(45, 9);
+    expect(torsoAngleRad(0.1) / DEG).toBeCloseTo(49, 9);
+    expect(torsoAngleRad(0.2) / DEG).toBeCloseTo(49, 9);
+    expect(torsoAngleRad(-0.1) / DEG).toBeCloseTo(41, 9);
   });
 
   it('moves the hands from the hoods on the flat to the tops on a steep climb', () => {
@@ -181,5 +184,33 @@ describe('pedalling cadence for the 3D legs', () => {
     expect(pedalRpm(true, 92)).toBe(92);
     expect(pedalRpm(true, null)).toBe(NATURAL_CADENCE_RPM);
     expect(pedalRpm(false, 92)).toBe(0);
+  });
+});
+
+describe('the rider looks alive (T28)', () => {
+  it('glances to alternate sides every 17 s and looks ahead again in between', () => {
+    const at = (t: number) => riderLife(t, 0, true);
+    expect(at(17).headYaw).toBeLessThan(-0.25);
+    expect(at(34).headYaw).toBeGreaterThan(0.25);
+    expect(Math.abs(at(25).headYaw)).toBeLessThan(0.08);
+  });
+
+  it('moves the shoulders and steadies the upper body with the pedal strokes, not when stopped', () => {
+    const push = riderLife(3, Math.PI / 2, true);
+    expect(push.shoulderDrop[0]).toBeCloseTo(0.03, 9);
+    expect(push.shoulderDrop[1]).toBe(0);
+    // The bike rocks by 0.025·sin(crank); the upper body leans back against 60 % of it.
+    expect(push.spineRoll).toBeCloseTo(-0.015, 9);
+    const still = riderLife(3, Math.PI / 2, false);
+    expect(still.shoulderDrop).toEqual([0, 0]);
+    expect(still.spineRoll).toBeCloseTo(0, 12);
+  });
+
+  it('keeps every movement small', () => {
+    for (let t = 0; t < 60; t += 0.25) {
+      const l = riderLife(t, t * 8, true);
+      expect(Math.abs(l.headYaw)).toBeLessThan(0.42);
+      expect(Math.abs(l.headPitch)).toBeLessThan(0.05);
+    }
   });
 });

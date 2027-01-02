@@ -24,15 +24,19 @@ export const BIKE = {
   rearHub: { x: 0, y: WHEEL_RADIUS_M, z: 0.5 },
   frontHub: { x: 0, y: WHEEL_RADIUS_M, z: -0.52 },
   bottomBracket: { x: 0, y: 0.3, z: 0.06 },
-  /** Saddle clamp: the saddle top sits about 7 cm below the hip joints, as on a real bike. */
-  seat: { x: 0, y: 0.9, z: 0.19 },
+  /**
+   * Saddle clamp (T28): the saddle top (4.6 cm over the clamp) is where the rider's
+   * buttocks rest, about 13 cm under the hip joints of the rider's model. It sits on the
+   * line of the seat tube, 0.70 m from the bottom bracket, for a rider of 1.78 m.
+   */
+  seat: { x: 0, y: 0.953, z: 0.2011 },
   /** Top of the seat tube, where the top tube and the seat stays meet it. */
   seatCluster: { x: 0, y: 0.8, z: 0.168 },
   headTop: { x: 0, y: 0.92, z: -0.4 },
   /** Bottom of the head tube, where the fork crown sits (head angle about 72°). */
   headBottom: { x: 0, y: 0.76, z: -0.452 },
   /** Stem clamp: the middle of the bar tops. */
-  bar: { x: 0, y: 1.0, z: -0.49 },
+  bar: { x: 0, y: 1.025, z: -0.465 },
   barHalfWidthM: 0.215,
   crankM: 0.17,
   /** Big chainring and the cog in use: radii in metres (about 50 and 17 teeth). */
@@ -49,47 +53,60 @@ export const BIKE = {
  * hoods, the drop and the end. The left half is the mirror image (x → -x).
  */
 export const HANDLEBAR_RIGHT: readonly Vec3[] = [
-  { x: 0, y: 1.0, z: -0.49 },
-  { x: 0.15, y: 1.0, z: -0.49 },
-  { x: 0.205, y: 1.0, z: -0.51 },
-  { x: 0.21, y: 0.99, z: -0.56 },
-  { x: 0.212, y: 0.95, z: -0.6 },
-  { x: 0.215, y: 0.89, z: -0.6 },
-  { x: 0.215, y: 0.86, z: -0.56 },
-  { x: 0.215, y: 0.87, z: -0.5 },
+  { x: 0, y: 1.025, z: -0.465 },
+  { x: 0.15, y: 1.025, z: -0.465 },
+  { x: 0.205, y: 1.025, z: -0.485 },
+  { x: 0.21, y: 1.015, z: -0.535 },
+  { x: 0.212, y: 0.975, z: -0.575 },
+  { x: 0.215, y: 0.915, z: -0.575 },
+  { x: 0.215, y: 0.885, z: -0.535 },
+  { x: 0.215, y: 0.895, z: -0.475 },
 ];
 
-/** Top of the right brake hood, where the hand rests on the flat. */
-export const HOOD_RIGHT: Vec3 = { x: 0.21, y: 1.005, z: -0.58 };
+/**
+ * Top of the right brake hood, where the hand rests on the flat. Since T28 the bar sits
+ * 2.5 cm higher and 2.5 cm nearer (spacers and a shorter stem), for the reach of the
+ * rider's model.
+ */
+export const HOOD_RIGHT: Vec3 = { x: 0.21, y: 1.03, z: -0.555 };
 
-/** Body sizes, in metres, and angles of the riding position. */
+/**
+ * Body sizes, in metres, and angles of the riding position. Since T28 they are those of the
+ * rider's 3D model (a man of 1.78 m made with MakeHuman, see `scripts/rider/`), measured on
+ * its skeleton; the generator poses the model with these same numbers.
+ */
 export const BODY = {
-  /** Hip joint height and position over the saddle, and the hips' half width. */
-  hip: { y: 1.02, z: 0.17 },
-  hipHalfWidthM: 0.1,
-  thighM: 0.46,
-  shinM: 0.42,
-  /** Ankle to the ball of the foot, which sits on the pedal spindle. */
-  footM: 0.12,
-  /** Ball of the foot to the toe. */
-  toeM: 0.1,
+  /** Hip joint height and position over the saddle, and the feet's half width on the pedals. */
+  hip: { y: 1.112, z: 0.225 },
+  hipHalfWidthM: 0.095,
+  thighM: 0.4386,
+  shinM: 0.449,
+  /**
+   * Ankle to the pedal spindle (which sits 3.4 cm under the ball of the foot, through sole
+   * and cleat), and how far that line rises over the sole.
+   */
+  footM: 0.154,
+  ankleRiseDeg: 40.5,
+  /** Spindle to the toe of the shoe. */
+  toeM: 0.11,
   /** Hip to the point between the shoulders. */
-  torsoM: 0.56,
-  shoulderHalfWidthM: 0.19,
-  upperArmM: 0.29,
-  forearmM: 0.27,
+  torsoM: 0.55,
+  shoulderHalfWidthM: 0.196,
+  /** Shoulder to elbow, and elbow to the palm on the hood (forearm and hand). */
+  upperArmM: 0.28,
+  forearmM: 0.33,
   /** Hands on the brake hoods on the flat (the palm just above the hood)… */
   hand: { halfWidthM: HOOD_RIGHT.x, y: HOOD_RIGHT.y + 0.02, z: HOOD_RIGHT.z },
   /** …and on the tops of the bar on a climb, where the torso sits up. */
-  handClimb: { halfWidthM: 0.15, y: 1.02, z: -0.49 },
+  handClimb: { halfWidthM: 0.15, y: 1.045, z: -0.465 },
   /** From the point between the shoulders to the centre of the head. */
   head: { y: 0.13, z: -0.12 },
   /** Torso angle over the horizontal on the flat, and how much it rises on a climb. */
-  torsoDeg: 45,
+  torsoDeg: 41,
   climbExtraDeg: 8,
   /** Slope (rise over run) at which the torso is fully up. */
   climbFullSlope: 0.1,
-  /** Foot angle, toe down from horizontal: mean and swing over a pedal stroke. */
+  /** Sole angle, toe down from horizontal: mean and swing over a pedal stroke. */
   footMeanDeg: 18,
   footSwingDeg: 12,
   /** Side-to-side sway of hips and shoulders with each pedal stroke. */
@@ -200,7 +217,8 @@ export function riderPose(crankRad: number, slope: number): RiderPose {
     // Toe down most on the back of the stroke, flattest coming over the top.
     const footRad = (BODY.footMeanDeg - BODY.footSwingDeg * Math.cos(a - Math.PI / 4)) * DEG;
     const back = { x: 0, y: Math.sin(footRad), z: Math.cos(footRad) };
-    const ankle = add(pedal, scale(back, BODY.footM));
+    const rise = footRad + BODY.ankleRiseDeg * DEG;
+    const ankle = add(pedal, scale({ x: 0, y: Math.sin(rise), z: Math.cos(rise) }, BODY.footM));
     const toe = add(pedal, scale(back, -BODY.toeM));
     const knee = twoBone(hip, ankle, BODY.thighM, BODY.shinM, KNEE_POLE);
     return { hip, knee, ankle, pedal, toe, footRad };
@@ -232,4 +250,52 @@ export function riderPose(crankRad: number, slope: number): RiderPose {
   const head = { x: neck.x, y: neck.y + BODY.head.y, z: neck.z + BODY.head.z };
 
   return { legs, arms, pelvis, neck, head, torsoRad };
+}
+
+/**
+ * Crank angle at which the rider's 3D model was posed (T28): the left pedal forwards. The
+ * model's rest pose is `riderPose(RIDER_BIND_CRANK_RAD, 0)`; the 3D view bends it from there.
+ */
+export const RIDER_BIND_CRANK_RAD = Math.PI / 2;
+
+/** Small movements that make the rider look alive, in radians (T28). */
+export interface RiderLife {
+  /** Head turned to the rider's right (+) or left, and tipped down (+) or up. */
+  headYaw: number;
+  headPitch: number;
+  /** Upper body leaning against the bike's rock, about the bike's long axis. */
+  spineRoll: number;
+  /** Each shoulder dropping a little (+) as its leg pushes down: [left, right]. */
+  shoulderDrop: [number, number];
+}
+
+/** A smooth bump from 0 up to 1 and back over `width` seconds, centred on 0. */
+function bump(t: number, width: number): number {
+  const x = Math.abs(t) / (width / 2);
+  return x >= 1 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * x);
+}
+
+/**
+ * The rider's small movements at a time (seconds) and crank angle: the head drifts a little
+ * and every 17 s glances to one side; the shoulders move with the pedal strokes and the
+ * upper body stays steadier than the rocking bike. Deterministic, so it can be tested and
+ * looks the same on every computer. `moving` is false when the bike stands still.
+ */
+export function riderLife(timeSec: number, crankRad: number, moving: boolean): RiderLife {
+  const t = timeSec;
+  // A glance every 17 s, alternating sides, 1.6 s long.
+  const period = 17;
+  const k = Math.round(t / period);
+  const glance = bump(t - k * period, 1.6) * (k % 2 === 0 ? 1 : -1) * 0.32;
+  const drift = 0.05 * Math.sin(t * 0.31) + 0.025 * Math.sin(t * 0.87 + 1.3);
+  const stroke = moving ? 1 : 0;
+  return {
+    headYaw: drift + glance,
+    headPitch: 0.03 * Math.sin(t * 0.53 + 0.4) + stroke * 0.012 * Math.sin(2 * crankRad),
+    spineRoll: stroke * -0.6 * 0.025 * Math.sin(crankRad),
+    shoulderDrop: [
+      stroke * 0.03 * Math.max(0, Math.sin(crankRad)),
+      stroke * 0.03 * Math.max(0, -Math.sin(crankRad)),
+    ],
+  };
 }

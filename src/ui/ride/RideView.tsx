@@ -110,6 +110,7 @@ export default function RideView({
   );
   const missing = landscape ? gapsText(landscapeGaps(landscape, needsBuildings)) : null;
   const showFps = useSettingsStore((s) => s.settings.showFps);
+  const cameraDistance = useSettingsStore((s) => s.settings.cameraDistance);
   // The Google landscape (T27): only in 3D, with a token, a connection and quota left.
   const googleTiles = useSettingsStore((s) => s.settings.googleTiles);
   const google = useGoogleLandscape({
@@ -441,6 +442,7 @@ export default function RideView({
                   quality={graphicsQuality}
                   autoQuality={autoQuality && !benchmark}
                   showFps={showFps && !benchmark}
+                  cameraDistance={cameraDistance}
                   {...(benchmark ? { probeRef } : {})}
                   ghost={ghostNow}
                   google={google.mode}

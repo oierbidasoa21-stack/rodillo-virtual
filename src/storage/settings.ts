@@ -9,6 +9,9 @@ import { type AthleteConfig, parseAthleteConfig } from '../domain/zones/athleteC
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
+/** How far behind the rider the 3D view's camera goes (T28). */
+export type CameraDistance = 'near' | 'far';
+
 export interface AppSettings {
   athlete: AthleteConfig;
   voice: boolean;
@@ -27,6 +30,11 @@ export interface AppSettings {
   autoQuality: boolean;
   /** Frames per second in a corner of the 3D view (T24). Off by default. */
   showFps: boolean;
+  /**
+   * Chase camera of the 3D view (T28): close behind the rider (the default), or further
+   * back and higher, as before, to see more of the road.
+   */
+  cameraDistance: CameraDistance;
   /**
    * The Google landscape in the 3D view (T27, a trial through Cesium ion). Off by
    * default. The token that it needs is not here: it stays in the browser only
@@ -76,6 +84,7 @@ export function defaultSettings(): AppSettings {
     graphicsQuality: 'high',
     autoQuality: true,
     showFps: false,
+    cameraDistance: 'near',
     googleTiles: false,
     onboardingDone: false,
     downloadOnSave: true,
@@ -132,6 +141,10 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
     autoQuality:
       typeof stored.autoQuality === 'boolean' ? stored.autoQuality : defaults.autoQuality,
     showFps: typeof stored.showFps === 'boolean' ? stored.showFps : defaults.showFps,
+    cameraDistance:
+      stored.cameraDistance === 'near' || stored.cameraDistance === 'far'
+        ? stored.cameraDistance
+        : defaults.cameraDistance,
     googleTiles:
       typeof stored.googleTiles === 'boolean' ? stored.googleTiles : defaults.googleTiles,
     // Stored settings mean the app was used before: no guide unless it said so.
