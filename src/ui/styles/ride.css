@@ -231,6 +231,10 @@
   color: #34506b;
   font-weight: 600;
 }
+.world-context-lost {
+  background: rgb(15 23 32 / 55%);
+  color: #fff;
+}
 .world-stage .error-panel {
   position: absolute;
   inset: 0;
