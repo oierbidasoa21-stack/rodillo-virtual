@@ -168,8 +168,8 @@ export default function SettingsView() {
             ))}
           </select>
           <span className="note">
-            Baja: sin sombras, menos árboles y público, y menos distancia. Con la calidad
-            automática, es la más alta que se usa.
+            Baja: sin sombras, menos árboles y público, y menos distancia. Muy baja: además, menos
+            píxeles y el horizonte más cerca. Con la calidad automática, es la más alta que se usa.
           </span>
         </div>
         <div className="field">
@@ -196,6 +196,25 @@ export default function SettingsView() {
           <span className="note">
             Imágenes por segundo en una esquina de la vista 3D, y lo que haya cambiado la calidad
             automática.
+          </span>
+        </div>
+        <div className="field">
+          <label htmlFor="fps-limit">Límite de fps</label>
+          <select
+            id="fps-limit"
+            value={settings.fpsLimit}
+            onChange={(e) => {
+              const v = e.target.value;
+              void update({ fpsLimit: v === '30' || v === '60' ? v : 'auto' });
+            }}
+          >
+            <option value="auto">Automático (el de la pantalla)</option>
+            <option value="60">60 imágenes por segundo</option>
+            <option value="30">30 imágenes por segundo</option>
+          </select>
+          <span className="note">
+            Con 30, un portátil que no llega a 60 va estable en vez de a saltos, y gasta menos
+            batería. La calidad automática mide contra este límite.
           </span>
         </div>
         <div className="field">

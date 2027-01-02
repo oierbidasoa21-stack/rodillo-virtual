@@ -80,6 +80,37 @@ describe('orthophoto pictures made in a worker (T26, 2)', () => {
     expect(await pending.picture).toBeNull();
   });
 
+  it('makes every block in hand on the main thread at once when the worker breaks', async () => {
+    const c = await import('./orthoClient');
+    c.retainOrthoWorker();
+    const a = c.loadOrthoPicture(block);
+    const b = c.loadOrthoPicture(block);
+    FakeWorker.last!.onerror?.();
+    expect(await a.picture).toBe('main-picture');
+    expect(await b.picture).toBe('main-picture');
+    // And the next ones too, without waiting for a timeout.
+    expect(await c.loadOrthoPicture(block).picture).toBe('main-picture');
+    c.releaseOrthoWorker();
+  });
+
+  it('leaves the worker after two blocks in a row too slow', async () => {
+    const c = await import('./orthoClient');
+    c.retainOrthoWorker();
+    const first = FakeWorker.last;
+    const a = c.loadOrthoPicture(block);
+    await vi.advanceTimersByTimeAsync(c.WORKER_TIMEOUT_MS + 1);
+    const b = c.loadOrthoPicture(block);
+    await vi.advanceTimersByTimeAsync(c.WORKER_TIMEOUT_MS + 1);
+    expect(await a.picture).toBe('main-picture');
+    expect(await b.picture).toBe('main-picture');
+    expect(first!.terminated).toBe(true);
+    mainThread.mockClear();
+    // The next block goes straight to the main thread.
+    expect(await c.loadOrthoPicture(block).picture).toBe('main-picture');
+    expect(mainThread).toHaveBeenCalledTimes(1);
+    c.releaseOrthoWorker();
+  });
+
   it('works on the main thread without workers', async () => {
     vi.stubGlobal('Worker', undefined);
     const c = await import('./orthoClient');

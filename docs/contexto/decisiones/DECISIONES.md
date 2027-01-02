@@ -444,3 +444,10 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Coordinador · Presupuesto por la CPU del fotograma, no por el intervalo**: con el intervalo, un portátil a 30 o 60 fps siempre pasaría de 12 ms y el paisaje no llegaría nunca. La espera tiene tope (4 fotogramas o 250 ms), así que siempre avanza.
 - **Coordinador · El informe separa el dibujo del trabajo del paisaje**, y cuenta las tareas largas y el trabajo pendiente, para poder comparar dos informes del usuario.
 - **Técnica · La mejora no se da por demostrada desde la nube**: con SwiftShader el worker se queda sin CPU y llegan menos bloques. Lo decide la medición en el portátil del usuario.
+
+## 2027-01-02 — T26 · Punto 3 («Muy baja» y límite de fps)
+
+- **Técnica · «Muy baja» dibuja con menos píxeles que la pantalla** (0,75): es lo que más alivia una gráfica integrada, y el HUD sigue nítido porque no lo dibuja el 3D. La calidad automática también puede bajar a ella.
+- **Técnica · El límite de fps con `frameloop="never"` en el Canvas y `advance`**, no con `setFrameloop`: la prop se reaplica en cada re-render de React Three Fiber, que si no volvía a su propio bucle con el reloj parado.
+- **Técnica · Umbrales de la calidad automática relativos al objetivo** (la mitad y 5/6): con 60 siguen siendo 30 y 50, y con el límite de 30 un portátil que va a 28 no se toma por lento.
+- **Coordinador · Si el worker de la ortofoto falla, lo que tenía pasa al hilo principal en el momento, y con dos bloques seguidos demasiado lentos se deja para esa salida.**

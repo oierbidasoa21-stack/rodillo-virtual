@@ -17,7 +17,14 @@ export const WORKER_TIMEOUT_MS = 4000;
 interface Job {
   resolve: (bitmap: ImageBitmap | null) => void;
   timer: ReturnType<typeof setTimeout>;
+  /** Makes the block on the main thread instead (worker broken or too slow). */
+  fallback: () => void;
 }
+
+/** Two blocks in a row too slow in the worker: it is left for this ride (see below). */
+export const TIMEOUTS_TO_GIVE_UP = 2;
+let timeoutsInARow = 0;
+let givenUp = false;
 
 let worker: Worker | null | undefined;
 let users = 0;
@@ -38,10 +45,22 @@ function finish(id: number, bitmap: ImageBitmap | null): void {
   }
   jobs.delete(id);
   clearTimeout(job.timer);
+  timeoutsInARow = 0;
   job.resolve(bitmap);
 }
 
+/** Every block the worker had in hand, made on the main thread now. */
+function fallBackAll(): void {
+  const pending = [...jobs.values()];
+  jobs.clear();
+  for (const job of pending) {
+    clearTimeout(job.timer);
+    job.fallback();
+  }
+}
+
 function startWorker(): Worker | null {
+  if (givenUp) return null;
   if (worker !== undefined) return worker;
   if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') {
     worker = null;
@@ -52,9 +71,10 @@ function startWorker(): Worker | null {
     worker.onmessage = (e: MessageEvent<{ id: number; bitmap: ImageBitmap | null }>) =>
       finish(e.data.id, e.data.bitmap);
     worker.onerror = () => {
-      // Broken: stop using it. What it had in hand is made on the main thread.
+      // Broken: stop using it. What it had in hand is made on the main thread, now.
       worker?.terminate();
       worker = null;
+      fallBackAll();
     };
   } catch {
     worker = null;
@@ -80,6 +100,8 @@ export function releaseOrthoWorker(): void {
   if (users > 0) return;
   worker?.terminate();
   worker = undefined;
+  givenUp = false;
+  timeoutsInARow = 0;
   for (const id of [...jobs.keys()]) finish(id, null);
 }
 
@@ -92,13 +114,23 @@ export function loadOrthoPicture(block: OrthoBlock): OrthoPictureRequest {
   }
   const id = nextId++;
   const picture = new Promise<ImageBitmap | null>((resolve) => {
+    const fallback = () => void onMainThread(block, stopped).then(resolve, () => resolve(null));
     const timer = setTimeout(() => {
       // Too slow: this block on the main thread; a late picture from the worker is closed.
       jobs.delete(id);
       w.postMessage({ cancel: id });
-      void onMainThread(block, stopped).then(resolve, () => resolve(null));
+      fallback();
+      // Twice in a row: the computer is too busy for the worker; leave it for this ride,
+      // or every new block would wait the whole time first.
+      timeoutsInARow++;
+      if (timeoutsInARow >= TIMEOUTS_TO_GIVE_UP) {
+        givenUp = true;
+        worker?.terminate();
+        worker = undefined;
+        fallBackAll();
+      }
     }, WORKER_TIMEOUT_MS);
-    jobs.set(id, { resolve, timer });
+    jobs.set(id, { resolve, timer, fallback });
     w.postMessage({ id, block });
   });
   return {

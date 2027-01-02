@@ -1,9 +1,11 @@
 /** How much the 3D view draws: lower levels for slower laptops. */
-export type GraphicsQuality = 'low' | 'medium' | 'high';
+export type GraphicsQuality = 'verylow' | 'low' | 'medium' | 'high';
 
-export const GRAPHICS_QUALITIES: readonly GraphicsQuality[] = ['low', 'medium', 'high'];
+/** From the lightest to the heaviest. «Muy baja» (T26, 3) is for the weakest laptops. */
+export const GRAPHICS_QUALITIES: readonly GraphicsQuality[] = ['verylow', 'low', 'medium', 'high'];
 
 export const GRAPHICS_QUALITY_LABEL: Record<GraphicsQuality, string> = {
+  verylow: 'Muy baja',
   low: 'Baja',
   medium: 'Media',
   high: 'Alta',
@@ -62,6 +64,34 @@ export interface QualityPreset {
 
 /** "Alta" is what the 3D view drew before there was a choice. */
 export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPreset> = {
+  // T26, 3: for a laptop that cannot keep up even on «Baja». Fewer pixels than the screen
+  // (the HUD stays sharp, it is not drawn by the 3D), no shadows, a nearer horizon, a
+  // third of «Baja»'s props and crowd, smaller photos and fewer buildings.
+  verylow: {
+    shadows: false,
+    shadowMapPx: 256,
+    maxDpr: 0.75,
+    antialias: false,
+    propDensity: 0.15,
+    crowdDensity: 0.1,
+    propFarM: 350,
+    crowdAheadM: 150,
+    farM: 1600,
+    fogEndM: 1400,
+    realTerrainVertices: 20_000,
+    realFarM: 6_000,
+    realFogEndM: 5_300,
+    imageryMaxPx: 1024,
+    maxBuildings: 600,
+    maxTrees: 2_000,
+    riderSegments: 5,
+    riderModel: 'low',
+    orthoNearM: 300,
+    orthoMidM: 1_200,
+    fineGroundM: 250,
+    fineGroundCells: 24,
+    facadeTexturePx: 0,
+  },
   low: {
     shadows: false,
     shadowMapPx: 512,
@@ -171,7 +201,7 @@ export function livePreset(chosen: GraphicsQuality, level: GraphicsQuality): Qua
 }
 
 export function isGraphicsQuality(v: unknown): v is GraphicsQuality {
-  return v === 'low' || v === 'medium' || v === 'high';
+  return v === 'verylow' || v === 'low' || v === 'medium' || v === 'high';
 }
 
 /**

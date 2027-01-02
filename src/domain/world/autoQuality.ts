@@ -12,10 +12,18 @@ import { GRAPHICS_QUALITIES, type GraphicsQuality, QUALITY_PRESETS } from './qua
  * second time rules it out for the ride.
  */
 
-/** Below this, the view is struggling. */
+/** Below this, the view is struggling (with the usual 60 fps target). */
 export const LOW_FPS = 30;
 /** At or above this, there is room to spare (a 60 Hz screen at full speed). */
 export const HIGH_FPS = 50;
+/**
+ * The thresholds as shares of the fps target (T26, 3), so a limit of 30 fps does not read
+ * as «struggling»: below half of it is slow, from five sixths of it there is room.
+ */
+export const LOW_SHARE = LOW_FPS / 60;
+export const HIGH_SHARE = HIGH_FPS / 60;
+/** The target without a limit: a 60 Hz screen. */
+export const DEFAULT_FPS_TARGET = 60;
 /** Seconds in a row below `LOW_FPS` before lowering something. */
 export const LOW_RUN_S = 3;
 /** Seconds in a row at or above `HIGH_FPS` before raising something. */
@@ -43,6 +51,8 @@ export interface AutoQualityState {
   coolDownS: number;
   /** How many times each level had to be left this ride. */
   demotions: Partial<Record<GraphicsQuality, number>>;
+  /** Frames per second aimed at: the fps limit, or 60 without one (T26, 3). */
+  fpsTarget: number;
 }
 
 const rank = (q: GraphicsQuality) => GRAPHICS_QUALITIES.indexOf(q);
@@ -63,6 +73,7 @@ export function initialAutoQuality(
   ceiling: GraphicsQuality,
   deviceDpr: number,
   startAt: GraphicsQuality = ceiling,
+  fpsTarget: number = DEFAULT_FPS_TARGET,
 ): AutoQualityState {
   const quality = rank(startAt) <= rank(ceiling) ? startAt : ceiling;
   return {
@@ -74,6 +85,7 @@ export function initialAutoQuality(
     highRunS: 0,
     coolDownS: COOL_DOWN_S,
     demotions: {},
+    fpsTarget,
   };
 }
 
@@ -89,8 +101,9 @@ export function stepAutoQuality(s: AutoQualityState, fps: number): AutoQualitySt
   if (!Number.isFinite(fps) || fps < 0) return s;
   if (s.coolDownS > 0) return { ...s, coolDownS: s.coolDownS - 1 };
 
-  const low = fps < LOW_FPS;
-  const high = fps >= HIGH_FPS;
+  const target = s.fpsTarget > 0 ? s.fpsTarget : DEFAULT_FPS_TARGET;
+  const low = fps < target * LOW_SHARE;
+  const high = fps >= target * HIGH_SHARE;
   const next: AutoQualityState = {
     ...s,
     lowRunS: low ? s.lowRunS + 1 : 0,

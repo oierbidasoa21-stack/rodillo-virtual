@@ -50,3 +50,12 @@ export function takeJob(
   }
   return run;
 }
+
+/**
+ * With an fps limit (T26, 3): whether the screen's refresh at `nowMs` should draw a frame,
+ * the last one having been at `lastMs`. 2 ms of slack, so the 16.7 ms of a 60 Hz screen
+ * does not skip every other turn at a limit of 60.
+ */
+export function frameDue(nowMs: number, lastMs: number, fps: number): boolean {
+  return nowMs - lastMs >= 1000 / fps - 2;
+}
