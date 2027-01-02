@@ -204,3 +204,18 @@ Alta no cambia a propósito: la diferencia es un bloque menos cargado en esa pas
 - Los fps y la CPU reales.
 - Si con gráfica Alta da tirones al arrancar.
 - Cuánto se nota la foto de 256 px en Muy baja en una pantalla real. En la captura de la nube se ve borrosa pero sin costuras.
+
+## Punto 5: contexto WebGL perdido (2027-01-02)
+
+- **`powerPreference: 'high-performance'`** ya se pedía desde la Fase 7: no cambia.
+- **Si se pierde el contexto** (`webglcontextlost`; lo escucha `ui/world/ContextWatch.tsx`):
+  - sale un aviso encima del 3D: «La tarjeta gráfica ha reiniciado la vista 3D. Recuperándola…». El HUD y la salida siguen, porque están fuera del lienzo;
+  - en cuanto el navegador lo devuelve (`webglcontextrestored`) o, como mucho, a los 5 s, el lienzo se vuelve a crear con otra `key`;
+  - rehacerlo entero es más seguro que confiar en que three.js vuelva a subir todo: algunas fotos se entregan como `ImageBitmap` y no se pueden subir dos veces.
+- **Si pasa tres veces en cinco minutos** (`domain/world/contextLoss.ts`, con test), deja de intentarlo. Lanza un `WebGLLostError` y el panel de error del 3D que ya había (T25) explica qué pasa y ofrece «Reintentar» o «Seguir en 2D».
+- **Prueba en el navegador** (`pruebas/scripts/t26-contexto-webgl.mjs`, con `WEBGL_lose_context` sobre la demo 3D):
+  - se pierde y se devuelve al cabo de 1 s: sale el aviso y el lienzo se rehace;
+  - se pierde y no se devuelve: se rehace a los 6 s, y la demo siguió avanzando;
+  - a la tercera pérdida, sale el panel y «Seguir en 2D» deja la demo en 2D;
+  - sin errores de página.
+- **Sin verificar**: una pérdida de verdad (reinicio del controlador o cambio de gráfica en Windows).

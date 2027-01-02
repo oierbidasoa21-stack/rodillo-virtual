@@ -3,6 +3,13 @@ import FrameLimiter from './FrameLimiter';
 import { Canvas } from '@react-three/fiber';
 import { Suspense, lazy } from 'react';
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CONTEXT_RESTORE_WAIT_MS,
+  type ContextLosses,
+  noteContextLoss,
+} from '../../domain/world/contextLoss';
+import { WebGLLostError } from '../errorText';
+import ContextWatch from './ContextWatch';
 import type { Route } from '../../domain/route/route';
 import { projectRoute } from '../../domain/world/path';
 import { type GraphicsQuality, QUALITY_PRESETS, livePreset } from '../../domain/world/quality';
@@ -271,13 +278,42 @@ export default function World3D({
     };
   }, [ghostD, ghostV, running]);
 
+  // WebGL context lost (T26, 5): wait for the browser to give it back, or at most a few
+  // seconds, and build the canvas again; the ride outside it goes on. After three losses
+  // in five minutes it gives up and the error panel offers 2D.
+  const [build, setBuild] = useState(0);
+  const [contextLost, setContextLost] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
+  const losses = useRef<ContextLosses>({ atMs: [] });
+  const restoreTimer = useRef<number | undefined>(undefined);
+  const rebuild = useCallback(() => {
+    if (restoreTimer.current === undefined) return;
+    window.clearTimeout(restoreTimer.current);
+    restoreTimer.current = undefined;
+    setContextLost(false);
+    setBuild((n) => n + 1);
+  }, []);
+  const onContextLost = useCallback(() => {
+    const noted = noteContextLoss(losses.current, performance.now());
+    losses.current = noted.losses;
+    if (noted.giveUp) {
+      setGaveUp(true);
+      return;
+    }
+    setContextLost(true);
+    window.clearTimeout(restoreTimer.current);
+    restoreTimer.current = window.setTimeout(rebuild, CONTEXT_RESTORE_WAIT_MS);
+  }, [rebuild]);
+  useEffect(() => () => window.clearTimeout(restoreTimer.current), []);
+  if (gaveUp) throw new WebGLLostError();
+
   return (
     <>
       <Canvas
         // Antialiasing and the shadow map are set when the canvas is created, from the
         // level chosen in Ajustes. The automatic quality (T24) changes level on the same
         // canvas: shadows and the far plane are set live (WorldLive), the rest are props.
-        key={`${chosen}-${google ? 'google' : real ? 'real' : 'usual'}`}
+        key={`${chosen}-${google ? 'google' : real ? 'real' : 'usual'}-${build}`}
         className="world-canvas"
         data-quality={quality}
         data-dpr={autoQuality ? current.dpr : undefined}
@@ -296,6 +332,7 @@ export default function World3D({
         aria-label={`Vista 3D de ${route.name}`}
       >
         <FrameClock />
+        <ContextWatch onLost={onContextLost} onRestored={rebuild} />
         {limitFps && <FrameLimiter fps={limitFps} />}
         {probeRef && <PerfProbe handleRef={probeRef} />}
         {(autoQuality || showFps) && <FrameRate onSecond={onSecond} />}
@@ -437,6 +474,11 @@ export default function World3D({
           />
         )}
       </Canvas>
+      {contextLost && (
+        <p className="world-loading world-context-lost" role="status">
+          La tarjeta gráfica ha reiniciado la vista 3D. Recuperándola…
+        </p>
+      )}
       {showFps && (
         <FpsBadge
           sinkRef={fpsSink}

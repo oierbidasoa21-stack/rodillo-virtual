@@ -20,7 +20,23 @@ export function isChunkLoadError(error: unknown): boolean {
   return CHUNK_ERRORS.some((re) => re.test(message));
 }
 
+/** The graphics card took the 3D view away too many times in a row (T26, 5). */
+export class WebGLLostError extends Error {
+  constructor() {
+    super('WebGL context lost too many times');
+    this.name = 'WebGLLostError';
+  }
+}
+
 export function describeError(error: unknown, offline = false): ErrorText {
+  if (error instanceof WebGLLostError) {
+    return {
+      title: 'La tarjeta gráfica ha perdido la vista 3D varias veces',
+      detail:
+        'Se ha recuperado sola las primeras veces, pero sigue pasando. Si se repite, actualiza el controlador de la gráfica o baja la calidad del 3D en Ajustes.',
+      canRetry: true,
+    };
+  }
   if (isChunkLoadError(error)) {
     return {
       title: 'No se ha podido cargar esta parte de la app',

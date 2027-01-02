@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeError, errorDetail, isChunkLoadError } from './errorText';
+import { WebGLLostError, describeError, errorDetail, isChunkLoadError } from './errorText';
 
 describe('isChunkLoadError', () => {
   it('recognises how each browser words a failed dynamic import', () => {
@@ -20,6 +20,12 @@ describe('isChunkLoadError', () => {
 });
 
 describe('describeError', () => {
+  it('says the graphics card lost the 3D, and lets it try again (T26, 5)', () => {
+    const text = describeError(new WebGLLostError());
+    expect(text.title).toMatch(/tarjeta gráfica/);
+    expect(text.canRetry).toBe(true);
+  });
+
   it('asks to reload when a part of the app failed to download', () => {
     const text = describeError(new TypeError('Failed to fetch dynamically imported module: x'));
     expect(text.canRetry).toBe(false);
