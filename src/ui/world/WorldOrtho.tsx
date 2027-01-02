@@ -26,6 +26,7 @@ import { ORTHO_PAD_PX, loadOrthoBlock } from '../../tiles/ortho';
 import type { RiderMotion } from './WorldRider';
 import { type FineMask, maskMaterial } from './fineMask';
 import { timed } from './timed';
+import { clearLoad, reportLoad } from './perfLoad';
 
 /**
  * Height over the drawn ground: zoom 18 above zoom 16 above the level 1 photo, all well
@@ -103,6 +104,7 @@ export default function WorldOrtho({
       map.clear();
       for (const r of ready.current) r.picture?.close();
       ready.current = [];
+      clearLoad('orthoBlocks');
     };
   }, [blocks, grid, textures]);
 
@@ -166,6 +168,8 @@ export default function WorldOrtho({
       }
       live.current.delete(k);
     }
+    // «Medir rendimiento» (T26): blocks drawn now, not those still loading.
+    reportLoad('orthoBlocks', [...live.current.values()].filter((v) => v !== 'loading').length);
     const wanted = [
       ...blocksNear(near, frame, p.x, p.z, nearM),
       ...blocksNear(mid, frame, p.x, p.z, midM),
