@@ -451,3 +451,13 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · El límite de fps con `frameloop="never"` en el Canvas y `advance`**, no con `setFrameloop`: la prop se reaplica en cada re-render de React Three Fiber, que si no volvía a su propio bucle con el reloj parado.
 - **Técnica · Umbrales de la calidad automática relativos al objetivo** (la mitad y 5/6): con 60 siguen siendo 30 y 50, y con el límite de 30 un portátil que va a 28 no se toma por lento.
 - **Coordinador · Si el worker de la ortofoto falla, lo que tenía pasa al hilo principal en el momento, y con dos bloques seguidos demasiado lentos se deja para esa salida.**
+
+## 2027-01-02 — T26 · Punto 4 (carga y memoria del paisaje)
+
+- **Técnica · Cada nivel tiene su tamaño de foto de la ortofoto**: 1024 px en Alta y Media, 512 en Baja y 256 en Muy baja. Se reduce en el worker, antes de subirla a la gráfica.
+  - Baja guardaba lo mismo que Alta, así que casi no aliviaba la memoria: ahora pasa de 92 a 39 MB, y Muy baja de 69 a 19 MB.
+  - Alta no cambia, para que no empeore a la vista.
+- **Técnica · El suelo fino encaja los bordes de un bloque por fotograma**: hacerlo todo de golpe costaba hasta 7,5 ms con paisaje real, y la revisión de cada 0,5 s hasta 8,5 ms. Durante esos pocos fotogramas un borde puede no casar del todo.
+- **Coordinador · El límite de fps guarda la fase** (`limitFrame`): en pantallas de 75, 90 o 144 Hz la media queda en el límite.
+- **Coordinador · Con el límite de 30, los umbrales son 24 y 28.** Con 60 siguen siendo 30 y 50.
+- **Técnica · Comprobación del origen en el worker de la ortofoto** por el aviso de CodeQL. Como es un worker dedicado, el aviso probablemente no aplica: lo decide el usuario.

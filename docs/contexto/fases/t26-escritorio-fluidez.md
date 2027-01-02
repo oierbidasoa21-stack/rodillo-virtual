@@ -143,11 +143,64 @@ La prueba de verdad son dos informes del usuario en su Chrome, con su ruta con p
   La calidad automática también baja a «Muy baja» desde «Baja». Con Google, el error objetivo es 32 y el techo de memoria, 100 MB.
 
 - **Límite de fps** (Ajustes: Automático, 60 o 30):
-  - `FrameLimiter` pone `frameloop="never"` en el Canvas y pide los fotogramas con `advance`, cada `1000/fps − 2` ms. La regla `frameDue` tiene test.
+  - `FrameLimiter` pone `frameloop="never"` en el Canvas y pide los fotogramas con `advance`, al ritmo del límite. La regla (`limitFrame`, antes `frameDue`) tiene test; en el punto 4 pasó a guardar la fase, ver abajo.
   - Va en la prop del Canvas porque, con `setFrameloop`, un re-render devolvía el bucle de React Three Fiber con el reloj parado.
   - «Medir rendimiento» va siempre sin límite.
-- **La calidad automática, relativa al límite:** por debajo de la mitad del objetivo baja y desde 5/6 sube. Con 60 son los 30 y 50 de siempre; con 30, 15 y 25.
+- **La calidad automática, relativa al límite:** por debajo de la mitad del objetivo baja y desde 5/6 sube. Con 60 son los 30 y 50 de siempre; con 30 eran 15 y 25, y en el punto 4 pasaron a 24 y 28.
 - **Worker de la ortofoto** (pedido por el coordinador tras #248):
   - si el worker falla, los bloques que tenía pasan al hilo principal en el momento;
   - si dos bloques seguidos agotan los 4 s, el worker se deja para esa salida.
 - **No verificable en la nube:** el límite en sí, porque SwiftShader no pasa de unos 20 fps. La prueba en el navegador comprueba que, con el límite, los fotogramas avanzan y la calidad automática sigue midiendo.
+
+## Punto 4: carga y memoria del paisaje (2027-01-02)
+
+Medido con `pruebas/scripts/t26-medir-paisaje.mjs`: ruta inventada de 1,3 km por el paseo de Hendaya, paisaje real descargado, 30 s, nube con SwiftShader y lienzo de 1208×560. «Antes» es `main` en c45e19c.
+
+- **Fotos de la ortofoto del tamaño del nivel** (`QualityPreset.orthoBlockPx`):
+  - 1024 px en Alta y Media, 512 en Baja y 256 en Muy baja;
+  - el worker, o el hilo principal si hace falta, reduce el bloque con `createImageBitmap` antes de entregarlo (`tiles/ortho.ts`, `orthoBitmap`, con test);
+  - el borde transparente se calcula como fracción del bloque entero, así que sigue cuadrando con la foto reducida;
+  - antes, Baja guardaba los mismos bloques de 1024² que Alta, unos 5,6 MB cada uno con mipmaps.
+- **El suelo fino reparte el trabajo**:
+  - al encajar los bordes con los vecinos hace un bloque por fotograma; antes los hacía todos de golpe;
+  - la revisión de cada 0,5 s ya no encaja los bordes ella misma: deja el trabajo pendiente.
+- **`limitFrame`** (pedido por el coordinador): el límite de fps guarda la fase.
+  - El siguiente fotograma toca a los `1000/fps` ms del anterior que tocaba, no del último que se dibujó, y tras una pausa se vuelve a sincronizar.
+  - Antes, en una pantalla de 75 o 144 Hz el límite de 60 daba 37,5 o 48 fps.
+  - Test con 60, 75, 90, 120 y 144 Hz, con límites de 60 y 30.
+- **Umbrales con el límite de 30** (pedido por el coordinador): baja por debajo de 24 y sube desde 28 (`fpsThresholds`). Con 60 siguen siendo 30 y 50. Hay test de que no oscila: un portátil que en Alta va a 20 fps y en Media a 29 acaba en Media.
+- **`JOBS=1`** en el script de medición da lo que tardó cada trabajo del paisaje (`rv:*`), en total y el máximo.
+- **Aviso de CodeQL** en `tiles/orthoWorker.ts` (#248, «Missing origin verification in postMessage handler»):
+  - se añade la comprobación del origen;
+  - es un worker dedicado, así que solo le puede escribir la página que lo creó y el aviso probablemente no aplica;
+  - queda abierto para que decida el usuario.
+
+### Texturas (estimado del informe)
+
+| Nivel    | Antes  | Después | Bloques de ortofoto (antes / después) |
+| -------- | ------ | ------- | ------------------------------------- |
+| Alta     | 151 MB | 146 MB  | 15 / 14                               |
+| Baja     | 92 MB  | 39 MB   | 13 / 13                               |
+| Muy baja | 69 MB  | 19 MB   | 10 / 10                               |
+
+Alta no cambia a propósito: la diferencia es un bloque menos cargado en esa pasada. Draw calls y triángulos, iguales en los tres niveles: Alta, 82 y unos 730.000; Baja, 55–57 y unos 227.000; Muy baja, 48–49 y unos 145.000.
+
+### CPU del paisaje en Alta (suma de 30 s y máximo de una vez)
+
+| Trabajo        | Antes               | Después (dos pasadas)           |
+| -------------- | ------------------- | ------------------------------- |
+| `fine-check`   | 14 ms · máx 8,5 ms  | 7,6 / 6,6 ms · máx 1,3 / 1,8 ms |
+| `fine-reblend` | 95 ms · máx 7,5 ms  | 27 / 25 ms · máx 2,0 / 1,6 ms   |
+| `fine-finish`  | 46 ms · máx 5,7 ms  | 22 / 19 ms · máx 5,7 / 2,6 ms   |
+| `fine-build`   | 176 ms · máx 4,8 ms | 136 / 122 ms · máx 9,6 / 7,0 ms |
+| `ortho-mesh`   | 21 ms · máx 6,5 ms  | 29 / 32 ms · máx 8,1 / 9,8 ms   |
+
+- **Trabajo del paisaje por fotograma**: media de 4,0–4,4 ms antes y de 2,4–2,5 ms después.
+- **`fine-build` y `ortho-mesh`** no cambian: sus máximos suben y bajan porque con SwiftShader los 4 núcleos van llenos.
+- **`ortho-tile`** (unos 150 en 30 s): composición de la ortofoto en el hilo principal. En la nube el worker se queda sin CPU, agota los 4 s y el hilo principal hace de plan B, como ya se vio en el punto 2. En un portátil con gráfica lo compone el worker.
+
+### Sin verificar desde la nube
+
+- Los fps y la CPU reales.
+- Si con gráfica Alta da tirones al arrancar.
+- Cuánto se nota la foto de 256 px en Muy baja en una pantalla real. En la captura de la nube se ve borrosa pero sin costuras.
