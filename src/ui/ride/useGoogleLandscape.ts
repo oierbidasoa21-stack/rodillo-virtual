@@ -80,8 +80,8 @@ export function useGoogleLandscape({
     else if (startLevel === 'stop')
       notice =
         'Paisaje de Google: este navegador ya ha abierto el 95 % del cupo del mes. Se ve el paisaje de la app hasta el mes que viene.';
-    else if (failed)
-      notice = `No se ha podido abrir el paisaje de Google (${failed || 'error desconocido'}). Se ve el de la app; no se vuelve a intentar en esta salida.`;
+    else if (failed !== null)
+      notice = `No se ha podido abrir el paisaje de Google: ${failed}. Se ve el de la app; no se vuelve a intentar en esta salida.`;
     else if (startLevel === 'warn')
       notice =
         'Paisaje de Google: este navegador lleva más del 80 % del cupo del mes. Mira tu panel de Cesium ion.';

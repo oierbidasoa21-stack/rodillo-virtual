@@ -28,7 +28,7 @@ describe('CSP and external servers', () => {
     const routing = new URL(BROUTER_URL).origin;
     const osm = new URL(OVERPASS_URL).origin;
     const all = new Set([...origins, routing, osm, ...BUILDING_ORIGINS, ...GOOGLE_ORIGINS]);
-    // blob: is the page's own images packed in a .glb (T28), not a server.
+    // blob: is the page's own images packed in a .glb (Google's tiles), not a server.
     expect(directive('connect-src').sort()).toEqual(["'self'", 'blob:', ...all].sort());
   });
 
