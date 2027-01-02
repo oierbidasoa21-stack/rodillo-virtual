@@ -97,6 +97,8 @@ export function useBenchmark(
         memory: probe.memory(),
         textureBytes: probe.textureBytes(),
         jsHeapBytes: heap?.usedJSHeapSize ?? null,
+        longTasks: probe.longTasks(),
+        pendingJobs: probe.pendingJobs(),
       };
       setPhase({
         kind: 'done',

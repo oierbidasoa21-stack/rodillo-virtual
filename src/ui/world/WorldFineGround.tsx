@@ -27,6 +27,8 @@ import { type RealGrid, type RealHeights, gridHeight } from '../../domain/world/
 import type { RiderMotion } from './WorldRider';
 import { type FineMask, setFineMask } from './fineMask';
 import { paintBySlope } from './landColor';
+import { newJobBudget, takeJob } from '../../domain/world/frameBudget';
+import { lastFrameCpuMs, reportPending } from './frameClock';
 import { timed } from './timed';
 import type { MosaicTexture } from './useMosaicTexture';
 import { clearLoad, reportLoad } from './perfLoad';
@@ -97,6 +99,8 @@ export default function WorldFineGround({
   const live = useRef(new Map<string, Block>());
   const queue = useRef<TileId[]>([]);
   const lastCheck = useRef(-Infinity);
+  // When this part may do its next piece of work (T26, 2).
+  const budget = useRef(newJobBudget(0));
   /** The block being worked out, a few rows a frame. */
   const pending = useRef<{ tile: TileId; builder: FineBlockBuilder } | null>(null);
   /** Neighbours' edges to re-ease, in a frame of their own. */
@@ -112,6 +116,7 @@ export default function WorldFineGround({
       reblendDue.current = false;
       setFineMask(mask, []);
       clearLoad('fineBlocks');
+      reportPending('fine', 0);
     };
   }, [blocks, height, photo, cells, mask]);
 
@@ -142,10 +147,15 @@ export default function WorldFineGround({
       });
     }
     // One piece of work a frame: finish a complete block, or re-ease edges, or work out
-    // more rows of the next block, nearest first.
+    // more rows of the next block, nearest first. Not after a heavy frame (T26, 2), but
+    // never held back for long (see takeJob).
     let built = false;
     const job = pending.current;
-    if (job && job.builder.rowsDone > cells) {
+    const hasWork = !!job || reblendDue.current || queue.current.length > 0;
+    reportPending('fine', (job ? 1 : 0) + queue.current.length + (reblendDue.current ? 1 : 0));
+    if (hasWork && !takeJob(budget.current, lastFrameCpuMs(), now)) {
+      // Waits for a lighter frame.
+    } else if (job && job.builder.rowsDone > cells) {
       pending.current = null;
       if (!live.current.has(fineBlockKey(job.tile))) {
         const b = timed('fine-finish', () => finishBlock(job.tile, job.builder, rh, photo));

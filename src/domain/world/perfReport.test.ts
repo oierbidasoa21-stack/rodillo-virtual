@@ -51,6 +51,21 @@ describe('frameStats', () => {
     expect(s.trianglesMax).toBe(5000);
   });
 
+  it('splits the CPU into landscape work and the rest (T26, 2)', () => {
+    // 10 frames: 8 of 4 ms with no landscape work, 2 of 10 ms of which 6 ms were work.
+    const samples = [
+      ...Array.from({ length: 8 }, () => frame(16, 4)),
+      { ...frame(16, 10), jobsMs: 6 },
+      { ...frame(16, 10), jobsMs: 6 },
+    ];
+    const s = frameStats(samples)!;
+    expect(s.cpuMeanMs).toBeCloseTo(5.2, 9);
+    expect(s.jobsMeanMs).toBeCloseTo(1.2, 9);
+    expect(s.jobsMaxMs).toBe(6);
+    expect(s.jobFrames).toBe(2);
+    expect(s.renderMeanMs).toBeCloseTo(4, 9);
+  });
+
   it('leaves stalls over half a second out of the fps but counts them', () => {
     const s = frameStats([frame(10), frame(2000, 30), frame(10), frame(700)])!;
     expect(s.frames).toBe(4);
@@ -184,6 +199,26 @@ describe('formatPerfReport', () => {
     expect(text).toContain('Fotogramas lentos: 0 de más de 50 ms · 0 de más de 100 ms');
     expect(text).not.toContain('por software');
     expect(text).not.toContain('Paisaje:');
+  });
+
+  it('gives the CPU split, the work left and the long tasks, to compare two reports', () => {
+    const text = formatPerfReport({
+      ...input('ANGLE (Intel, Intel(R) UHD Graphics 620, D3D11)'),
+      longTasks: { count: 3, longestMs: 84 },
+      pendingJobs: 0,
+    });
+    expect(text).toContain('Versión 0.9.0');
+    expect(text).toContain('  · dibujo y escena: media 4,0 ms');
+    expect(text).toContain(
+      '  · trabajo del paisaje: media 0,0 ms · p95 0,0 ms · máximo 0,0 ms, en 0 de 100 fotogramas',
+    );
+    expect(text).toContain('Trabajo del paisaje pendiente al terminar: ninguno');
+    expect(text).toContain(
+      'Tareas largas del hilo principal (más de 50 ms): 3 (la más larga, 84 ms)',
+    );
+    const other = formatPerfReport({ ...input('x'), longTasks: null, pendingJobs: 5 });
+    expect(other).toContain('Trabajo del paisaje pendiente al terminar: 5');
+    expect(other).not.toContain('Tareas largas');
   });
 
   it('says what a route of your own had, never its name', () => {

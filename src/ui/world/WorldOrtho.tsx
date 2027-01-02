@@ -22,7 +22,10 @@ import type { Route } from '../../domain/route/route';
 import { type WorldPath, pointAt } from '../../domain/world/path';
 import { blocksNear, orthoBlockMesh } from '../../domain/world/orthoBlock';
 import type { RealGrid, RealHeights } from '../../domain/world/realTerrain';
-import { ORTHO_PAD_PX, loadOrthoBlock } from '../../tiles/ortho';
+import { ORTHO_PAD_PX } from '../../tiles/ortho';
+import { loadOrthoPicture, releaseOrthoWorker, retainOrthoWorker } from '../../tiles/orthoClient';
+import { newJobBudget, takeJob } from '../../domain/world/frameBudget';
+import { lastFrameCpuMs, reportPending } from './frameClock';
 import type { RiderMotion } from './WorldRider';
 import { type FineMask, maskMaterial } from './fineMask';
 import { timed } from './timed';
@@ -93,10 +96,25 @@ export default function WorldOrtho({
   const lastCheck = useRef(-Infinity);
   /** Pictures loaded and waiting for their turn to be put on the ground. */
   const ready = useRef<{ key: string; block: OrthoBlock; picture: ImageBitmap | null }[]>([]);
+  /** How to call off each block still loading (T26, 2). */
+  const cancels = useRef(new Map<string, () => void>());
+  const budget = useRef(newJobBudget(0));
+
+  // The worker that makes the pictures lives while this view does (T26, 2).
+  useEffect(() => {
+    retainOrthoWorker();
+    return () => {
+      releaseOrthoWorker();
+      reportPending('ortho', 0);
+    };
+  }, []);
 
   useEffect(() => {
     const map = live.current;
+    const calls = cancels.current;
     return () => {
+      for (const cancel of calls.values()) cancel();
+      calls.clear();
       for (const [k, v] of map) {
         textures.delete(k);
         if (v !== 'loading') free(v);
@@ -111,7 +129,12 @@ export default function WorldOrtho({
   useFrame(() => {
     // One loaded picture a frame: its mesh, and its upload to the graphics card now,
     // measured, instead of unseen inside the render.
-    for (let n = 0; n < ADD_PER_FRAME && ready.current.length; n++) {
+    const loadingNow = [...live.current.values()].filter((v) => v === 'loading').length;
+    reportPending('ortho', loadingNow);
+    // Not after a heavy frame (T26, 2), but never held back for long (see takeJob).
+    const mayWork =
+      ready.current.length > 0 && takeJob(budget.current, lastFrameCpuMs(), performance.now());
+    for (let n = 0; mayWork && n < ADD_PER_FRAME && ready.current.length; n++) {
       const r = ready.current.shift();
       if (!r) break;
       if (live.current.get(r.key) !== 'loading') {
@@ -165,7 +188,11 @@ export default function WorldOrtho({
       if (v !== 'loading') {
         group.current?.remove(v);
         free(v);
+      } else {
+        // Left behind while it loads: the worker skips the rest of it (T26, 2).
+        cancels.current.get(k)?.();
       }
+      cancels.current.delete(k);
       live.current.delete(k);
     }
     // «Medir rendimiento» (T26): blocks drawn now, not those still loading.
@@ -181,11 +208,18 @@ export default function WorldOrtho({
       if (live.current.has(k)) continue;
       live.current.set(k, 'loading');
       loading++;
-      void loadOrthoBlock(b).then((canvas) => {
+      // Made in a worker (T26, 2) and handed over as a bitmap: no copy, and the fastest
+      // kind of picture to upload.
+      const request = loadOrthoPicture(b);
+      cancels.current.set(k, request.cancel);
+      void request.picture.then((picture) => {
+        cancels.current.delete(k);
         // Dropped (rider moved on, or the view closed) while it loaded.
-        if (live.current.get(k) !== 'loading') return;
-        // Handed over as a bitmap: no copy, and the fastest kind of picture to upload.
-        ready.current.push({ key: k, block: b, picture: canvas?.transferToImageBitmap() ?? null });
+        if (live.current.get(k) !== 'loading') {
+          picture?.close();
+          return;
+        }
+        ready.current.push({ key: k, block: b, picture });
       });
     }
   });

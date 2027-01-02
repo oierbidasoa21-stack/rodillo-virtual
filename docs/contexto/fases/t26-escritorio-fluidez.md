@@ -94,3 +94,38 @@ Lo que apunta para el punto 2:
 - Casi **1,9 millones de triángulos** por fotograma en «Alta» en el mundo inventado, pasadas de sombra incluidas.
 - «Media» quita el 31 % de los triángulos, pero tiene **los mismos draw calls** que «Alta».
 - La CPU por fotograma es baja en el mundo inventado: ahí el trabajo está en la gráfica. Con paisaje real no es así (ver 1b).
+
+## Punto 2, segunda parte: la CPU con paisaje real (2027-01-02)
+
+**Qué pesa.** La CPU del informe va desde el primer `useFrame` hasta el final del render. En el paseo de Hendaya, en Alta, son unos 2,4 ms de dibujo y escena más un trabajo del paisaje en cada fotograma mientras hay cola:
+
+- `fine-build`, hasta 4,4 ms;
+- `fine-reblend`, hasta 4;
+- `fine-finish`, hasta 3,6;
+- `ortho-upload`, hasta 2,9.
+
+Aparte, fuera de ese número, se componía la ortofoto en el hilo principal entre fotogramas (`rv:ortho-tile`, hasta 10 ms por tesela de frontera), con varias teselas a veces en la misma tarea.
+
+**Hecho:**
+
+- **Worker para la ortofoto** (`tiles/orthoWorker.ts`, `tiles/orthoClient.ts`). El bitmap vuelve transferido y el worker vive mientras está abierta la vista 3D.
+  - Sin Worker u OffscreenCanvas, o si el worker falla, se compone en el hilo principal.
+  - Si el worker tarda más de 4 s con un bloque, ese bloque también se compone en el hilo principal y la respuesta tardía se cierra, así que nunca queda un hueco.
+  - Los bloques que quedan atrás se cancelan: el worker salta sus teselas.
+  - Los canvas usan `willReadFrequently`, porque las teselas de frontera se leen píxel a píxel.
+- **Presupuesto del trabajo del paisaje** (`domain/world/frameBudget.ts`). Se mira la CPU del fotograma anterior, no el intervalo: si pasó de 12 ms, se espera, pero nunca más de 4 fotogramas ni 250 ms. Lo usan el suelo fino y la subida de la ortofoto. `FrameClock` marca el principio del fotograma y el final del render.
+- **Informe de «Medir rendimiento»:**
+  - la CPU separada en dibujo y escena y trabajo del paisaje, con en cuántos fotogramas hubo trabajo;
+  - el trabajo pendiente al terminar;
+  - las tareas largas del hilo principal (más de 50 ms);
+  - la versión, que ya salía.
+- **Tests:** la regla del presupuesto (no se para a 30 fps, nunca espera más de 4 fotogramas ni 250 ms), el cliente del worker (a tiempo, demasiado lento, cancelado, al cerrar y sin workers) y el desglose del informe.
+
+**Lo que no se puede demostrar en la nube.** SwiftShader ocupa los 4 núcleos dibujando a 2-3 fps, y el worker se queda sin CPU: con la vista 3D parada, un bloque de 14 teselas tarda unos 45 ms, pero durante la medición tarda de 6 a 14 s. Por eso, en la nube:
+
+- llegan menos bloques de ortofoto (de 6 a 7 con el plan B de los 4 s, frente a 16 en `main`);
+- las cifras antes/después no comparan el mismo paisaje;
+- cada fotograma lleva trabajo del paisaje, porque a 2 fps ninguno pasa de 12 ms de CPU;
+- las tareas largas son los propios fotogramas de SwiftShader (unos 450 ms).
+
+La prueba de verdad son dos informes del usuario en su Chrome, con su ruta con paisaje real y en Alta: uno antes y otro después. Se los pide el coordinador.

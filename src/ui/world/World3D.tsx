@@ -24,6 +24,7 @@ import type { GoogleCredit } from './WorldGoogle';
 import { useGeoid } from './useGeoid';
 import { geoidHeightM } from '../../domain/world/geoid';
 import { googleAnchor, googlePath, routeCentre } from '../../domain/world/googleFrame';
+import FrameClock from './FrameClock';
 import PerfProbe, { type PerfProbeHandle } from './PerfProbe';
 import WorldLive from './WorldLive';
 import WorldBuildings from './WorldBuildings';
@@ -281,6 +282,7 @@ export default function World3D({
         camera={{ fov: 58, near: 0.5, far: farM }}
         aria-label={`Vista 3D de ${route.name}`}
       >
+        <FrameClock />
         {probeRef && <PerfProbe handleRef={probeRef} />}
         {(autoQuality || showFps) && <FrameRate onSecond={onSecond} />}
         <WorldLive shadows={created.shadows && preset.shadows} farM={farM} />

@@ -437,3 +437,10 @@ Cada decisión con su fecha, quién la tomó (**usuario** o **técnica**, propue
 - **Técnica · La cámara se suaviza respecto al ciclista**: en coordenadas del mundo se quedaba atrás lo que se avanza en 0,4 s (3 m a 30 km/h). La cercana (4,8 m detrás, 2,3 m de alto) es la de entrada y la lejana, la de antes, se elige en Ajustes.
 - **Técnica · Vistas fijas solo en `vite build --mode capture`** (`ui/world/capture.ts`): para capturar de lado, de tres cuartos, de cerca y en fases de pedalada sin añadir nada al build normal.
 - **Coordinador · Aprobación por capturas dentro de la app y con el ciclista vestido**; el render desnudo de `feat/t28-preview` no entra en `main`.
+
+## 2027-01-02 — T26 · Punto 2, segunda parte (CPU con paisaje real)
+
+- **Técnica · La ortofoto se compone en un worker**, con el hilo principal como plan B (si no hay Worker u OffscreenCanvas, si falla o si tarda más de 4 s con un bloque), para que no queden huecos. Componer en el hilo principal metía tareas de hasta 10 ms por tesela entre fotogramas.
+- **Coordinador · Presupuesto por la CPU del fotograma, no por el intervalo**: con el intervalo, un portátil a 30 o 60 fps siempre pasaría de 12 ms y el paisaje no llegaría nunca. La espera tiene tope (4 fotogramas o 250 ms), así que siempre avanza.
+- **Coordinador · El informe separa el dibujo del trabajo del paisaje**, y cuenta las tareas largas y el trabajo pendiente, para poder comparar dos informes del usuario.
+- **Técnica · La mejora no se da por demostrada desde la nube**: con SwiftShader el worker se queda sin CPU y llegan menos bloques. Lo decide la medición en el portátil del usuario.

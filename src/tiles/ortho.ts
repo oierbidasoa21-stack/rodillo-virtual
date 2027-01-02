@@ -14,11 +14,20 @@ import { cachedTile } from './cache';
 /** Transparent border around a block's picture, in pixels. */
 export const ORTHO_PAD_PX = 1;
 
-export async function loadOrthoBlock(block: OrthoBlock): Promise<OffscreenCanvas | null> {
+/**
+ * `stopped` is asked before each tile: when it says yes (the block was left behind), the
+ * rest of the work is skipped and null comes back.
+ */
+export async function loadOrthoBlock(
+  block: OrthoBlock,
+  stopped: () => boolean = () => false,
+): Promise<OffscreenCanvas | null> {
   if (typeof caches === 'undefined') return null;
   const side = ORTHO.blockTiles * TILE_SIZE + 2 * ORTHO_PAD_PX;
   const canvas = new OffscreenCanvas(side, side);
-  const ctx = canvas.getContext('2d');
+  // A canvas in memory, not on the graphics card (T26, 2): the border tiles are read back
+  // and written pixel by pixel, which on a GPU canvas means slow round trips.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
   let drawn = 0;
   await Promise.all(
@@ -32,6 +41,10 @@ export async function loadOrthoBlock(block: OrthoBlock): Promise<OffscreenCanvas
             return blob ? createImageBitmap(blob) : null;
           }),
         );
+        if (stopped()) {
+          for (const b of bitmaps) b?.close();
+          return;
+        }
         const composeStart = performance.now();
         const [first, second] = bitmaps;
         if (t.sources.length === 2 && first && second) {
@@ -58,13 +71,13 @@ export async function loadOrthoBlock(block: OrthoBlock): Promise<OffscreenCanvas
       }
     }),
   );
-  return drawn ? canvas : null;
+  return drawn && !stopped() ? canvas : null;
 }
 
 /** RGBA pixels of a tile image. */
 function pixels(bitmap: ImageBitmap): Uint8ClampedArray | null {
   const c = new OffscreenCanvas(TILE_SIZE, TILE_SIZE);
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
   ctx.drawImage(bitmap, 0, 0, TILE_SIZE, TILE_SIZE);
   return ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE).data;
