@@ -9,6 +9,7 @@ import { WHEEL_CIRCUMFERENCE_RANGE_MM } from '../../domain/zones/athleteConfig';
 import type { ThemePreference } from '../../storage/settings';
 import { defaultSettings } from '../../storage/settings';
 import { useSettingsStore } from '../../store/settingsStore';
+import { useRoutesStore } from '../../store/routesStore';
 import { useUiStore } from '../../store/uiStore';
 import { builtinRoutes } from '../../domain/route/examples';
 import { hasWebGL } from '../world/webgl';
@@ -41,6 +42,15 @@ export default function SettingsView() {
     return routes.find((r) => r.id === 'ej-puerto') ?? routes[0]!;
   }, []);
   const [webgl] = useState(hasWebGL);
+  // Or one of your routes with real landscape, where the stutter is (T26).
+  const imported = useRoutesStore((s) => s.imported);
+  const landscapes = useRoutesStore((s) => s.landscapes);
+  const withLandscape = useMemo(
+    () => imported.filter((r) => landscapes[r.id]),
+    [imported, landscapes],
+  );
+  const [benchmarkId, setBenchmarkId] = useState<string>(benchmarkRoute.id);
+  const chosenBenchmark = withLandscape.find((r) => r.id === benchmarkId) ?? benchmarkRoute;
   const persistence = useUiStore((s) => s.storagePersistence);
   const { athlete } = settings;
 
@@ -194,13 +204,29 @@ export default function SettingsView() {
             type="button"
             className="btn"
             disabled={!webgl}
-            onClick={() => startBenchmark(benchmarkRoute)}
+            onClick={() => startBenchmark(chosenBenchmark)}
           >
             Medir rendimiento
           </button>
+          {withLandscape.length > 0 && (
+            <select
+              aria-label="Ruta de la medición"
+              value={chosenBenchmark.id}
+              onChange={(e) => setBenchmarkId(e.target.value)}
+            >
+              <option value={benchmarkRoute.id}>{benchmarkRoute.name} (inventada)</option>
+              <optgroup label="Tus rutas con paisaje real">
+                {withLandscape.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          )}
           <span className="note">
             {webgl
-              ? `Recorre ${benchmarkRoute.name} (inventada) durante unos 30 s con la calidad elegida y da un informe para copiar: la gráfica que usa el navegador, los fps y el trabajo de cada fotograma.`
+              ? `Recorre ${benchmarkRoute.name} (inventada)${withLandscape.length ? ' o una de tus rutas con paisaje real' : ''} durante unos 30 s con la calidad elegida y da un informe para copiar: la gráfica que usa el navegador, los fps y el trabajo de cada fotograma. El informe no lleva el nombre ni el sitio de tus rutas.`
               : 'Este navegador no puede dibujar el 3D (WebGL).'}
           </span>
         </div>

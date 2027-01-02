@@ -6,6 +6,8 @@ import {
   formatPerfReport,
   frameStats,
   isSoftwareRenderer,
+  landscapeText,
+  textureBytes,
 } from './perfReport';
 
 const frame = (intervalMs: number, cpuMs = 4, calls = 80, triangles = 100_000): FrameSample => ({
@@ -49,12 +51,39 @@ describe('frameStats', () => {
     expect(s.trianglesMax).toBe(5000);
   });
 
-  it('leaves out pauses over half a second and empty runs', () => {
-    const s = frameStats([frame(10), frame(2000), frame(10)])!;
-    expect(s.frames).toBe(2);
+  it('leaves stalls over half a second out of the fps but counts them', () => {
+    const s = frameStats([frame(10), frame(2000, 30), frame(10), frame(700)])!;
+    expect(s.frames).toBe(4);
     expect(s.fpsMean).toBeCloseTo(100, 6);
+    // The stall's CPU spike counts: (4 + 30 + 4 + 4) / 4.
+    expect(s.cpuMeanMs).toBeCloseTo(10.5, 9);
+    expect(s.cpuMaxMs).toBe(30);
+    expect(s.stalls).toBe(2);
+    expect(s.longestStallMs).toBe(2000);
+    expect(s.over50).toBe(2);
+    expect(s.over100).toBe(2);
+  });
+
+  it('tells a hidden tab from a stall, and leaves it out of everything', () => {
+    const s = frameStats([frame(10), { ...frame(3000), hidden: true }, frame(60), frame(120)])!;
+    expect(s.stalls).toBe(0);
+    expect(s.hiddenPauses).toBe(1);
+    expect(s.frames).toBe(3);
+    expect(s.fpsMean).toBeCloseTo(3000 / 190, 6);
+    // 60 and 120 ms are over 50; only 120 is over 100.
+    expect(s.over50).toBe(2);
+    expect(s.over100).toBe(1);
+  });
+
+  it('works out the fps from the stalls when every frame was one', () => {
+    const s = frameStats([frame(600), frame(900)])!;
+    expect(s.stalls).toBe(2);
+    expect(s.fpsMean).toBeCloseTo(2000 / 1500, 6);
+  });
+
+  it('returns nothing without frames in view', () => {
     expect(frameStats([])).toBeNull();
-    expect(frameStats([frame(900)])).toBeNull();
+    expect(frameStats([{ ...frame(900), hidden: true }])).toBeNull();
   });
 });
 
@@ -75,6 +104,25 @@ describe('isSoftwareRenderer', () => {
         'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)',
       ),
     ).toBe(false);
+  });
+});
+
+describe('landscapeText', () => {
+  it('leaves out what the landscape does not have', () => {
+    expect(landscapeText({ buildings: 2, trees: null, orthoBlocks: null, fineBlocks: 3 })).toBe(
+      '2 edificios · 3 bloques de suelo fino',
+    );
+    expect(
+      landscapeText({ buildings: null, trees: null, orthoBlocks: null, fineBlocks: null }),
+    ).toBe('relieve y foto, sin más');
+  });
+});
+
+describe('textureBytes', () => {
+  it('counts 4 bytes a pixel, 16 for float, and a third more with mipmaps', () => {
+    expect(textureBytes(1024, 1024)).toBe(4 * 1024 * 1024);
+    expect(textureBytes(1024, 1024, { mipmaps: true })).toBe(Math.round((16 * 1024 * 1024) / 3));
+    expect(textureBytes(256, 256, { float: true })).toBe(16 * 256 * 256);
   });
 });
 
@@ -108,7 +156,8 @@ describe('formatPerfReport', () => {
     vendor: 'Google Inc. (Intel)',
     webgl2: true,
     maxTextureSize: 16384,
-    routeName: 'Puerto de la Sierra Imaginaria',
+    routeLabel: 'Puerto de la Sierra Imaginaria (inventada)',
+    landscape: null,
     seconds: 30,
     qualityLabel: 'Alta',
     canvasPx: { width: 1216, height: 560 },
@@ -116,6 +165,7 @@ describe('formatPerfReport', () => {
     screenDpr: 1.25,
     stats: frameStats(Array.from({ length: 100 }, () => frame(16)))!,
     memory: { geometries: 40, textures: 12, programs: 9 },
+    textureBytes: 48 * 1024 * 1024,
     jsHeapBytes: 120 * 1024 * 1024,
   });
 
@@ -129,7 +179,24 @@ describe('formatPerfReport', () => {
     expect(text).toContain('Draw calls: media 80');
     expect(text).toContain('40 geometrías, 12 texturas, 9 programas');
     expect(text).toContain('Memoria de JavaScript: 120 MB');
+    expect(text).toContain('Texturas en la gráfica (estimado): 48 MB');
+    expect(text).toContain('Paradas de más de 0,5 s: ninguna');
+    expect(text).toContain('Fotogramas lentos: 0 de más de 50 ms · 0 de más de 100 ms');
     expect(text).not.toContain('por software');
+    expect(text).not.toContain('Paisaje:');
+  });
+
+  it('says what a route of your own had, never its name', () => {
+    const text = formatPerfReport({
+      ...input('ANGLE (Intel, Intel(R) UHD Graphics 620, D3D11)'),
+      routeLabel: 'ruta propia con paisaje real',
+      landscape: { buildings: 1234, trees: 5000, orthoBlocks: 14, fineBlocks: null },
+      stats: frameStats([frame(16), frame(16), frame(1800), { ...frame(4000), hidden: true }])!,
+    });
+    expect(text).toContain('Prueba: ruta propia con paisaje real, 30 s');
+    expect(text).toContain('Paisaje: 1234 edificios · 5000 árboles · 14 bloques de ortofoto');
+    expect(text).toContain('Paradas de más de 0,5 s: 1 (la más larga, 1,8 s)');
+    expect(text).toContain('Pestaña oculta 1 veces durante la prueba');
   });
 
   it('says clearly when the 3D runs by software, and how to fix it', () => {

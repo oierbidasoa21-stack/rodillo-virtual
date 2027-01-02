@@ -12,6 +12,7 @@ import {
 import { ROAD_HALF_WIDTH_M } from '../../domain/world/road';
 import { type RoadIndex, roadNear } from '../../domain/world/terrain';
 import { facadeTexture } from './facadeTextures';
+import { clearLoad, reportLoad } from './perfLoad';
 import { toGeometry } from './geometry';
 
 /**
@@ -59,6 +60,11 @@ export default function WorldBuildings({
     return g;
   }, [mesh]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  // «Medir rendimiento» (T26): how many buildings are drawn.
+  useEffect(() => {
+    reportLoad('buildings', mesh.stats.drawn);
+    return () => clearLoad('buildings');
+  }, [mesh]);
   // Roofs plain; each façade pattern with its texture (phase 12), tinted by the
   // building's colour. Without textures (low quality), plain colours.
   const gl = useThree((s) => s.gl);

@@ -29,6 +29,7 @@ import { type FineMask, setFineMask } from './fineMask';
 import { paintBySlope } from './landColor';
 import { timed } from './timed';
 import type { MosaicTexture } from './useMosaicTexture';
+import { clearLoad, reportLoad } from './perfLoad';
 
 /** How often the blocks around the rider are checked, in ms. */
 const CHECK_MS = 700;
@@ -110,6 +111,7 @@ export default function WorldFineGround({
       pending.current = null;
       reblendDue.current = false;
       setFineMask(mask, []);
+      clearLoad('fineBlocks');
     };
   }, [blocks, height, photo, cells, mask]);
 
@@ -136,6 +138,7 @@ export default function WorldFineGround({
         );
         if (changed) reblend(live.current);
         for (const b of live.current.values()) syncOverlays(b, textures);
+        reportLoad('fineBlocks', live.current.size);
       });
     }
     // One piece of work a frame: finish a complete block, or re-ease edges, or work out
