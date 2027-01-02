@@ -7,22 +7,24 @@
  * (left behind): its remaining tiles are skipped.
  */
 import type { OrthoBlock } from '../domain/geo/ortho';
-import { loadOrthoBlock } from './ortho';
+import { loadOrthoBlock, orthoBitmap } from './ortho';
 
-type Request = { id: number; block: OrthoBlock } | { cancel: number };
+type Request = { id: number; block: OrthoBlock; maxPx: number } | { cancel: number };
 
 const cancelled = new Set<number>();
 
 self.onmessage = async (e: MessageEvent<Request>) => {
+  // Only the page that started this worker can talk to it; anything else is ignored.
+  if (e.origin && e.origin !== self.location.origin) return;
   if ('cancel' in e.data) {
     cancelled.add(e.data.cancel);
     return;
   }
-  const { id, block } = e.data;
+  const { id, block, maxPx } = e.data;
   let bitmap: ImageBitmap | null;
   try {
     const canvas = await loadOrthoBlock(block, () => cancelled.has(id));
-    bitmap = canvas?.transferToImageBitmap() ?? null;
+    bitmap = canvas ? await orthoBitmap(canvas, maxPx) : null;
   } catch {
     bitmap = null;
   }
