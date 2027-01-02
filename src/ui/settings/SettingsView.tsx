@@ -17,6 +17,7 @@ import ConfirmButton from '../ConfirmButton';
 import NumberInput from '../NumberInput';
 import AthleteFile from './AthleteFile';
 import BackupPanel from './BackupPanel';
+import GoogleSettings from './GoogleSettings';
 import TrainerSettings from './TrainerSettings';
 import AccountCard from './AccountCard';
 import ZoneSuggestionCard from './ZoneSuggestionCard';
@@ -231,6 +232,11 @@ export default function SettingsView() {
           </span>
         </div>
       </div>
+
+      <div className="sectionhead">
+        <h2>Paisaje de Google</h2>
+      </div>
+      <GoogleSettings />
 
       <div className="sectionhead">
         <h2>Rodillo y potencia</h2>

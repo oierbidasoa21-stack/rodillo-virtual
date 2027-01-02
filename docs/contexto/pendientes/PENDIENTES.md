@@ -516,6 +516,8 @@ Inconvenientes frente a las 3D Tiles de Google: los edificios no llevan la foto 
 
 ### T27 · Paisaje de Google (Photorealistic 3D Tiles) a través de Cesium ion
 
+**Estado (2027-01-02):** prototipo hecho y probado con teselas inventadas (ver `fases/t27-paisaje-google.md`). Falta que el usuario lo pruebe con su token en su Chrome y en su ruta.
+
 **Pedida el 2027-01-01**: el usuario quiere el paisaje de Google Earth porque es lo que se ve «real de verdad». Cambia la decisión del 2026-12-03 (T15), que se tomó sin conocer esta vía.
 
 **Por qué ahora sí.** Google sigue sin dar las 3D Tiles a proyectos propios con facturación en el EEE (error 403). Pero Cesium las ofrece con su propia integración, sin proyecto de Google, y su página dice que «are available through eligible Cesium ion subscriptions, including for customers in Europe» ([preguntas frecuentes](https://cesium.com/learn/google-photorealistic-3d-tiles-with-cesium-ion-faq/)). El plan [Community](https://cesium.com/platform/cesium-ion/pricing/) cuesta 0 $, es para proyectos personales e incluye 1.000 aperturas al mes; una apertura vale hasta 3 horas de paisaje.

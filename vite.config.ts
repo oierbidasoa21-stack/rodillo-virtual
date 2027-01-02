@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { cloudConfig, withConnectOrigin } from './src/cloud/config';
+import { workboxOptions } from './src/ui/pwa/workboxOptions';
 
 // GitHub Pages serves the site under /<repo>/; the Docker image serves it at the root
 // (BASE_PATH=/). Always with a trailing slash.
@@ -51,12 +52,37 @@ function cspMeta(supabaseOrigin: string | null): Plugin {
   };
 }
 
+/**
+ * The Draco decoder that Google's tiles need (T27), served at <base>draco/ from three's
+ * copy: the plain JavaScript build, so the CSP needs no WebAssembly. Not precached by
+ * the service worker: only the Google landscape mode loads it.
+ */
+function dracoDecoder(): Plugin {
+  const file = 'draco_decoder.js';
+  const source = () =>
+    readFileSync(new URL(`./node_modules/three/examples/jsm/libs/draco/${file}`, import.meta.url));
+  return {
+    name: 'draco-decoder',
+    configureServer(server) {
+      server.middlewares.use(`${BASE}draco/${file}`, (_req, res) => {
+        res.setHeader('Content-Type', 'text/javascript');
+        res.end(source());
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: `draco/${file}`, source: source() });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const cloud = cloudConfig(loadEnv(mode, process.cwd(), 'VITE_'));
   return {
     base: BASE,
     // The app's version, for the performance report (T26).
     define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+    // Binary data (the geoid grid of T27) can be imported as an asset, in the tests.
+    assetsInclude: ['**/*.bin'],
     build: {
       // The 3D view (Three.js, ~1 MB) is its own lazy chunk, loaded only when opened.
       // Each section is one too (src/ui/sections.ts).
@@ -78,6 +104,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       cspMeta(cloud?.origin ?? null),
+      dracoDecoder(),
       VitePWA({
         // Never reload on its own: the app shows a prompt, deferred while a session runs.
         registerType: 'prompt',
@@ -107,19 +134,7 @@ export default defineConfig(({ mode }) => {
             { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           ],
         },
-        workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
-          // Only latin and latin-ext glyphs are needed for Spanish.
-          // Without a Supabase project, its library is never used: not precached either.
-          globIgnores: [
-            '**/*-cyrillic-*',
-            '**/*-greek-*',
-            '**/*-vietnamese-*',
-            ...(cloud ? [] : ['**/supabase-*.js']),
-          ],
-          navigateFallback: 'index.html',
-          cleanupOutdatedCaches: true,
-        },
+        workbox: workboxOptions(!!cloud),
         // A service worker in dev would serve stale code while editing.
         devOptions: { enabled: false },
       }),

@@ -3,6 +3,7 @@ import conf from '../../docker/security-headers.conf?raw';
 import { BUILDING_ORIGINS } from '../domain/buildings/official';
 import { OVERPASS_URL } from '../domain/osm/query';
 import { BROUTER_URL } from '../domain/route/routing';
+import { GOOGLE_ORIGINS } from './google';
 import { ORTHO_SOURCES, RELIEF_SOURCES, TILE_SOURCES } from './sources';
 
 const policy = /Content-Security-Policy "([^"]+)"/.exec(conf)?.[1] ?? '';
@@ -14,7 +15,7 @@ const directive = (name: string) =>
     ?.slice(1) ?? [];
 
 describe('CSP and external servers', () => {
-  it('lets the app talk to its own origin, the tile servers, BRouter, Overpass and the building services, nobody else', () => {
+  it('lets the app talk to its own origin, the tile servers, BRouter, Overpass, the building services and Cesium ion with Google (T27), nobody else', () => {
     const origins = [
       ...new Set(
         [
@@ -26,7 +27,7 @@ describe('CSP and external servers', () => {
     ];
     const routing = new URL(BROUTER_URL).origin;
     const osm = new URL(OVERPASS_URL).origin;
-    const all = new Set([...origins, routing, osm, ...BUILDING_ORIGINS]);
+    const all = new Set([...origins, routing, osm, ...BUILDING_ORIGINS, ...GOOGLE_ORIGINS]);
     expect(directive('connect-src').sort()).toEqual(["'self'", ...all].sort());
   });
 
@@ -34,5 +35,10 @@ describe('CSP and external servers', () => {
     expect(directive('img-src')).toEqual(["'self'", 'data:', 'blob:']);
     expect(directive('script-src')).toEqual(["'self'"]);
     expect(directive('default-src')).toEqual(["'self'"]);
+  });
+
+  it("lets workers start from blobs, as the Draco decoder of Google's tiles does (T27), and nothing more", () => {
+    // The decoder is the plain JavaScript build: no WebAssembly, so script-src stays closed.
+    expect(directive('worker-src')).toEqual(["'self'", 'blob:']);
   });
 });

@@ -514,3 +514,26 @@
   margin-top: var(--sp-3);
   align-items: center;
 }
+
+/* The Google landscape (T27): its credits, always in view, and the road height. */
+.world-attribution-google {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+}
+.google-maps-mark {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.credit-logo {
+  height: 16px;
+  width: auto;
+  vertical-align: middle;
+}
+.google-height {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0;
+}

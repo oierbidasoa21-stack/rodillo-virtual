@@ -148,8 +148,14 @@ export default function WorldRider({
   ghost = false,
   label,
   segments = 10,
+  cameraLiftM = 0,
 }: {
   path: WorldPath;
+  /**
+   * Metres the chase camera goes higher (T27): Google's landscape is made from aerial
+   * photos and looks melted from road level.
+   */
+  cameraLiftM?: number;
   motion: RefObject<RiderMotion>;
   /** Sides of each round tube of the bike: the graphics quality. */
   segments?: number;
@@ -335,6 +341,8 @@ export default function WorldRider({
     if (ghost) return;
     // Chase camera, eased so corners and hills feel smooth.
     const cam = chaseCamera(path, s.d);
+    cam.position.y += cameraLiftM;
+    cam.target.y += cameraLiftM * 0.3;
     tmp.look.set(cam.target.x, cam.target.y, cam.target.z);
     if (!s.ready) {
       camPos.current.set(cam.position.x, cam.position.y, cam.position.z);

@@ -28,6 +28,12 @@ export interface AppSettings {
   /** Frames per second in a corner of the 3D view (T24). Off by default. */
   showFps: boolean;
   /**
+   * The Google landscape in the 3D view (T27, a trial through Cesium ion). Off by
+   * default. The token that it needs is not here: it stays in the browser only
+   * (storage/googleLocal.ts), out of the backup and the sync.
+   */
+  googleTiles: boolean;
+  /**
    * The first-time guide in Inicio (T25) was finished or skipped. False only on a new
    * install: settings saved before it existed read as done, so it never shows to someone
    * who already uses the app.
@@ -70,6 +76,7 @@ export function defaultSettings(): AppSettings {
     graphicsQuality: 'high',
     autoQuality: true,
     showFps: false,
+    googleTiles: false,
     onboardingDone: false,
     downloadOnSave: true,
     handledZoneSuggestion: null,
@@ -125,6 +132,8 @@ export function normalizeSettings(stored: Partial<AppSettings> | undefined): App
     autoQuality:
       typeof stored.autoQuality === 'boolean' ? stored.autoQuality : defaults.autoQuality,
     showFps: typeof stored.showFps === 'boolean' ? stored.showFps : defaults.showFps,
+    googleTiles:
+      typeof stored.googleTiles === 'boolean' ? stored.googleTiles : defaults.googleTiles,
     // Stored settings mean the app was used before: no guide unless it said so.
     onboardingDone: typeof stored.onboardingDone === 'boolean' ? stored.onboardingDone : true,
     downloadOnSave:
