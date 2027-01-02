@@ -538,6 +538,8 @@ Es una **prueba**: en la vista 3D, en vez del paisaje de la app, el de **Google 
 
 1. Crea una cuenta gratuita en Cesium ion (plan Community, para uso personal).
 2. En Cesium ion, añade a tus recursos «Google Photorealistic 3D Tiles» y crea un **token** solo de lectura (`assets:read`) para ese recurso; si puedes, limítalo a la dirección de esta web.
+   - Limitarlo a una dirección funciona en la **web publicada** (GitHub Pages), porque el navegador dice a Cesium desde qué web se pide (la cabecera `Referer`).
+   - En la **imagen Docker** (`localhost:8080`) no: la app manda `Referrer-Policy: no-referrer` para no contar a nadie qué página tienes abierta, así que un token limitado por dirección fallaría. Ahí usa un token sin esa limitación, o la web publicada.
 3. Pega el token en **Token de Cesium ion** y pulsa **Guardar**. Se guarda **solo en este navegador**: no va en la copia de seguridad, ni a Supabase, ni en el informe de rendimiento. **Borrar** lo quita.
 4. Marca **Paisaje de Google**.
 
@@ -558,7 +560,7 @@ Es una **prueba**: en la vista 3D, en vez del paisaje de la app, el de **Google 
 - Ajustes muestra las que lleva **este navegador** este mes. La cifra buena es la del panel de tu cuenta de Cesium ion.
 - Al 80 % avisa. Al 95 % deja de abrirlo hasta el mes siguiente y se ve el paisaje de la app: pasarse podría costar dinero.
 
-**Si falla** (token mal puesto, sin conexión, cupo), sale un aviso y se ve el paisaje de la app, sin volver a intentarlo en esa salida.
+**Si falla**, sale un aviso que dice qué pasa, sin direcciones ni claves: token rechazado, recurso no añadido a tu cuenta, límite de peticiones, sin conexión o el código que devolvió el servidor. Se ve el paisaje de la app y no se vuelve a intentar en esa salida.
 
 Las teselas **no se guardan ni funcionan sin conexión**, porque las condiciones de Google lo prohíben. Con el modo activado, Cesium y Google reciben qué zona estás mirando, como cualquier mapa en la web.
 
