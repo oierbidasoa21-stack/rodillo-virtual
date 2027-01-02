@@ -12,6 +12,7 @@ import { type RoadIndex, VERGE_M, roadNear } from '../../domain/world/terrain';
 import WorldTrees from './WorldTrees';
 import type { RiderMotion } from './WorldRider';
 import { toGeometry } from './geometry';
+import { clearLoad, reportLoad } from './perfLoad';
 
 /** Trees nearer than this to the road are drawn at full density; beyond, they thin out. */
 const DENSE_WITHIN_M = 400;
@@ -74,6 +75,11 @@ export default function WorldOsmNature({
     return m.indices.length ? toGeometry(m, m.colors) : null;
   }, [features, opts]);
   useEffect(() => () => water?.dispose(), [water]);
+  // «Medir rendimiento» (T26): how many trees the mapped woods have.
+  useEffect(() => {
+    reportLoad('trees', trees.length);
+    return () => clearLoad('trees');
+  }, [trees]);
   useEffect(() => () => lines?.dispose(), [lines]);
 
   return (

@@ -113,7 +113,14 @@ export default function RideView({
   const probeRef = useRef<PerfProbeHandle | null>(null);
   const bench = useBenchmark(probeRef, {
     active: benchmark,
-    routeName: route.name,
+    // A route of the user's is personal: the report, which is pasted elsewhere, does not name it.
+    routeLabel:
+      route.source !== 'gpx'
+        ? `${route.name} (inventada)`
+        : landscape
+          ? 'ruta propia con paisaje real'
+          : 'ruta propia',
+    realLandscape: !!landscape,
     qualityLabel: GRAPHICS_QUALITY_LABEL[graphicsQuality],
   });
 

@@ -16,9 +16,12 @@ export interface FrameSample {
   /** Draw calls of the frame (shadow map passes included). */
   calls: number;
   triangles: number;
+  /** The tab was hidden during this interval: not a stall, and it does not count. */
+  hidden?: boolean;
 }
 
 export interface FrameStats {
+  /** Frames drawn with the tab in view, stalls included. */
   frames: number;
   /** Frames per second over the whole run: frames / total time. */
   fpsMean: number;
@@ -36,6 +39,17 @@ export interface FrameStats {
   callsMax: number;
   trianglesMean: number;
   trianglesMax: number;
+  /**
+   * Intervals over half a second with the tab in view: real stalls. They are left out
+   * of the means, so they are counted here, with the longest.
+   */
+  stalls: number;
+  longestStallMs: number;
+  /** Intervals during which the tab was hidden: left out of everything. */
+  hiddenPauses: number;
+  /** Frames (stalls included, hidden pauses not) that took longer than 50 and 100 ms. */
+  over50: number;
+  over100: number;
 }
 
 /** Value at quantile q (0–1) of values already sorted, by nearest rank. */
@@ -45,26 +59,36 @@ function quantileSorted(sorted: number[], q: number): number {
   return sorted[Math.min(sorted.length - 1, Math.max(0, rank))] ?? 0;
 }
 
+/** Longer than this between two frames is a stall, not a slow frame. */
+export const STALL_MS = 500;
+
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 /**
- * Statistics of a run. Intervals over half a second (a hidden tab, the canvas being
- * created) are left out, like in the fps counter, so they do not read as a slow
- * computer. Null without frames.
+ * Statistics of a run. Intervals over half a second are left out of the fps, like in
+ * the fps counter, but counted as stalls (with the longest), so a big hitch still shows;
+ * CPU time, draw calls and triangles count every frame. Intervals with the tab hidden
+ * are left out of everything. Null without frames in view.
  */
 export function frameStats(samples: readonly FrameSample[]): FrameStats | null {
-  const frames = samples.filter((s) => s.intervalMs > 0 && s.intervalMs <= 500);
-  if (frames.length === 0) return null;
-  const intervals = frames.map((s) => s.intervalMs).sort((a, b) => a - b);
-  const cpu = frames.map((s) => s.cpuMs).sort((a, b) => a - b);
+  const inView = samples.filter((s) => !s.hidden && s.intervalMs > 0);
+  if (inView.length === 0) return null;
+  const stalls = inView.filter((s) => s.intervalMs > STALL_MS);
+  // fps without the stalls, so one hitch does not hide how it usually runs; if every
+  // frame was a stall (a very slow computer), from all of them.
+  const smooth = inView.filter((s) => s.intervalMs <= STALL_MS);
+  const paced = smooth.length ? smooth : inView;
+  const intervals = paced.map((s) => s.intervalMs).sort((a, b) => a - b);
   const totalMs = intervals.reduce((a, b) => a + b, 0);
   const worstCount = Math.max(1, Math.floor(intervals.length / 100));
   const worstMeanMs = mean(intervals.slice(intervals.length - worstCount));
-  const calls = frames.map((s) => s.calls);
-  const triangles = frames.map((s) => s.triangles);
+  // Work per frame from every frame drawn: a stall is a frame too, and its CPU counts.
+  const cpu = inView.map((s) => s.cpuMs).sort((a, b) => a - b);
+  const calls = inView.map((s) => s.calls);
+  const triangles = inView.map((s) => s.triangles);
   return {
-    frames: frames.length,
-    fpsMean: (frames.length * 1000) / totalMs,
+    frames: inView.length,
+    fpsMean: (intervals.length * 1000) / totalMs,
     fpsLow1: 1000 / worstMeanMs,
     intervalMedianMs: quantileSorted(intervals, 0.5),
     intervalP95Ms: quantileSorted(intervals, 0.95),
@@ -75,6 +99,11 @@ export function frameStats(samples: readonly FrameSample[]): FrameStats | null {
     callsMax: Math.max(...calls),
     trianglesMean: mean(triangles),
     trianglesMax: Math.max(...triangles),
+    stalls: stalls.length,
+    longestStallMs: stalls.reduce((m, st) => Math.max(m, st.intervalMs), 0),
+    hiddenPauses: samples.filter((st) => st.hidden).length,
+    over50: inView.filter((st) => st.intervalMs > 50).length,
+    over100: inView.filter((st) => st.intervalMs > 100).length,
   };
 }
 
@@ -92,6 +121,14 @@ export function isSoftwareRenderer(renderer: string): boolean {
   return SOFTWARE_RENDERERS.some((re) => re.test(renderer));
 }
 
+/** How much real landscape the run had on screen: peaks during the run. */
+export interface LandscapeLoad {
+  buildings: number | null;
+  trees: number | null;
+  orthoBlocks: number | null;
+  fineBlocks: number | null;
+}
+
 export interface PerfReportInput {
   appVersion: string;
   /** The day of the run, as YYYY-MM-DD. */
@@ -104,7 +141,13 @@ export interface PerfReportInput {
   vendor: string;
   webgl2: boolean;
   maxTextureSize: number;
-  routeName: string;
+  /**
+   * What was ridden, without its name: the invented route's name, or «ruta propia con
+   * paisaje real» (a route of the user's is personal, and the report is pasted elsewhere).
+   */
+  routeLabel: string;
+  /** With real landscape: what it drew, as counts (peak during the run). */
+  landscape: LandscapeLoad | null;
   seconds: number;
   /** The quality level the run used (its label), with the automatic quality off. */
   qualityLabel: string;
@@ -114,6 +157,8 @@ export interface PerfReportInput {
   screenDpr: number;
   stats: FrameStats;
   memory: { geometries: number; textures: number; programs: number };
+  /** Estimated size of the textures and the shadow map on the graphics card, in bytes. */
+  textureBytes: number;
   /** JavaScript heap in use (Chrome only), in bytes. */
   jsHeapBytes: number | null;
 }
@@ -145,7 +190,8 @@ export function formatPerfReport(r: PerfReportInput): string {
       r.webgl2 ? 'WebGL 2' : 'WebGL 1'
     } · textura máxima ${num(r.maxTextureSize)} px`,
     '',
-    `Prueba: ${r.routeName}, ${num(r.seconds)} s, calidad ${r.qualityLabel}, sin calidad automática`,
+    `Prueba: ${r.routeLabel}, ${num(r.seconds)} s, calidad ${r.qualityLabel}, sin calidad automática`,
+    ...(r.landscape ? [`Paisaje: ${landscapeText(r.landscape)}`] : []),
     `Lienzo: ${num(r.canvasPx.width)}×${num(r.canvasPx.height)} px a ${num(r.dpr, 2)}× (pantalla ${num(
       r.screenDpr,
       2,
@@ -153,6 +199,10 @@ export function formatPerfReport(r: PerfReportInput): string {
     '',
     `Imágenes por segundo: media ${num(s.fpsMean)} · 1 % peor ${num(s.fpsLow1)} (${num(s.frames)} fotogramas)`,
     `Tiempo entre fotogramas: mediana ${num(s.intervalMedianMs, 1)} ms · p95 ${num(s.intervalP95Ms, 1)} ms`,
+    `Fotogramas lentos: ${num(s.over50)} de más de 50 ms · ${num(s.over100)} de más de 100 ms`,
+    s.stalls
+      ? `Paradas de más de 0,5 s: ${num(s.stalls)} (la más larga, ${num(s.longestStallMs / 1000, 1)} s)`
+      : 'Paradas de más de 0,5 s: ninguna',
     `CPU por fotograma: media ${num(s.cpuMeanMs, 1)} ms · p95 ${num(s.cpuP95Ms, 1)} ms · máximo ${num(
       s.cpuMaxMs,
       1,
@@ -162,7 +212,13 @@ export function formatPerfReport(r: PerfReportInput): string {
     `En la gráfica: ${num(r.memory.geometries)} geometrías, ${num(r.memory.textures)} texturas, ${num(
       r.memory.programs,
     )} programas`,
+    `Texturas en la gráfica (estimado): ${num(r.textureBytes / (1024 * 1024))} MB, sombras incluidas`,
   ];
+  if (s.hiddenPauses) {
+    lines.push(
+      `Pestaña oculta ${num(s.hiddenPauses)} veces durante la prueba: esas pausas no cuentan.`,
+    );
+  }
   if (r.jsHeapBytes !== null) {
     lines.push(`Memoria de JavaScript: ${num(r.jsHeapBytes / (1024 * 1024))} MB`);
   }
@@ -174,6 +230,31 @@ export function formatPerfReport(r: PerfReportInput): string {
     );
   }
   return lines.join('\n');
+}
+
+/** «1.234 edificios · 5.000 árboles · …», leaving out what the landscape does not have. */
+export function landscapeText(l: LandscapeLoad): string {
+  const parts = [
+    l.buildings !== null ? `${num(l.buildings)} edificios` : null,
+    l.trees !== null ? `${num(l.trees)} árboles` : null,
+    l.orthoBlocks !== null ? `${num(l.orthoBlocks)} bloques de ortofoto` : null,
+    l.fineBlocks !== null ? `${num(l.fineBlocks)} bloques de suelo fino` : null,
+  ].filter((p) => p !== null);
+  return parts.length ? parts.join(' · ') : 'relieve y foto, sin más';
+}
+
+/**
+ * Estimated bytes of a texture of `width`×`height` on the graphics card: 4 bytes a
+ * pixel (RGBA), 16 for float data, and a third more with mipmaps. An estimate: the
+ * driver may pad or compress.
+ */
+export function textureBytes(
+  width: number,
+  height: number,
+  { float = false, mipmaps = false }: { float?: boolean; mipmaps?: boolean } = {},
+): number {
+  const base = width * height * (float ? 16 : 4);
+  return mipmaps ? Math.round((base * 4) / 3) : base;
 }
 
 /** «Chrome 131 · Windows» from the user agent: browser, major version and system, nothing else. */

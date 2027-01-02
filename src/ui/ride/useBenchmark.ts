@@ -7,6 +7,7 @@ import {
   isSoftwareRenderer,
 } from '../../domain/world/perfReport';
 import type { PerfProbeHandle } from '../world/PerfProbe';
+import { loadPeaks } from '../world/perfLoad';
 
 /** Seconds before recording: the world finishes loading and the first frames settle. */
 export const BENCH_WARMUP_SEC = 3;
@@ -21,7 +22,10 @@ export type BenchPhase =
 
 interface Options {
   active: boolean;
-  routeName: string;
+  /** What the report calls the route: never the name of one of the user's own. */
+  routeLabel: string;
+  /** The route has real landscape: the report says how much it drew. */
+  realLandscape: boolean;
   qualityLabel: string;
 }
 
@@ -32,7 +36,7 @@ interface Options {
  */
 export function useBenchmark(
   probeRef: RefObject<PerfProbeHandle | null>,
-  { active, routeName, qualityLabel }: Options,
+  { active, routeLabel, realLandscape, qualityLabel }: Options,
 ): BenchPhase {
   const [phase, setPhase] = useState<BenchPhase>({ kind: 'waiting' });
 
@@ -82,7 +86,8 @@ export function useBenchmark(
         browser: describeBrowser(navigator.userAgent),
         cores: navigator.hardwareConcurrency || null,
         ...probe.gpu,
-        routeName,
+        routeLabel,
+        landscape: realLandscape ? loadPeaks() : null,
         seconds: BENCH_RUN_SEC,
         qualityLabel,
         canvasPx: probe.canvas(),
@@ -90,6 +95,7 @@ export function useBenchmark(
         screenDpr: window.devicePixelRatio || 1,
         stats,
         memory: probe.memory(),
+        textureBytes: probe.textureBytes(),
         jsHeapBytes: heap?.usedJSHeapSize ?? null,
       };
       setPhase({
@@ -101,7 +107,7 @@ export function useBenchmark(
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, [active, probeRef, routeName, qualityLabel]);
+  }, [active, probeRef, routeLabel, realLandscape, qualityLabel]);
 
   return phase;
 }

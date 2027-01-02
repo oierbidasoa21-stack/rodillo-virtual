@@ -1,6 +1,18 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useRef } from 'react';
-import type { FrameSample } from '../../domain/world/perfReport';
+import {
+  FloatType,
+  type Light,
+  LinearMipmapLinearFilter,
+  LinearMipmapNearestFilter,
+  type Material,
+  type Mesh,
+  NearestMipmapLinearFilter,
+  NearestMipmapNearestFilter,
+  type Texture,
+} from 'three';
+import { type FrameSample, textureBytes } from '../../domain/world/perfReport';
+import { resetLoadPeaks } from './perfLoad';
 
 /** What the canvas tells «Medir rendimiento» (T26). */
 export interface PerfProbeHandle {
@@ -13,6 +25,33 @@ export interface PerfProbeHandle {
   memory: () => { geometries: number; textures: number; programs: number };
   /** Size of the drawing buffer and the pixel ratio it is drawn at. */
   canvas: () => { width: number; height: number; dpr: number };
+  /** Estimated bytes of the textures in the scene and the shadow maps (see textureBytes). */
+  textureBytes: () => number;
+}
+
+const MIPMAP_FILTERS = new Set<number>([
+  LinearMipmapLinearFilter,
+  LinearMipmapNearestFilter,
+  NearestMipmapLinearFilter,
+  NearestMipmapNearestFilter,
+]);
+
+/** Width and height of what a texture holds, whatever kind of picture it is. */
+function pictureSize(t: Texture): { w: number; h: number } | null {
+  const img = t.image as { width?: number; height?: number } | null | undefined;
+  if (!img || !img.width || !img.height) return null;
+  return { w: img.width, h: img.height };
+}
+
+/** The textures a material uses: its maps, and those among a shader's uniforms. */
+function texturesOf(m: Material, into: Set<Texture>): void {
+  for (const v of Object.values(m)) if ((v as Texture | null)?.isTexture) into.add(v as Texture);
+  const uniforms = (m as Material & { uniforms?: Record<string, { value: unknown }> }).uniforms;
+  if (uniforms) {
+    for (const u of Object.values(uniforms)) {
+      if ((u?.value as Texture | null)?.isTexture) into.add(u.value as Texture);
+    }
+  }
 }
 
 interface Props {
@@ -31,6 +70,7 @@ const FIRST = -1000;
  */
 export default function PerfProbe({ handleRef }: Props) {
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
   /** When the current frame started; read by the wrapped render call. */
   const frameStart = useRef<number | null>(null);
   useFrame(() => {
@@ -47,6 +87,12 @@ export default function PerfProbe({ handleRef }: Props) {
     const samples: FrameSample[] = [];
     let recording = false;
     let lastStart: number | null = null;
+    // A hidden tab stops the frames: that interval is not a stall (T26).
+    let hiddenSinceLast = document.hidden;
+    const onVisibility = () => {
+      hiddenSinceLast = true;
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     const render = gl.render;
     gl.render = function (this: typeof gl, ...args: Parameters<typeof render>) {
       render.apply(this, args);
@@ -59,8 +105,10 @@ export default function PerfProbe({ handleRef }: Props) {
           cpuMs: end - start,
           calls: gl.info.render.calls,
           triangles: gl.info.render.triangles,
+          ...(hiddenSinceLast ? { hidden: true } : {}),
         });
       }
+      hiddenSinceLast = document.hidden;
       lastStart = start;
     };
     handleRef.current = {
@@ -68,6 +116,7 @@ export default function PerfProbe({ handleRef }: Props) {
         samples.length = 0;
         lastStart = null;
         recording = true;
+        resetLoadPeaks();
       },
       stop: () => {
         recording = false;
@@ -90,11 +139,38 @@ export default function PerfProbe({ handleRef }: Props) {
         height: gl.domElement.height,
         dpr: gl.getPixelRatio(),
       }),
+      textureBytes: () => {
+        const textures = new Set<Texture>();
+        let shadows = 0;
+        scene.traverse((o) => {
+          const mats = (o as Mesh).material;
+          if (mats) for (const m of Array.isArray(mats) ? mats : [mats]) texturesOf(m, textures);
+          const light = o as unknown as Light & {
+            shadow?: { map: unknown; mapSize: { x: number; y: number } };
+          };
+          const shadow = light.shadow;
+          if (light.isLight && light.castShadow && shadow?.map) {
+            // A depth and a colour texture of the map's size.
+            shadows += 2 * textureBytes(shadow.mapSize.x, shadow.mapSize.y);
+          }
+        });
+        let bytes = shadows;
+        for (const t of textures) {
+          const size = pictureSize(t);
+          if (!size) continue;
+          bytes += textureBytes(size.w, size.h, {
+            float: t.type === FloatType,
+            mipmaps: t.generateMipmaps && MIPMAP_FILTERS.has(t.minFilter),
+          });
+        }
+        return bytes;
+      },
     };
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       gl.render = render;
       handleRef.current = null;
     };
-  }, [gl, handleRef]);
+  }, [gl, scene, handleRef]);
   return null;
 }

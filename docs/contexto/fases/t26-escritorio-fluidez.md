@@ -38,6 +38,29 @@ Pedida por el usuario el 2027-01-01, a través del coordinador (issue #234): «l
   - **Versión en el informe**: sale de `package.json` con `define` de Vite (`__APP_VERSION__`).
   - **Prueba**: `pruebas/scripts/t26-medir.mjs` mide, comprueba que «Copiar informe» deja el texto en el portapapeles y cierra. La captura del manual es `40-medir-rendimiento.png`.
 
+- **1b · Medir con paisaje real, paradas y memoria de texturas** (2027-01-01), pedido por el coordinador porque los tirones del usuario son con su paisaje descargado.
+  - **Ruta**: en Ajustes, al lado del botón, una lista con la ruta inventada y las rutas propias que tengan paisaje real. El informe **no lleva el nombre ni coordenadas**: dice «ruta propia con paisaje real» y cuánto dibuja (edificios, árboles y bloques de ortofoto y de suelo fino, el máximo de la prueba). Cada parte lo cuenta en `ui/world/perfLoad.ts`.
+  - **Paradas**:
+    - Los fps siguen sin los intervalos de más de 500 ms, pero el informe dice cuántos hubo y el más largo, y cuántos fotogramas pasaron de 50 y de 100 ms.
+    - Si la pestaña se oculta (`visibilitychange`), ese intervalo no cuenta para nada y se dice cuántas veces pasó.
+    - La CPU, los draw calls y los triángulos cuentan todos los fotogramas: una parada también es un fotograma.
+  - **Texturas en MB, estimadas**: mapas de todos los materiales y uniformes de los shaders, a 4 bytes el píxel (16 en coma flotante) y un tercio más con mipmaps, más los mapas de sombras. Es una estimación: el controlador puede rellenar o comprimir.
+  - **Prueba**: `pruebas/scripts/t26-medir-paisaje.mjs`, con la ruta inventada de 1,3 km por el paseo de Hendaya de la Fase 12. Su paisaje se baja de los servicios públicos al probar y no va al repo; Overpass no contesta desde la nube. Comprueba que el informe no nombra la ruta ni lleva coordenadas.
+
+### Con paisaje real (nube, SwiftShader, lienzo 1208×560)
+
+| Caso                  | CPU por fotograma (media · p95 · máx.) | Draw calls | Triángulos | Texturas (estimado) | Lo que dibuja                                           |
+| --------------------- | -------------------------------------- | ---------- | ---------- | ------------------- | ------------------------------------------------------- |
+| Mundo inventado, Alta | 1,8 · 2,8 · 4,5 ms                     | 114        | 1.862.265  | 34 MB               | —                                                       |
+| Paisaje real, Alta    | 6,6 · 11,4 · 15,1 ms                   | 110        | 698.039    | 122 MB              | 2525 edificios, 13 bloques de ortofoto, 7 de suelo fino |
+| Paisaje real, Baja    | 2,7 · 7,7 · 16,2 ms                    | 73         | 237.071    | 89 MB               | 1500 edificios, 13 bloques de ortofoto, 6 de suelo fino |
+
+Lo que cambia la conclusión del punto 1:
+
+- **Con paisaje real la CPU sí cuenta**: 3,7 veces la del mundo inventado de media y picos de 15 ms, que en un portátil se comen un fotograma de 60 Hz. El trabajo repartido de T24 (suelo fino y ortofoto) y los edificios son los sospechosos; hay que desglosarlo en el punto 2.
+- **Las texturas** pasan de 34 a 122 MB, y en «Baja» siguen en 89 MB con los mismos 13 bloques de ortofoto. Es lo primero que puede llenar una gráfica integrada: va al punto 4.
+- **Los triángulos** son menos que en el mundo inventado, y el recorte por bloques del punto 2 (en la rama `perf/t26-frame-work`) los baja allí.
+
 ### Línea base (nube, SwiftShader, 1280×900, lienzo 1208×560 a 1×)
 
 El mundo inventado de la prueba, con el build de `main` más este punto. Los fps están ahí solo para ver que la prueba corre: en la nube no valen como los de un portátil.
@@ -52,4 +75,4 @@ Lo que apunta para el punto 2:
 
 - Casi **1,9 millones de triángulos** por fotograma en «Alta» en el mundo inventado, pasadas de sombra incluidas.
 - «Media» quita el 31 % de los triángulos, pero tiene **los mismos draw calls** que «Alta».
-- La CPU por fotograma es baja. El trabajo está en la gráfica, así que hay que dibujar menos, no calcular menos.
+- La CPU por fotograma es baja en el mundo inventado: ahí el trabajo está en la gráfica. Con paisaje real no es así (ver 1b).
